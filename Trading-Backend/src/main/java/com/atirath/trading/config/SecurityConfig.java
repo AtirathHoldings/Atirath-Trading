@@ -129,10 +129,13 @@ public class SecurityConfig {
                 "http://localhost:8081",
                 "http://127.0.0.1:8081",
                 "https://trade.atirathgroup.com",
-                "https://portal.atirathgroup.com"
+                "https://portal.atirathgroup.com",
+                "https://trading-frontend-gamma-ten.vercel.app",
+                "https://trading-frontend-gamma-ten.vercel.app/"
         ));
         configuration.setAllowedOriginPatterns(List.of(
                 "https://*.atirathgroup.com",
+                "https://*.vercel.app",
                 "http://localhost:*",
                 "http://127.0.0.1:*"
         ));

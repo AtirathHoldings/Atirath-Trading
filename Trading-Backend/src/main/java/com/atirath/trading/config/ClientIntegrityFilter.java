@@ -54,7 +54,9 @@ public class ClientIntegrityFilter extends OncePerRequestFilter {
             "http://localhost:8081",
             "http://127.0.0.1:8081",
             "https://trade.atirathgroup.com",
-            "https://portal.atirathgroup.com"
+            "https://portal.atirathgroup.com",
+            "https://trading-frontend-gamma-ten.vercel.app",
+            "https://trading-frontend-gamma-ten.vercel.app/"
     );
 
     private final ObjectMapper objectMapper = new ObjectMapper().registerModule(new JavaTimeModule());
@@ -134,10 +136,10 @@ public class ClientIntegrityFilter extends OncePerRequestFilter {
 
     private boolean isWhitelistedOrigin(String origin) {
         if (origin == null || origin.isBlank()) return false;
-        String cleanOrigin = origin.trim().toLowerCase();
-        if (ALLOWED_ORIGINS.contains(cleanOrigin)) return true;
+        String cleanOrigin = origin.trim().toLowerCase().replaceAll("/+$", "");
+        if (ALLOWED_ORIGINS.contains(cleanOrigin) || ALLOWED_ORIGINS.contains(cleanOrigin + "/")) return true;
         if (cleanOrigin.startsWith("http://localhost:") || cleanOrigin.startsWith("http://127.0.0.1:")) return true;
-        return cleanOrigin.endsWith(".atirathgroup.com");
+        return cleanOrigin.endsWith(".atirathgroup.com") || cleanOrigin.endsWith(".vercel.app");
     }
 
     private boolean isLoopbackOrMock(HttpServletRequest request) {
