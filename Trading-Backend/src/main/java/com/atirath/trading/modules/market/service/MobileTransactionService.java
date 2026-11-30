@@ -52,6 +52,10 @@ public class MobileTransactionService {
         List<MarketOrder> orders = orderRepository.findByUserAccount_UserIdOrderByPlacedAtDesc(uid);
         for (MarketOrder o : orders) {
             if (o.getCompany() == null) continue;
+            // Exclude simulated bot orders
+            if (o.getOrderNo() != null && (o.getOrderNo().startsWith("ORD-B-") || o.getOrderNo().startsWith("ORD-S-"))) {
+                continue;
+            }
             boolean isBuy = "BUY".equalsIgnoreCase(o.getOrderSide());
             String type = isBuy ? "buy" : "sell";
             String sym = o.getCompany().getSymbol();

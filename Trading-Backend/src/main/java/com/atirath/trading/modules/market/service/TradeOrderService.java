@@ -100,38 +100,29 @@ public class TradeOrderService {
             }
         }
 
-        // 2. Live Order Book (5-depth)
+        // 2. Live Order Book (5-depth) directly from real orders in database
         OrderBookUpdateDto liveOb = broadcastService.getOrderBook(symbol);
         List<TradeTerminalSnapshotDto.OrderBookLevelDetailDto> asks = new ArrayList<>();
         List<TradeTerminalSnapshotDto.OrderBookLevelDetailDto> bids = new ArrayList<>();
 
-        if (liveOb != null && liveOb.getAsks() != null && !liveOb.getAsks().isEmpty()) {
-            for (OrderBookUpdateDto.OrderBookLevelDto a : liveOb.getAsks()) {
-                BigDecimal total = a.getPrice().multiply(BigDecimal.valueOf(a.getQuantity())).setScale(2, RoundingMode.HALF_UP);
-                asks.add(new TradeTerminalSnapshotDto.OrderBookLevelDetailDto(a.getPrice(), a.getQuantity(), total, a.getOrdersCount()));
+        if (liveOb != null) {
+            if (liveOb.getAsks() != null) {
+                for (OrderBookUpdateDto.OrderBookLevelDto a : liveOb.getAsks()) {
+                    BigDecimal total = a.getPrice().multiply(BigDecimal.valueOf(a.getQuantity())).setScale(2, RoundingMode.HALF_UP);
+                    asks.add(new TradeTerminalSnapshotDto.OrderBookLevelDetailDto(a.getPrice(), a.getQuantity(), total, a.getOrdersCount()));
+                }
             }
-            for (OrderBookUpdateDto.OrderBookLevelDto b : liveOb.getBids()) {
-                BigDecimal total = b.getPrice().multiply(BigDecimal.valueOf(b.getQuantity())).setScale(2, RoundingMode.HALF_UP);
-                bids.add(new TradeTerminalSnapshotDto.OrderBookLevelDetailDto(b.getPrice(), b.getQuantity(), total, b.getOrdersCount()));
+            if (liveOb.getBids() != null) {
+                for (OrderBookUpdateDto.OrderBookLevelDto b : liveOb.getBids()) {
+                    BigDecimal total = b.getPrice().multiply(BigDecimal.valueOf(b.getQuantity())).setScale(2, RoundingMode.HALF_UP);
+                    bids.add(new TradeTerminalSnapshotDto.OrderBookLevelDetailDto(b.getPrice(), b.getQuantity(), total, b.getOrdersCount()));
+                }
             }
-        } else {
-            // Default 5-level order book matching screenshot
-            asks.add(new TradeTerminalSnapshotDto.OrderBookLevelDetailDto(new BigDecimal("250.00"), 500L, new BigDecimal("125000.00"), 2));
-            asks.add(new TradeTerminalSnapshotDto.OrderBookLevelDetailDto(new BigDecimal("249.00"), 800L, new BigDecimal("199200.00"), 3));
-            asks.add(new TradeTerminalSnapshotDto.OrderBookLevelDetailDto(new BigDecimal("248.00"), 1200L, new BigDecimal("297600.00"), 4));
-            asks.add(new TradeTerminalSnapshotDto.OrderBookLevelDetailDto(new BigDecimal("247.00"), 2000L, new BigDecimal("494000.00"), 5));
-            asks.add(new TradeTerminalSnapshotDto.OrderBookLevelDetailDto(new BigDecimal("246.00"), 3600L, new BigDecimal("885600.00"), 7));
-
-            bids.add(new TradeTerminalSnapshotDto.OrderBookLevelDetailDto(new BigDecimal("244.00"), 2500L, new BigDecimal("610000.00"), 5));
-            bids.add(new TradeTerminalSnapshotDto.OrderBookLevelDetailDto(new BigDecimal("243.00"), 4800L, new BigDecimal("1166400.00"), 6));
-            bids.add(new TradeTerminalSnapshotDto.OrderBookLevelDetailDto(new BigDecimal("242.00"), 3200L, new BigDecimal("774400.00"), 4));
-            bids.add(new TradeTerminalSnapshotDto.OrderBookLevelDetailDto(new BigDecimal("241.00"), 6000L, new BigDecimal("1446000.00"), 8));
-            bids.add(new TradeTerminalSnapshotDto.OrderBookLevelDetailDto(new BigDecimal("240.00"), 9500L, new BigDecimal("2280000.00"), 10));
         }
 
-        BigDecimal bestAsk = !asks.isEmpty() ? asks.get(asks.size() - 1).getPrice() : currentPrice.add(new BigDecimal("1.00"));
-        BigDecimal bestBid = !bids.isEmpty() ? bids.get(0).getPrice() : currentPrice.subtract(new BigDecimal("1.00"));
-        BigDecimal spread = bestAsk.subtract(bestBid);
+        BigDecimal bestAsk = !asks.isEmpty() ? asks.get(0).getPrice() : currentPrice;
+        BigDecimal bestBid = !bids.isEmpty() ? bids.get(0).getPrice() : currentPrice;
+        BigDecimal spread = (!asks.isEmpty() && !bids.isEmpty()) ? bestAsk.subtract(bestBid).max(BigDecimal.ZERO) : BigDecimal.ZERO;
 
         long totalAskQty = asks.stream().mapToLong(TradeTerminalSnapshotDto.OrderBookLevelDetailDto::getQuantity).sum();
         long totalBidQty = bids.stream().mapToLong(TradeTerminalSnapshotDto.OrderBookLevelDetailDto::getQuantity).sum();
@@ -144,7 +135,7 @@ public class TradeOrderService {
                 .totalBidQuantity(totalBidQty)
                 .build();
 
-        // 3. Recent Trades Tape
+        // 3. Recent Trades Tape (from real executed trades only)
         List<MarketTrade> dbTrades = tradeRepository.findTop50ByCompany_CompanyIdOrderByExecutedAtDesc(comp.getCompanyId());
         List<TradeTerminalSnapshotDto.TerminalRecentTradeDto> recentTrades = new ArrayList<>();
         DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss");
@@ -159,14 +150,6 @@ public class TradeOrderService {
                         t.getBuyOrderId() != null ? "BUY" : "SELL"
                 ));
             }
-        } else {
-            // Seed visual entries from screenshot
-            recentTrades.add(new TradeTerminalSnapshotDto.TerminalRecentTradeDto("14:23:12", new BigDecimal("245.00"), 500L, new BigDecimal("122500.00"), "BUY"));
-            recentTrades.add(new TradeTerminalSnapshotDto.TerminalRecentTradeDto("14:22:58", new BigDecimal("244.00"), 300L, new BigDecimal("73200.00"), "SELL"));
-            recentTrades.add(new TradeTerminalSnapshotDto.TerminalRecentTradeDto("14:22:31", new BigDecimal("244.00"), 200L, new BigDecimal("48800.00"), "BUY"));
-            recentTrades.add(new TradeTerminalSnapshotDto.TerminalRecentTradeDto("14:21:45", new BigDecimal("243.00"), 1000L, new BigDecimal("243000.00"), "BUY"));
-            recentTrades.add(new TradeTerminalSnapshotDto.TerminalRecentTradeDto("14:20:12", new BigDecimal("242.00"), 400L, new BigDecimal("96800.00"), "SELL"));
-            recentTrades.add(new TradeTerminalSnapshotDto.TerminalRecentTradeDto("14:19:33", new BigDecimal("242.00"), 250L, new BigDecimal("60500.00"), "BUY"));
         }
 
         // 4. Market Depth Chart
@@ -503,6 +486,13 @@ public class TradeOrderService {
         log.info("[TradeOrderService] Order successfully placed: ID={}, RefNo={}, User={}, Symbol={}, Qty={}, Value={}",
                 order.getOrderId(), orderRefNo, user.getUserId(), comp.getSymbol(), qty, orderValue);
 
+        // Broadcast updated real order book via WebSocket
+        try {
+            broadcastService.broadcastOrderBook(comp.getSymbol());
+        } catch (Exception e) {
+            log.debug("[TradeOrderService] Order book broadcast skipped: {}", e.getMessage());
+        }
+
         // 8. Build 6-step lifecycle timeline matching screenshot 5
         String placedTimeStr = order.getPlacedAt() != null ? order.getPlacedAt().format(DISPLAY_DT_FORMATTER) : OffsetDateTime.now().format(DISPLAY_DT_FORMATTER);
 
@@ -665,6 +655,14 @@ public class TradeOrderService {
                 .eventNote("Cancelled by user")
                 .createdBy(user)
                 .build());
+
+        if (order.getCompany() != null) {
+            try {
+                broadcastService.broadcastOrderBook(order.getCompany().getSymbol());
+            } catch (Exception e) {
+                log.debug("[TradeOrderService] Order book broadcast skipped on cancel: {}", e.getMessage());
+            }
+        }
     }
 
     // =========================================================================
@@ -958,6 +956,10 @@ public class TradeOrderService {
         Map<String, LocalDate> orderDatesMap = new HashMap<>();
         DateTimeFormatter rowDateFmt = DateTimeFormatter.ofPattern("dd MMM yyyy hh:mm a");
         for (MarketOrder o : dbOrders) {
+            // Strictly exclude any simulated bot orders
+            if (o.getOrderNo() != null && (o.getOrderNo().startsWith("ORD-B-") || o.getOrderNo().startsWith("ORD-S-"))) {
+                continue;
+            }
             if (o.getPlacedAt() != null) {
                 orderDatesMap.put(o.getOrderNo().toUpperCase(), o.getPlacedAt().toLocalDate());
             }
@@ -1156,6 +1158,14 @@ public class TradeOrderService {
                 .eventNote(String.format("Order modified: Qty=%d, Price=%s", order.getQuantity(), order.getPricePerShare().toPlainString()))
                 .createdBy(user)
                 .build());
+
+        if (order.getCompany() != null) {
+            try {
+                broadcastService.broadcastOrderBook(order.getCompany().getSymbol());
+            } catch (Exception e) {
+                log.debug("[TradeOrderService] Order book broadcast skipped on modify: {}", e.getMessage());
+            }
+        }
 
         return getOrderStatusDetail(order.getOrderId(), order.getOrderNo(), user.getUserId());
     }

@@ -247,6 +247,10 @@ public class MemberTransactionsService {
 
         List<MarketOrder> orders = orderRepository.findByUserAccount_UserIdOrderByPlacedAtDesc(userId);
         for (MarketOrder o : orders) {
+            // Exclude simulated bot orders
+            if (o.getOrderNo() != null && (o.getOrderNo().startsWith("ORD-B-") || o.getOrderNo().startsWith("ORD-S-"))) {
+                continue;
+            }
             if (o.getOrderId() != null) {
                 coveredOrderIds.add(o.getOrderId());
             }

@@ -75,6 +75,11 @@ public class DataInitializer implements CommandLineRunner {
     @Override
     public void run(String... args) {
         log.info("Checking and seeding initial demo accounts & market data if not present...");
+        try {
+            broadcastService.cleanupSimulatedData();
+        } catch (Exception e) {
+            log.warn("Cleanup of simulated data skipped: {}", e.getMessage());
+        }
 
         // 0. Seed or sync Default Admin Account
         Optional<AdminAccount> adminOpt = adminAccountRepository.findByEmailIgnoreCase("admin@atirathgroup.com");

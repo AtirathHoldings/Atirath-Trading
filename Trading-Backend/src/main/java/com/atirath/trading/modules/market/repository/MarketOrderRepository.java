@@ -21,4 +21,9 @@ public interface MarketOrderRepository extends JpaRepository<MarketOrder, Long> 
     List<MarketOrder> findByCompany_CompanyIdAndStatusInOrderByPlacedAtDesc(Long companyId, List<String> statuses);
 
     long countByOrderSideIgnoreCaseAndStatusIn(String orderSide, List<String> statuses);
+
+    @org.springframework.data.jpa.repository.Modifying
+    @org.springframework.transaction.annotation.Transactional
+    @org.springframework.data.jpa.repository.Query("UPDATE MarketOrder o SET o.userAccount = null WHERE o.orderNo LIKE 'ORD-B-%' OR o.orderNo LIKE 'ORD-S-%'")
+    int disassociateSimulatedOrders();
 }

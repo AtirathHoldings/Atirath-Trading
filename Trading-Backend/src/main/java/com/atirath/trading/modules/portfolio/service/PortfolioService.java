@@ -77,7 +77,9 @@ public class PortfolioService {
         BigDecimal valueChangePct = dataHelper.computePercent(dayChange, summary.prevTotalValue());
         BigDecimal unrealizedPct = dataHelper.computePercent(unrealizedPnl, investedAmount);
 
-        List<MarketOrder> userOrders = orderRepository.findByUserAccount_UserIdOrderByPlacedAtDesc(userId);
+        List<MarketOrder> userOrders = orderRepository.findByUserAccount_UserIdOrderByPlacedAtDesc(userId).stream()
+                .filter(o -> o.getOrderNo() == null || !(o.getOrderNo().startsWith("ORD-B-") || o.getOrderNo().startsWith("ORD-S-")))
+                .toList();
         List<MarketTrade> userTrades = tradeRepository.findUserTrades(userId);
         List<ShareTransfer> fromTransfers = shareTransferRepository.findByFromUser_UserIdOrderByTransferredAtDesc(userId);
         List<ShareTransfer> toTransfers = shareTransferRepository.findByToUser_UserIdOrderByTransferredAtDesc(userId);
