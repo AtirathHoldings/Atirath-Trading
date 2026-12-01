@@ -43,6 +43,10 @@ public class SystemSettingsPageDto {
     private List<SettingStatusBarDto> settingsByStatus;
     private List<RecentChangeRowDto> recentConfigurationChanges;
 
+    public List<RecentChangeRowDto> getChangeLogs() {
+        return recentConfigurationChanges;
+    }
+
     // Preselected Drawer Detail
     private SystemSettingDetailDto selectedSettingDetail;
 

@@ -73,7 +73,8 @@ public class ClientIntegrityFilter extends OncePerRequestFilter {
         if (uri == null) return false;
 
         // Exempt documentation, monitoring, and WebSocket handshakes
-        return uri.startsWith("/swagger-ui")
+        return uri.startsWith("/swagger")
+                || uri.startsWith("/docs")
                 || uri.startsWith("/v3/api-docs")
                 || uri.startsWith("/api-docs")
                 || uri.startsWith("/actuator")

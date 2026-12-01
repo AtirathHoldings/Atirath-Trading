@@ -30,4 +30,10 @@ public class PortfolioCompanyPnlRowDto {
     private BigDecimal returnPercentage;
     private String formattedReturnPercentage; // "+34.2%" or "-20.9%"
     private Boolean isProfit;
+
+    // Additional fields for mobile P&L screen
+    private String sector;
+    private Long shares;
+    private BigDecimal currentPrice;
+    private String colorHex;
 }

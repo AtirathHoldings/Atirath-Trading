@@ -377,6 +377,7 @@ com\atirath\trading\modules\portfolio\service\MemberPendingActionsService$Action
 com\atirath\trading\modules\admin\subsidiary\dto\SubsidiaryCompanyProfileDto.class
 com\atirath\trading\modules\auth\service\BiometricService$ChallengeRecord.class
 com\atirath\trading\modules\admin\parent\dto\GroupHoldingsPageDto.class
+com\atirath\trading\modules\admin\common\AdminDbQueryHelper.class
 com\atirath\trading\modules\negotiation\dto\NegotiationDetailDto$TimelineEventDto.class
 com\atirath\trading\modules\externalrequest\dto\RequestMoreInfoDto$RequestMoreInfoDtoBuilder.class
 com\atirath\trading\modules\admin\system\dto\UserDetailDto$UserDetailDtoBuilder.class
@@ -993,6 +994,7 @@ com\atirath\trading\modules\admin\subsidiary\operations\dto\SettlementDetailDto$
 com\atirath\trading\modules\admin\parent\dto\GroupReportsPageDto$MonthlyReportPointDto.class
 com\atirath\trading\modules\admin\system\dto\PermissionManagementPageDto.class
 com\atirath\trading\modules\auth\dto\device\ActiveDeviceSessionDto.class
+com\atirath\trading\config\WebMvcConfig.class
 com\atirath\trading\modules\admin\subsidiary\operations\dto\SettlementMonitoringPageDto$SettlementItemDto$SettlementItemDtoBuilder.class
 com\atirath\trading\modules\escrow\dto\EscrowPipelineDto$SettlementInProgressStageDto.class
 com\atirath\trading\modules\escrow\dto\EscrowStatusDetailDto.class

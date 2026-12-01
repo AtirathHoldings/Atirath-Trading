@@ -44,6 +44,13 @@ public class OperationsDashboardDto {
     private DisputesOverviewWidgetDto disputesOverview;
     private SupportTicketsWidgetDto supportTickets;
 
+    public List<StatusSliceDto> getDonutBreakdown() { return transactionStatus != null ? transactionStatus.getSlices() : List.of(); }
+    public List<EscrowRowDto> getEscrowAccounts() { return escrowMonitoring != null ? escrowMonitoring.getAccounts() : List.of(); }
+    public List<SettlementRowDto> getSettlements() { return settlementMonitoring != null ? settlementMonitoring.getSettlements() : List.of(); }
+    public List<FailedTxnRowDto> getFailedList() { return failedTransactions != null ? failedTransactions.getTransactions() : List.of(); }
+    public List<DisputeRowDto> getDisputeList() { return disputesOverview != null ? disputesOverview.getDisputes() : List.of(); }
+    public List<TicketRowDto> getTicketList() { return supportTickets != null ? supportTickets.getTickets() : List.of(); }
+
     @Data
     @Builder
     @NoArgsConstructor

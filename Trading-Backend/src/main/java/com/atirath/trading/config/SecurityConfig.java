@@ -89,10 +89,17 @@ public class SecurityConfig {
                                 "/topic/**",
                                 "/queue/**",
                                 "/app/**",
-                                "/api-docs/**",
-                                "/v3/api-docs/**",
+                                "/swagger",
+                                "/swagger/**",
+                                "/swagger-ui",
                                 "/swagger-ui/**",
                                 "/swagger-ui.html",
+                                "/docs",
+                                "/docs/**",
+                                "/api-docs",
+                                "/api-docs/**",
+                                "/v3/api-docs",
+                                "/v3/api-docs/**",
                                 "/actuator/**"
                         ).permitAll()
                         // Admin-only endpoints - accessible for admin console operations

@@ -30,6 +30,8 @@ public class MarketActivityGroupPageDto {
     private int currentPage;
     private int totalPages;
 
+    public List<MarketActivityTradeDto> getTrades() { return recentTrades; }
+
     // Bottom Widgets
     private List<TopTradedCompanyBarDto> topTradedCompanies;
     private List<MarketHighlightItemDto> highlights;
@@ -91,6 +93,10 @@ public class MarketActivityGroupPageDto {
         private String buyer;
         private String seller;
         private String status; // "Settled", "Pending"
+
+        public String getAcronym() { return companyInitials; }
+        public String getTradeVal() { return tradeValue; }
+        public String getValue() { return tradeValue; }
     }
 
     @Data

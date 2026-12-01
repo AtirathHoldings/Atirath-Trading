@@ -1840,15 +1840,39 @@ public class PortfolioService {
     // =========================================================================
     @Transactional(readOnly = true)
     public PortfolioPnlResponseDto getPnlReport(Long userId, String tab, String company, String sector, String dateRange) {
-        if (userId == null) {
-            throw new ApiException("Authentication required to load P&L report", HttpStatus.UNAUTHORIZED);
-        }
-
         String activeTab = (tab != null && !tab.isBlank()) ? tab : "Company-wise P&L";
         OffsetDateTime now = OffsetDateTime.now();
         String activeDateRange = (dateRange != null && !dateRange.isBlank() && !dateRange.contains("2025"))
                 ? dateRange
                 : now.minusMonths(6).format(DATE_ONLY_FORMATTER) + " - " + now.format(DATE_ONLY_FORMATTER);
+
+        if (userId == null) {
+            return PortfolioPnlResponseDto.builder()
+                    .dateRange(activeDateRange)
+                    .summaryKpis(List.of(
+                            PortfolioSummaryKpiDto.builder().id("total_investment").title("Total Investment").amount(BigDecimal.ZERO).formattedAmount("₹ 0").icon("coins").build(),
+                            PortfolioSummaryKpiDto.builder().id("current_value").title("Current Value").amount(BigDecimal.ZERO).formattedAmount("₹ 0").changePercentage(BigDecimal.ZERO).formattedChangePercentage("+0.00%").isPositive(true).icon("trending-up").build(),
+                            PortfolioSummaryKpiDto.builder().id("total_pnl").title("Total P&L").amount(BigDecimal.ZERO).formattedAmount("₹ 0").changePercentage(BigDecimal.ZERO).formattedChangePercentage("+0.00%").isPositive(true).icon("bar-chart").build(),
+                            PortfolioSummaryKpiDto.builder().id("realized_pnl").title("Realized P&L").amount(BigDecimal.ZERO).formattedAmount("₹ 0").changePercentage(BigDecimal.ZERO).formattedChangePercentage("+0.00%").isPositive(true).icon("dollar-sign").build(),
+                            PortfolioSummaryKpiDto.builder().id("unrealized_pnl").title("Unrealized P&L").amount(BigDecimal.ZERO).formattedAmount("₹ 0").changePercentage(BigDecimal.ZERO).formattedChangePercentage("+0.00%").isPositive(true).icon("trending-up").build()
+                    ))
+                    .pnlTrend(List.of())
+                    .pnlSummary(PortfolioPnlSummaryDto.builder()
+                            .totalInvestment(BigDecimal.ZERO).formattedTotalInvestment("₹ 0")
+                            .currentValue(BigDecimal.ZERO).formattedCurrentValue("₹ 0")
+                            .totalPnl(BigDecimal.ZERO).formattedTotalPnl("₹ 0")
+                            .totalReturn(BigDecimal.ZERO).formattedTotalReturn("+0.00%")
+                            .realizedPnl(BigDecimal.ZERO).formattedRealizedPnl("₹ 0")
+                            .unrealizedPnl(BigDecimal.ZERO).formattedUnrealizedPnl("₹ 0")
+                            .realizedReturn(BigDecimal.ZERO).formattedRealizedReturn("+0.00%")
+                            .unrealizedReturn(BigDecimal.ZERO).formattedUnrealizedReturn("+0.00%")
+                            .build())
+                    .activeTab(activeTab)
+                    .companyPnl(List.of())
+                    .keyInsights(List.of("No P&L data available. Please log in to view your portfolio P&L."))
+                    .totalCompaniesCount(0)
+                    .build();
+        }
 
         List<UserShareHolding> rawHoldings = shareHoldingRepository.findByUserAccount_UserId(userId).stream()
                 .filter(h -> h.getTotalShares() != null && h.getTotalShares() > 0 && h.getCompany() != null)
@@ -1915,12 +1939,17 @@ public class PortfolioService {
             unrealizedPnl = unrealizedPnl.add(compUnrealized);
             realizedPnl = realizedPnl.add(compRealized);
 
+            String hexColor = PortfolioDataHelper.CHART_COLORS.get((companyPnlList.size()) % PortfolioDataHelper.CHART_COLORS.size());
             companyPnlList.add(PortfolioCompanyPnlRowDto.builder()
                     .companyId(cid)
                     .companyName(ch.company().getCompanyName())
                     .symbol(ch.company().getSymbol())
                     .companyCode(ch.company().getCompanyCode())
                     .logoUrl(ch.company().getLogoUrl())
+                    .sector(ch.company().getSector() != null ? ch.company().getSector() : "Diversified")
+                    .shares(ch.shares())
+                    .currentPrice(ch.currentPrice() != null ? ch.currentPrice() : BigDecimal.ZERO)
+                    .colorHex(hexColor)
                     .investedAmount(ch.investedValue())
                     .formattedInvestedAmount(dataHelper.formatInr(ch.investedValue()))
                     .currentValue(ch.currentValue())

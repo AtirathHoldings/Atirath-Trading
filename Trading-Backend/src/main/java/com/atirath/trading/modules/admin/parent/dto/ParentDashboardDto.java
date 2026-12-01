@@ -24,12 +24,20 @@ public class ParentDashboardDto {
     private List<GroupCompanyPerformanceDto> groupCompanyPerformance;
     private List<TradeActivityTrendDto> tradeActivityTrends;
     private MarketOverviewDto marketOverview;
+    private List<java.util.Map<String, Object>> subsidiaries;
 
     // Tables & Widgets
     private List<TopTradedSecurityDto> topTradedSecurities;
     private List<PendingApprovalItemDto> pendingApprovals;
     private List<RecentTradeActivityDto> recentTradeActivities;
     private List<RecentMemberActivityDto> recentMemberActivities;
+
+    // Frontend compatibility alias getters
+    public List<GroupCompanyPerformanceDto> getCompanyPerformance() { return groupCompanyPerformance; }
+    public List<TradeActivityTrendDto> getTradeActivityTrend() { return tradeActivityTrends; }
+    public List<TopTradedSecurityDto> getTopSecurities() { return topTradedSecurities; }
+    public List<RecentTradeActivityDto> getRecentTrades() { return recentTradeActivities; }
+    public List<RecentMemberActivityDto> getRecentActivities() { return recentMemberActivities; }
 
     @Data
     @Builder
@@ -39,6 +47,9 @@ public class ParentDashboardDto {
         private String company;
         private Double volumeCr;
         private String color;
+        public String getName() { return company; }
+        public String getLabel() { return company; }
+        public Double getValue() { return volumeCr; }
     }
 
     @Data
@@ -49,6 +60,9 @@ public class ParentDashboardDto {
         private String date;
         private Double buyVolume;
         private Double sellVolume;
+        public Double getValue() { return buyVolume; }
+        public Double getVal() { return buyVolume; }
+        public String getLabel() { return date; }
     }
 
     @Data
@@ -57,6 +71,8 @@ public class ParentDashboardDto {
     @AllArgsConstructor
     public static class MarketOverviewDto {
         private String totalVolume;
+        private String volume;
+        private String label;
         private List<MarketShareSliceDto> slices;
     }
 
@@ -92,6 +108,9 @@ public class ParentDashboardDto {
         private Integer count;
         private String icon;
         private String theme;
+        private String bg;
+        private String color;
+        public String getName() { return title; }
     }
 
     @Data
@@ -119,5 +138,7 @@ public class ParentDashboardDto {
         private String activity;
         private String status;
         private String statusType; // "Pending", "Approved"
+        public String getMember() { return memberOrInvestor; }
+        public String getInvestor() { return memberOrInvestor; }
     }
 }

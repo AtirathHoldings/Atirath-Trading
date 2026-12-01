@@ -45,6 +45,12 @@ public class SubsidiaryAdminDashboardDto {
     // Widget: Upcoming Milestones
     private List<SubsidiaryMilestoneItemDto> upcomingMilestones;
 
+    public List<SubsidiaryPerformanceItemDto> getPerformanceData() { return performanceOverview; }
+    public List<ProjectStatusSliceDto> getProjectStatusData() { return projectsStatus != null ? projectsStatus.getSlices() : List.of(); }
+    public List<ComplianceCategoryItemDto> getComplianceData() { return complianceStatus; }
+    public List<EmployeeDepartmentSliceDto> getEmployeeData() { return employeeDistribution != null ? employeeDistribution.getSlices() : List.of(); }
+    public List<MonthlyInvestmentRevenueDto> getTrendData() { return investmentVsRevenueTrend; }
+
     @Data
     @Builder
     @NoArgsConstructor
@@ -59,6 +65,12 @@ public class SubsidiaryAdminDashboardDto {
         private double revenueCr;
         private String status; // "Active", "Planning"
         private String statusTheme; // "green", "orange"
+
+        public int getId() { return number; }
+        public String getName() { return subsidiaryName; }
+        public int getProjects() { return activeProjects; }
+        public double getInvestment() { return investmentCr; }
+        public double getRevenue() { return revenueCr; }
     }
 
     @Data
@@ -79,6 +91,9 @@ public class SubsidiaryAdminDashboardDto {
         private int count;
         private double percentage;
         private String color;
+
+        public String getLabel() { return status; }
+        public String getPercent() { return percentage + "%"; }
     }
 
     @Data
