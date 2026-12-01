@@ -8,8 +8,8 @@ spring:
     password: ${DB_PASSWORD:Trade@123#2.0}
     driver-class-name: org.postgresql.Driver
     hikari:
-      maximum-pool-size: 10
-      minimum-idle: 2
+      maximum-pool-size: 5
+      minimum-idle: 1
       idle-timeout: 60000
       max-lifetime: 180000
       connection-timeout: 30000
@@ -22,14 +22,19 @@ spring:
     console:
       enabled: false
 
+  data:
+    redis:
+      repositories:
+        enabled: false
+
   jpa:
     database-platform: org.hibernate.dialect.PostgreSQLDialect
     hibernate:
       ddl-auto: none
-    show-sql: true
+    show-sql: false
     properties:
       hibernate:
-        format_sql: true
+        format_sql: false
         jdbc:
           lob:
             non_contextual_creation: true
