@@ -18,6 +18,7 @@ com\atirath\trading\MobileProfileSubscreensIntegrationTest.class
 com\atirath\trading\AuthFlowIntegrationTest$2.class
 com\atirath\trading\TradingBackendApplicationTests.class
 com\atirath\trading\EscrowIntegrationTest.class
+com\atirath\trading\AuthFlowIntegrationTest$6.class
 com\atirath\trading\DeviceLimitSessionIntegrationTest.class
 com\atirath\trading\AuthFlowIntegrationTest$1.class
 com\atirath\trading\ProfileSettingsIntegrationTest.class

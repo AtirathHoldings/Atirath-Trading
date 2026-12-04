@@ -62,7 +62,7 @@ public class AuthController {
     }
 
     @PostMapping("/forgot-password/email")
-    @Operation(summary = "Forgot Password via Email", description = "Generates secure password reset token and saves its SHA-256 hash in password_reset_tokens table")
+    @Operation(summary = "Forgot Password via Email or Mobile OTP", description = "Checks email/mobile in DB and sends a 6-digit password reset OTP via Email or SMS")
     public ResponseEntity<ApiResponse<ForgotPasswordResponse>> forgotPasswordEmail(
             @Valid @RequestBody ForgotPasswordEmailRequest request) {
         ForgotPasswordResponse response = authService.initiateForgotPasswordEmail(request);
@@ -70,7 +70,7 @@ public class AuthController {
     }
 
     @PostMapping("/reset-password")
-    @Operation(summary = "Reset Password with Email Token", description = "Validates the reset token from email and updates the password in user_credentials")
+    @Operation(summary = "Reset Password with OTP", description = "Validates the OTP sent via email/SMS and updates the password in user_credentials")
     public ResponseEntity<ApiResponse<Void>> resetPasswordWithToken(
             @Valid @RequestBody ResetPasswordWithTokenRequest request) {
         authService.resetPasswordWithToken(request);
@@ -78,7 +78,7 @@ public class AuthController {
     }
 
     @PostMapping("/forgot-password/mobile")
-    @Operation(summary = "Reset Password for Mobile (Post-OTP)", description = "Updates password for registered mobile number after OTP verification by external provider")
+    @Operation(summary = "Reset Password for Mobile (Verified OTP)", description = "Updates password for registered mobile number after verifying SMS OTP")
     public ResponseEntity<ApiResponse<Void>> resetPasswordForMobile(
             @Valid @RequestBody ForgotPasswordMobileRequest request) {
         authService.resetPasswordForMobile(request);

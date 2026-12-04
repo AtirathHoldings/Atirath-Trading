@@ -1,9 +1,9 @@
 package com.atirath.trading.modules.auth.service;
 
 import com.atirath.trading.common.ApiException;
+import com.atirath.trading.common.InvalidCredentialsException;
 import com.atirath.trading.common.OtpChannel;
 import com.atirath.trading.common.OtpPurpose;
-import com.atirath.trading.common.ResourceNotFoundException;
 import com.atirath.trading.config.AppProperties;
 import com.atirath.trading.modules.auth.dto.OtpResponse;
 import com.atirath.trading.modules.auth.dto.OtpSendRequest;
@@ -33,10 +33,16 @@ public class OtpService {
 
     // Fast in-memory cache for OTP storage with TTL (Zero DB changes)
     private final Map<String, OtpRecord> otpStore = new ConcurrentHashMap<>();
-    // Short-lived verified marker after OTP verification (used e.g. by web mobile password reset)
-    private final Map<String, Instant> verifiedStore = new ConcurrentHashMap<>();
+    // Short-lived verified marker after OTP verification (used by web/mobile password reset)
+    private final Map<String, VerifiedOtpRecord> verifiedStore = new ConcurrentHashMap<>();
 
     private record OtpRecord(String code, Instant expiresAt, OtpPurpose purpose, String sessionToken) {
+        boolean isExpired() {
+            return Instant.now().isAfter(expiresAt);
+        }
+    }
+
+    private record VerifiedOtpRecord(String code, Instant expiresAt) {
         boolean isExpired() {
             return Instant.now().isAfter(expiresAt);
         }
@@ -48,11 +54,11 @@ public class OtpService {
         if (request.getPurpose() == OtpPurpose.PASSWORD_RESET) {
             if (request.getChannel() == OtpChannel.EMAIL) {
                 if (!userAccountRepository.existsByEmailIgnoreCase(target)) {
-                    throw new ResourceNotFoundException("No account found with email: " + target);
+                    throw new InvalidCredentialsException("Invalid credentials");
                 }
             } else {
                 if (!userAccountRepository.existsByMobileNumber(target)) {
-                    throw new ResourceNotFoundException("No account found with mobile number: " + target);
+                    throw new InvalidCredentialsException("Invalid credentials");
                 }
             }
         }
@@ -93,17 +99,19 @@ public class OtpService {
 
     public boolean verifyOtp(OtpVerifyRequest request) {
         String target = request.getTarget().trim();
-        String cacheKey = buildCacheKey(target, request.getPurpose());
+        if (request.getPurpose() == OtpPurpose.PASSWORD_RESET
+                && userAccountRepository.findByEmailOrMobile(target).isEmpty()) {
+            throw new InvalidCredentialsException("Invalid credentials");
+        }
 
+        String cacheKey = buildCacheKey(target, request.getPurpose());
+        String submittedCode = request.getOtpCode().trim();
         OtpRecord record = otpStore.get(cacheKey);
 
         // Universal test OTP support in dev mode
-        String configuredTestOtp = appProperties.getOtp().getDefaultTestOtp();
-        if (appProperties.getOtp().isDevModeEnabled()
-                && configuredTestOtp != null && !configuredTestOtp.isBlank()
-                && configuredTestOtp.trim().equals(request.getOtpCode().trim())) {
+        if (isDevTestOtpMatch(submittedCode)) {
             otpStore.remove(cacheKey);
-            verifiedStore.put(cacheKey, Instant.now().plusSeconds(600));
+            verifiedStore.put(cacheKey, new VerifiedOtpRecord(submittedCode, Instant.now().plusSeconds(600)));
             return true;
         }
 
@@ -116,14 +124,58 @@ public class OtpService {
             throw new ApiException("OTP has expired. Please request a new code.");
         }
 
-        if (!record.code().equals(request.getOtpCode().trim())) {
+        if (!record.code().equals(submittedCode)) {
             throw new ApiException("Invalid OTP code. Please enter the correct 6-digit code.");
         }
 
         // Successfully verified -> Invalidate OTP and record short-lived verified state
         otpStore.remove(cacheKey);
-        verifiedStore.put(cacheKey, Instant.now().plusSeconds(600));
+        verifiedStore.put(cacheKey, new VerifiedOtpRecord(record.code(), Instant.now().plusSeconds(600)));
         return true;
+    }
+
+    /**
+     * Verifies an OTP directly (from otpStore or an already-verified otp/verify session) and consumes it immediately.
+     */
+    public void verifyAndConsumeOtp(String target, String otpCode, OtpPurpose purpose) {
+        String trimmedTarget = target.trim();
+        String cacheKey = buildCacheKey(trimmedTarget, purpose);
+        String submittedCode = otpCode.trim();
+
+        if (isDevTestOtpMatch(submittedCode)) {
+            otpStore.remove(cacheKey);
+            verifiedStore.remove(cacheKey);
+            return;
+        }
+
+        OtpRecord record = otpStore.get(cacheKey);
+        if (record != null) {
+            if (record.isExpired()) {
+                otpStore.remove(cacheKey);
+                throw new ApiException("OTP has expired. Please request a new code.");
+            }
+            if (!record.code().equals(submittedCode)) {
+                throw new ApiException("Invalid OTP code. Please enter the correct 6-digit code.");
+            }
+            otpStore.remove(cacheKey);
+            verifiedStore.remove(cacheKey);
+            return;
+        }
+
+        VerifiedOtpRecord verifiedRecord = verifiedStore.get(cacheKey);
+        if (verifiedRecord != null) {
+            if (verifiedRecord.isExpired()) {
+                verifiedStore.remove(cacheKey);
+                throw new ApiException("OTP verification has expired. Please request a new code.");
+            }
+            if (!verifiedRecord.code().equals(submittedCode)) {
+                throw new ApiException("Invalid OTP code. Please enter the correct 6-digit code.");
+            }
+            verifiedStore.remove(cacheKey);
+            return;
+        }
+
+        throw new ApiException("No active OTP found for " + maskTarget(trimmedTarget) + ". Please request a new code.");
     }
 
     /**
@@ -131,10 +183,17 @@ public class OtpService {
      */
     public void consumeVerifiedOtp(String target, OtpPurpose purpose) {
         String cacheKey = buildCacheKey(target.trim(), purpose);
-        Instant validUntil = verifiedStore.remove(cacheKey);
-        if (validUntil == null || Instant.now().isAfter(validUntil)) {
+        VerifiedOtpRecord verified = verifiedStore.remove(cacheKey);
+        if (verified == null || verified.isExpired()) {
             throw new ApiException("OTP verification is required or has expired. Please verify OTP first.");
         }
+    }
+
+    private boolean isDevTestOtpMatch(String submittedCode) {
+        String configuredTestOtp = appProperties.getOtp().getDefaultTestOtp();
+        return appProperties.getOtp().isDevModeEnabled()
+                && configuredTestOtp != null && !configuredTestOtp.isBlank()
+                && configuredTestOtp.trim().equals(submittedCode);
     }
 
     private String buildCacheKey(String target, OtpPurpose purpose) {

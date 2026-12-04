@@ -353,6 +353,7 @@ com\atirath\trading\modules\market\dto\MobileStockDto$OrderBookLevelDto.class
 com\atirath\trading\modules\notification\dto\NotificationListItemDto$NotificationListItemDtoBuilder.class
 com\atirath\trading\modules\negotiation\dto\NegotiationInsightDto$ChartSeriesDto.class
 com\atirath\trading\modules\market\controller\MobileTradeOrderController.class
+com\atirath\trading\modules\auth\service\OtpService$VerifiedOtpRecord.class
 com\atirath\trading\modules\admin\parent\dto\SubsidiaryDetailDto$MetricChartDto.class
 com\atirath\trading\modules\market\dto\TradeTerminalSnapshotDto.class
 com\atirath\trading\modules\admin\subsidiary\dto\SubsidiaryReportsPageDto$SubsidiaryReportsPageDtoBuilder.class

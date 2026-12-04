@@ -79,6 +79,7 @@ public class SecurityConfig {
                                 "/api/v1/auth/mobile/login",
                                 "/api/v1/auth/mobile/devices/**",
                                 "/api/v1/auth/mobile/forgot-password/**",
+                                "/api/v1/auth/mobile/reset-password",
                                 "/api/v1/auth/mobile/refresh-token",
                                 "/api/v1/auth/mobile/otp/**",
                                 "/api/v1/auth/mobile/biometric/**",
