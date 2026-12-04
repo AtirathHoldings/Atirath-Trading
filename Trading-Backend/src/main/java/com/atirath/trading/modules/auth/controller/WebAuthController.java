@@ -64,7 +64,7 @@ public class WebAuthController {
     }
 
     @PostMapping("/forgot-password")
-    @Operation(summary = "Web: Forgot Password Email Link", description = "Generates secure email reset token for web users")
+    @Operation(summary = "Web: Forgot Password via Email or Mobile OTP", description = "Checks email or mobile number in DB and dispatches a 6-digit OTP via Email or SMS")
     public ResponseEntity<ApiResponse<ForgotPasswordResponse>> forgotPassword(
             @Valid @RequestBody ForgotPasswordEmailRequest request) {
         ForgotPasswordResponse response = authService.initiateForgotPasswordEmail(request);
@@ -72,7 +72,7 @@ public class WebAuthController {
     }
 
     @PostMapping("/reset-password")
-    @Operation(summary = "Web: Reset Password with Token", description = "Updates password using the email reset token")
+    @Operation(summary = "Web: Reset Password with OTP", description = "Verifies OTP (or consumes verified OTP) and updates user password")
     public ResponseEntity<ApiResponse<Void>> resetPassword(
             @Valid @RequestBody ResetPasswordWithTokenRequest request) {
         authService.resetPasswordWithToken(request);

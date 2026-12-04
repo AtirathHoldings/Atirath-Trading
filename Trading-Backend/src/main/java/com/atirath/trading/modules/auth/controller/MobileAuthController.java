@@ -79,8 +79,24 @@ public class MobileAuthController {
         return ResponseEntity.ok(ApiResponse.success(response, "Device disconnected and mobile login successful"));
     }
 
+    @PostMapping("/forgot-password/initiate")
+    @Operation(summary = "Mobile: Forgot Password via Email or Mobile OTP", description = "Checks email or mobile number in DB and dispatches a 6-digit OTP via Email or SMS")
+    public ResponseEntity<ApiResponse<ForgotPasswordResponse>> initiateForgotPasswordMobile(
+            @Valid @RequestBody ForgotPasswordEmailRequest request) {
+        ForgotPasswordResponse response = authService.initiateForgotPasswordEmail(request);
+        return ResponseEntity.ok(ApiResponse.success(response, response.getMessage()));
+    }
+
+    @PostMapping("/reset-password")
+    @Operation(summary = "Mobile: Reset Password with OTP", description = "Verifies Email/SMS OTP (or consumes verified OTP) and updates user password")
+    public ResponseEntity<ApiResponse<Void>> resetPasswordMobile(
+            @Valid @RequestBody ResetPasswordWithTokenRequest request) {
+        authService.resetPasswordWithToken(request);
+        return ResponseEntity.ok(ApiResponse.success(null, "Password reset successfully"));
+    }
+
     @PostMapping("/forgot-password")
-    @Operation(summary = "Mobile: Reset Password (Post-SMS OTP)", description = "Updates password for mobile number after external SMS OTP verification")
+    @Operation(summary = "Mobile: Reset Password (Verified SMS OTP)", description = "Updates password for registered mobile number after verifying SMS OTP via /otp/verify")
     public ResponseEntity<ApiResponse<Void>> forgotPasswordMobile(
             @Valid @RequestBody ForgotPasswordMobileRequest request) {
         authService.resetPasswordForMobile(request);

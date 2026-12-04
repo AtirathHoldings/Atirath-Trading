@@ -178,7 +178,7 @@ class AuthFlowIntegrationTest {
     }
 
     @Test
-    @DisplayName("Password Reset Flow: Email Token for Web and Mobile Reset")
+    @DisplayName("Password Reset Flow: Email/Mobile OTP for Web and Mobile Reset")
     void testPasswordResetFlow() throws Exception {
         String testEmail = "reset." + System.currentTimeMillis() + "@test.com";
         String testMobile = "7" + (System.currentTimeMillis() % 1000000000L);
@@ -196,27 +196,29 @@ class AuthFlowIntegrationTest {
                         .content(objectMapper.writeValueAsString(regRequest)))
                 .andExpect(status().isOk());
 
-        // 2. Web Forgot Password Request
+        // 2. Web Forgot Password Request (Email -> sends OTP, no reset link)
         ForgotPasswordEmailRequest emailReq = ForgotPasswordEmailRequest.builder()
-                .email(testEmail)
+                .identifier(testEmail)
                 .build();
 
         MvcResult resetInitResult = mockMvc.perform(post("/api/v1/auth/web/forgot-password")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(emailReq)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.resetToken").isNotEmpty())
+                .andExpect(jsonPath("$.data.channel").value("EMAIL"))
+                .andExpect(jsonPath("$.data.devOtp").isNotEmpty())
                 .andReturn();
 
         ApiResponse<ForgotPasswordResponse> resetInitResponse = objectMapper.readValue(
                 resetInitResult.getResponse().getContentAsString(),
                 new TypeReference<>() {}
         );
-        String rawToken = resetInitResponse.getData().getResetToken();
+        String emailOtp = resetInitResponse.getData().getDevOtp();
 
-        // 3. Web Reset Password with Token
+        // 3. Web Reset Password with Email + OTP
         ResetPasswordWithTokenRequest resetRequest = ResetPasswordWithTokenRequest.builder()
-                .token(rawToken)
+                .identifier(testEmail)
+                .otp(emailOtp)
                 .newPassword("NewBrandPassword@123")
                 .confirmPassword("NewBrandPassword@123")
                 .build();
@@ -227,7 +229,38 @@ class AuthFlowIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true));
 
-        // 4. Mobile Password Reset Flow (After external SMS OTP)
+        // 4. Web Forgot Password with Mobile Number in unified field -> sends SMS OTP
+        ForgotPasswordEmailRequest mobileInitReq = ForgotPasswordEmailRequest.builder()
+                .identifier(testMobile)
+                .build();
+
+        MvcResult mobileInitRes = mockMvc.perform(post("/api/v1/auth/web/forgot-password")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(mobileInitReq)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.channel").value("SMS"))
+                .andExpect(jsonPath("$.data.devOtp").isNotEmpty())
+                .andReturn();
+
+        ApiResponse<ForgotPasswordResponse> mobileInitResponse = objectMapper.readValue(
+                mobileInitRes.getResponse().getContentAsString(),
+                new TypeReference<>() {}
+        );
+
+        ResetPasswordWithTokenRequest mobileOtpReset = ResetPasswordWithTokenRequest.builder()
+                .identifier(testMobile)
+                .otp(mobileInitResponse.getData().getDevOtp())
+                .newPassword("SmsOtpPassword@123")
+                .confirmPassword("SmsOtpPassword@123")
+                .build();
+
+        mockMvc.perform(post("/api/v1/auth/web/reset-password")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(mobileOtpReset)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+
+        // 5. Mobile Password Reset Flow must require verified OTP
         ForgotPasswordMobileRequest mobileResetReq = ForgotPasswordMobileRequest.builder()
                 .mobileNumber(testMobile)
                 .newPassword("MobileNewPassword@123")
@@ -237,6 +270,53 @@ class AuthFlowIntegrationTest {
         mockMvc.perform(post("/api/v1/auth/mobile/forgot-password")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(mobileResetReq)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false));
+
+        OtpSendRequest mobileOtpSend = OtpSendRequest.builder()
+                .target(testMobile)
+                .channel(OtpChannel.SMS)
+                .purpose(OtpPurpose.PASSWORD_RESET)
+                .build();
+        mockMvc.perform(post("/api/v1/auth/mobile/otp/send")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(mobileOtpSend)))
+                .andExpect(status().isOk());
+
+        OtpVerifyRequest mobileOtpVerify = OtpVerifyRequest.builder()
+                .target(testMobile)
+                .otpCode("123456")
+                .purpose(OtpPurpose.PASSWORD_RESET)
+                .build();
+        mockMvc.perform(post("/api/v1/auth/mobile/otp/verify")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(mobileOtpVerify)))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/api/v1/auth/mobile/forgot-password")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(mobileResetReq)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+
+        // 6. Mobile Email/Mobile initiate + reset-password endpoint flow
+        mockMvc.perform(post("/api/v1/auth/mobile/forgot-password/initiate")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(emailReq)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.channel").value("EMAIL"))
+                .andExpect(jsonPath("$.data.devOtp").isNotEmpty());
+
+        ResetPasswordWithTokenRequest mobileEmailReset = ResetPasswordWithTokenRequest.builder()
+                .identifier(testEmail)
+                .otp("123456")
+                .newPassword("MobileEmailPassword@123")
+                .confirmPassword("MobileEmailPassword@123")
+                .build();
+
+        mockMvc.perform(post("/api/v1/auth/mobile/reset-password")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(mobileEmailReset)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true));
     }
@@ -372,15 +452,26 @@ class AuthFlowIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true));
 
-        // Unregistered email or mobile must fail DB check before proceeding with password reset
+        // Unregistered email or mobile must fail DB check with "Invalid credentials"
         ForgotPasswordEmailRequest unknownEmailReset = ForgotPasswordEmailRequest.builder()
                 .email("not.in.db." + suffix + "@test.com")
                 .build();
         mockMvc.perform(post("/api/v1/auth/web/forgot-password")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(unknownEmailReset)))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.success").value(false));
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Invalid credentials"));
+
+        ForgotPasswordEmailRequest unknownMobileUnifiedReset = ForgotPasswordEmailRequest.builder()
+                .identifier("61" + String.format("%08d", suffix % 100000000L))
+                .build();
+        mockMvc.perform(post("/api/v1/auth/web/forgot-password")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(unknownMobileUnifiedReset)))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Invalid credentials"));
 
         OtpSendRequest unknownMobileResetOtp = OtpSendRequest.builder()
                 .target("61" + String.format("%08d", suffix % 100000000L))
@@ -390,8 +481,16 @@ class AuthFlowIntegrationTest {
         mockMvc.perform(post("/api/v1/auth/web/otp/send")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(unknownMobileResetOtp)))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.success").value(false));
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Invalid credentials"));
+
+        mockMvc.perform(post("/api/v1/auth/mobile/otp/send")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(unknownMobileResetOtp)))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Invalid credentials"));
 
         // 6. Logout revokes both access and refresh tokens
         mockMvc.perform(post("/api/v1/auth/web/logout")

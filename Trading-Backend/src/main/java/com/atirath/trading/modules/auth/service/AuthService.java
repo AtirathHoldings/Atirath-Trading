@@ -5,10 +5,10 @@ import com.atirath.trading.common.AccountType;
 import com.atirath.trading.common.ApiException;
 import com.atirath.trading.common.DocumentType;
 import com.atirath.trading.common.InvalidCredentialsException;
+import com.atirath.trading.common.OtpChannel;
 import com.atirath.trading.common.OtpPurpose;
 import com.atirath.trading.common.ResourceNotFoundException;
 import com.atirath.trading.common.util.AESEncryptionUtil;
-import com.atirath.trading.common.util.HashUtil;
 import com.atirath.trading.config.AppProperties;
 import com.atirath.trading.config.JwtTokenProvider;
 import com.atirath.trading.modules.auth.dto.*;
@@ -18,7 +18,6 @@ import com.atirath.trading.modules.auth.dto.device.DisconnectAndLoginRequestDto;
 import com.atirath.trading.modules.auth.dto.mobile.*;
 import com.atirath.trading.modules.auth.model.*;
 import com.atirath.trading.modules.auth.repository.*;
-import com.atirath.trading.modules.auth.service.gateway.EmailService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -59,11 +58,9 @@ public class AuthService {
     private final BankDetailRepository bankDetailRepository;
     private final AccountDocumentRepository accountDocumentRepository;
     private final UserCredentialRepository userCredentialRepository;
-    private final PasswordResetTokenRepository passwordResetTokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
     private final AESEncryptionUtil aesEncryptionUtil;
-    private final EmailService emailService;
     private final AppProperties appProperties;
     private final OtpService otpService;
     private final TokenBlacklistService tokenBlacklistService;
@@ -355,40 +352,41 @@ public class AuthService {
     }
 
     // =========================================================================
-    // 4. FORGOT PASSWORD - EMAIL (Token generation & Hashing)
+    // 4. FORGOT PASSWORD - EMAIL OR MOBILE (DB check + OTP dispatch)
     // =========================================================================
     @Transactional
     public ForgotPasswordResponse initiateForgotPasswordEmail(ForgotPasswordEmailRequest request) {
-        String email = request.getEmail().trim().toLowerCase();
+        String identifier = request.resolveIdentifier();
+        if (identifier == null) {
+            throw new ApiException("Email or mobile number is required");
+        }
 
-        UserAccount account = userAccountRepository.findByEmailIgnoreCase(email)
-                .orElseThrow(() -> new ResourceNotFoundException("No account found with email: " + email));
+        UserAccount account = userAccountRepository.findByEmailOrMobile(identifier)
+                .orElseThrow(() -> new InvalidCredentialsException("Invalid credentials"));
 
-        // Generate raw secure token
-        String rawToken = UUID.randomUUID().toString();
-        String tokenHash = HashUtil.sha256(rawToken);
+        boolean isEmail = identifier.contains("@");
+        OtpChannel channel = isEmail ? OtpChannel.EMAIL : OtpChannel.SMS;
+        String target = isEmail ? account.getEmail() : account.getMobileNumber();
 
-        PasswordResetToken resetToken = PasswordResetToken.builder()
-                .userAccount(account)
-                .tokenHash(tokenHash)
-                .expiresAt(OffsetDateTime.now().plusMinutes(15)) // 15-minute validity
-                .build();
-        passwordResetTokenRepository.save(resetToken);
+        OtpResponse otpResponse = otpService.sendOtp(OtpSendRequest.builder()
+                .target(target)
+                .channel(channel)
+                .purpose(OtpPurpose.PASSWORD_RESET)
+                .build());
 
-        // Dispatch real-time password reset email via SMTP
-        emailService.sendPasswordResetEmail(account.getEmail(), rawToken);
-
-        log.info("Password reset token generated and email dispatched for user ID: {}, Email: {}", account.getUserId(), email);
+        log.info("Password reset OTP generated and dispatched via {} for user ID: {}", channel, account.getUserId());
 
         return ForgotPasswordResponse.builder()
                 .success(true)
-                .message("Password reset link has been sent to your email.")
-                .resetToken(appProperties.getOtp().isDevModeEnabled() ? rawToken : null)
+                .message(otpResponse.getMessage())
+                .expiresInSeconds(otpResponse.getExpiresInSeconds())
+                .channel(channel.name())
+                .devOtp(otpResponse.getDevOtp())
                 .build();
     }
 
     // =========================================================================
-    // 5. RESET PASSWORD WITH EMAIL TOKEN
+    // 5. RESET PASSWORD WITH OTP (Email or Mobile)
     // =========================================================================
     @Transactional
     public void resetPasswordWithToken(ResetPasswordWithTokenRequest request) {
@@ -396,20 +394,22 @@ public class AuthService {
             throw new ApiException("New password and confirm password do not match");
         }
 
-        String rawToken = request.getToken().trim();
-        String tokenHash = HashUtil.sha256(rawToken);
-
-        PasswordResetToken resetToken = passwordResetTokenRepository.findByTokenHash(tokenHash)
-                .orElseThrow(() -> new ApiException("Invalid or expired password reset token"));
-
-        if (resetToken.isUsed()) {
-            throw new ApiException("This password reset token has already been used");
-        }
-        if (resetToken.isExpired()) {
-            throw new ApiException("This password reset token has expired. Please request a new one.");
+        String identifier = request.resolveIdentifier();
+        if (identifier == null) {
+            throw new ApiException("Email or mobile number is required");
         }
 
-        UserAccount account = resetToken.getUserAccount();
+        UserAccount account = userAccountRepository.findByEmailOrMobile(identifier)
+                .orElseThrow(() -> new InvalidCredentialsException("Invalid credentials"));
+
+        String target = identifier.contains("@") ? account.getEmail() : account.getMobileNumber();
+        String otpCode = request.resolveOtp();
+        if (otpCode != null) {
+            otpService.verifyAndConsumeOtp(target, otpCode, OtpPurpose.PASSWORD_RESET);
+        } else {
+            otpService.consumeVerifiedOtp(target, OtpPurpose.PASSWORD_RESET);
+        }
+
         UserCredential credential = userCredentialRepository.findByUserAccount_UserId(account.getUserId())
                 .orElseThrow(() -> new ResourceNotFoundException("Credentials record not found"));
 
@@ -417,37 +417,19 @@ public class AuthService {
         credential.setPasswordChangedAt(OffsetDateTime.now());
         userCredentialRepository.save(credential);
 
-        resetToken.setUsedAt(OffsetDateTime.now());
-        passwordResetTokenRepository.save(resetToken);
-
-        log.info("Password reset completed successfully for User ID: {}", account.getUserId());
+        log.info("Password reset via OTP completed successfully for User ID: {}", account.getUserId());
     }
 
     // =========================================================================
-    // 6. FORGOT PASSWORD - MOBILE (After External Provider OTP Verification)
+    // 6. FORGOT PASSWORD - MOBILE (Requires Verified OTP)
     // =========================================================================
     @Transactional
     public void resetPasswordForMobile(ForgotPasswordMobileRequest request) {
-        if (!request.getNewPassword().equals(request.getConfirmPassword())) {
-            throw new ApiException("New password and confirm password do not match");
-        }
-
-        String mobile = request.getMobileNumber().trim();
-        UserAccount account = userAccountRepository.findByMobileNumber(mobile)
-                .orElseThrow(() -> new ResourceNotFoundException("No account found with mobile number: " + mobile));
-
-        UserCredential credential = userCredentialRepository.findByUserAccount_UserId(account.getUserId())
-                .orElseThrow(() -> new ResourceNotFoundException("Credentials record not found"));
-
-        credential.setPasswordHash(passwordEncoder.encode(request.getNewPassword()));
-        credential.setPasswordChangedAt(OffsetDateTime.now());
-        userCredentialRepository.save(credential);
-
-        log.info("Password reset completed successfully via mobile for User ID: {}", account.getUserId());
+        resetPasswordForMobileVerified(request);
     }
 
     // =========================================================================
-    // 6B. FORGOT PASSWORD - WEB MOBILE (Requires Verified OTP)
+    // 6B. FORGOT PASSWORD - WEB / MOBILE (Requires Verified OTP)
     // =========================================================================
     @Transactional
     public void resetPasswordForMobileVerified(ForgotPasswordMobileRequest request) {
@@ -456,10 +438,10 @@ public class AuthService {
         }
 
         String mobile = request.getMobileNumber().trim();
-        otpService.consumeVerifiedOtp(mobile, OtpPurpose.PASSWORD_RESET);
-
         UserAccount account = userAccountRepository.findByMobileNumber(mobile)
-                .orElseThrow(() -> new ResourceNotFoundException("No account found with mobile number: " + mobile));
+                .orElseThrow(() -> new InvalidCredentialsException("Invalid credentials"));
+
+        otpService.consumeVerifiedOtp(mobile, OtpPurpose.PASSWORD_RESET);
 
         UserCredential credential = userCredentialRepository.findByUserAccount_UserId(account.getUserId())
                 .orElseThrow(() -> new ResourceNotFoundException("Credentials record not found"));
@@ -468,7 +450,7 @@ public class AuthService {
         credential.setPasswordChangedAt(OffsetDateTime.now());
         userCredentialRepository.save(credential);
 
-        log.info("Web password reset completed successfully via verified mobile OTP for User ID: {}", account.getUserId());
+        log.info("Password reset completed successfully via verified mobile OTP for User ID: {}", account.getUserId());
     }
 
     // =========================================================================
