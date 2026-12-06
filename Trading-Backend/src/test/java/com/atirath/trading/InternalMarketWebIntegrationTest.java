@@ -163,8 +163,7 @@ class InternalMarketWebIntegrationTest {
                 .andExpect(jsonPath("$.success").value(true));
 
         mockMvc.perform(get("/api/v1/trade/wallet").header("Authorization", auth))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.availableBalance").isNumber());
+                .andExpect(status().isNotFound());
 
         mockMvc.perform(get("/api/v1/trade/holdings").header("Authorization", auth))
                 .andExpect(status().isOk())

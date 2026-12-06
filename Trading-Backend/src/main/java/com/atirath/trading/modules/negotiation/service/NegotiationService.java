@@ -1,6 +1,7 @@
 package com.atirath.trading.modules.negotiation.service;
 
 import com.atirath.trading.common.AccountType;
+import com.atirath.trading.common.ApiException;
 import com.atirath.trading.common.ResourceNotFoundException;
 import com.atirath.trading.modules.auth.model.CorporateProfile;
 import com.atirath.trading.modules.auth.model.IndividualProfile;
@@ -21,10 +22,12 @@ import com.atirath.trading.modules.negotiation.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Sort;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -663,11 +666,14 @@ public class NegotiationService {
     /**
      * Dashboard Screen: summary KPI metrics, monthly insight chart, status donut chart, and paginated table
      */
+    @Transactional
     public NegotiationDashboardDto getDashboard(String tab, String search, int page, int size) {
         return getDashboard(tab, search, page, size, null);
     }
 
+    @Transactional
     public NegotiationDashboardDto getDashboard(String tab, String search, int page, int size, Long userId) {
+        expireExpiredNegotiations();
         UserAccount currentUser = resolveCurrentUser(userId);
         List<NegotiationListItemDto> allDtos;
         List<Negotiation> dbList = Collections.emptyList();
@@ -725,13 +731,17 @@ public class NegotiationService {
 
         // KPI Counts computed dynamically from DB records
         int activeCount = (int) allDtos.stream()
-                .filter(n -> "Active".equalsIgnoreCase(n.getStatus()) || "Under Negotiation".equalsIgnoreCase(n.getStatus()))
+                .filter(n -> "Active".equalsIgnoreCase(n.getStatus())
+                        || "Open".equalsIgnoreCase(n.getStatus())
+                        || "Under Negotiation".equalsIgnoreCase(n.getStatus()))
                 .count();
         int awaitingCount = (int) allDtos.stream()
                 .filter(n -> "Awaiting Response".equalsIgnoreCase(n.getStatus()))
                 .count();
         int acceptedCount = (int) allDtos.stream()
-                .filter(n -> "Accepted".equalsIgnoreCase(n.getStatus()) || "Agreement Confirmed".equalsIgnoreCase(n.getStatus()))
+                .filter(n -> "Accepted".equalsIgnoreCase(n.getStatus())
+                        || "Agreement Confirmed".equalsIgnoreCase(n.getStatus())
+                        || "In Escrow".equalsIgnoreCase(n.getStatus()))
                 .count();
         int rejectedCount = (int) allDtos.stream()
                 .filter(n -> "Rejected".equalsIgnoreCase(n.getStatus()))
@@ -850,16 +860,19 @@ public class NegotiationService {
     /**
      * Negotiation Details Screen (Image 2)
      */
+    @Transactional
     public NegotiationDetailDto getNegotiationDetail(String negotiationNo) {
         return getNegotiationDetail(negotiationNo, null);
     }
 
+    @Transactional
     public NegotiationDetailDto getNegotiationDetail(String negotiationNo, Long userId) {
         UserAccount currentUser = resolveCurrentUser(userId);
         try {
             Optional<Negotiation> optDb = negotiationRepository.findByNegotiationNo(negotiationNo);
             if (optDb.isPresent()) {
-                NegotiationDetailDto dbDetail = buildDetailFromDb(optDb.get(), currentUser);
+                Negotiation loaded = expireIfPastDeadline(optDb.get());
+                NegotiationDetailDto dbDetail = buildDetailFromDb(loaded, currentUser);
                 liveNegotiationDetails.put(negotiationNo, dbDetail);
                 return dbDetail;
             }
@@ -888,38 +901,44 @@ public class NegotiationService {
     /**
      * Counter Offer Screen / Submission (Image 3)
      */
+    @Transactional
     public NegotiationDetailDto submitCounterOffer(String negotiationNo, CounterOfferRequestDto request) {
         return submitCounterOffer(negotiationNo, request, null);
     }
 
+    @Transactional
     public NegotiationDetailDto submitCounterOffer(String negotiationNo, CounterOfferRequestDto request, Long userId) {
         UserAccount currentUser = resolveCurrentUser(userId);
-        try {
-            Optional<Negotiation> optDb = negotiationRepository.findByNegotiationNo(negotiationNo);
-            if (optDb.isPresent()) {
-                Negotiation n = optDb.get();
-                n.setProposedPrice(request.getPricePerShare());
-                n.setQuantity(request.getQuantity());
-                n.setStatus("AWAITING_RESPONSE");
-                n.setUpdatedAt(OffsetDateTime.now());
-                negotiationRepository.save(n);
-
-                UserAccount offeringUser = currentUser != null ? currentUser : n.getInitiatorUser();
-
-                negotiationOfferRepository.save(NegotiationOffer.builder()
-                        .negotiation(n)
-                        .offeredByUser(offeringUser)
-                        .quantity(request.getQuantity())
-                        .offeredPrice(request.getPricePerShare())
-                        .offerMessage(request.getOtherTerms() != null && !request.getOtherTerms().isBlank()
-                                ? request.getOtherTerms()
-                                : "Counter offer submitted")
-                        .offerStatus("PENDING")
-                        .createdAt(OffsetDateTime.now())
-                        .build());
+        Optional<Negotiation> optDb = negotiationRepository.findByNegotiationNo(negotiationNo);
+        if (optDb.isPresent()) {
+            Negotiation n = expireIfPastDeadline(optDb.get());
+            String st = n.getStatus() != null ? n.getStatus().toUpperCase(Locale.ROOT) : "OPEN";
+            if ("EXPIRED".equals(st)) {
+                throw new ApiException("This negotiation has expired because the deadline elapsed.");
             }
-        } catch (Exception e) {
-            log.warn("Error updating negotiation counter-offer in DB: {}", e.getMessage());
+            if ("REJECTED".equals(st) || "CANCELLED".equals(st) || "ACCEPTED".equals(st)
+                    || "AGREEMENT_CONFIRMED".equals(st) || "COMPLETED".equals(st)) {
+                throw new ApiException("Cannot submit counter offer in current status: " + n.getStatus());
+            }
+            n.setProposedPrice(request.getPricePerShare());
+            n.setQuantity(request.getQuantity());
+            n.setStatus("AWAITING_RESPONSE");
+            n.setUpdatedAt(OffsetDateTime.now());
+            negotiationRepository.save(n);
+
+            UserAccount offeringUser = currentUser != null ? currentUser : n.getInitiatorUser();
+
+            negotiationOfferRepository.save(NegotiationOffer.builder()
+                    .negotiation(n)
+                    .offeredByUser(offeringUser)
+                    .quantity(request.getQuantity())
+                    .offeredPrice(request.getPricePerShare())
+                    .offerMessage(request.getOtherTerms() != null && !request.getOtherTerms().isBlank()
+                            ? request.getOtherTerms()
+                            : "Counter offer submitted")
+                    .offerStatus("PENDING")
+                    .createdAt(OffsetDateTime.now())
+                    .build());
         }
 
         NegotiationDetailDto detail = getNegotiationDetail(negotiationNo, userId);
@@ -1039,45 +1058,51 @@ public class NegotiationService {
     /**
      * Accept Offer (transitions to Trade Agreement)
      */
+    @Transactional
     public NegotiationDetailDto acceptOffer(String negotiationNo) {
         return acceptOffer(negotiationNo, null);
     }
 
+    @Transactional
     public NegotiationDetailDto acceptOffer(String negotiationNo, Long userId) {
-        try {
-            Optional<Negotiation> optDb = negotiationRepository.findByNegotiationNo(negotiationNo);
-            if (optDb.isPresent()) {
-                Negotiation n = optDb.get();
-                n.setStatus("ACCEPTED");
-                n.setUpdatedAt(OffsetDateTime.now());
+        String generatedTradeId = null;
+        Optional<Negotiation> optDb = negotiationRepository.findByNegotiationNo(negotiationNo);
+        if (optDb.isPresent()) {
+            Negotiation n = expireIfPastDeadline(optDb.get());
+            String st = n.getStatus() != null ? n.getStatus().toUpperCase(Locale.ROOT) : "OPEN";
+            if ("EXPIRED".equals(st)) {
+                throw new ApiException("This negotiation has expired and cannot be accepted.");
+            }
+            if ("REJECTED".equals(st) || "CANCELLED".equals(st)) {
+                throw new ApiException("This negotiation was " + st.toLowerCase(Locale.ROOT) + " and cannot be accepted.");
+            }
+            n.setStatus("ACCEPTED");
+            n.setUpdatedAt(OffsetDateTime.now());
 
-                if (n.getCounterpartyUser() != null && "rakesh@farmvantara.com".equalsIgnoreCase(n.getCounterpartyUser().getEmail())) {
-                    String sym = n.getCompany() != null ? n.getCompany().getSymbol() : "ATG-H";
-                    if (!"FVT".equalsIgnoreCase(sym)) {
-                        UserAccount properCp = resolveCounterpartyForCompany(sym, null, n.getInitiatorUser());
-                        if (properCp != null) {
-                            n.setCounterpartyUser(properCp);
-                        }
+            if (n.getCounterpartyUser() != null && "rakesh@farmvantara.com".equalsIgnoreCase(n.getCounterpartyUser().getEmail())) {
+                String sym = n.getCompany() != null ? n.getCompany().getSymbol() : "ATG-H";
+                if (!"FVT".equalsIgnoreCase(sym)) {
+                    UserAccount properCp = resolveCounterpartyForCompany(sym, null, n.getInitiatorUser());
+                    if (properCp != null) {
+                        n.setCounterpartyUser(properCp);
                     }
                 }
-                negotiationRepository.save(n);
+            }
+            negotiationRepository.save(n);
 
-                if (tradeAgreementRepository.findByNegotiation_NegotiationNo(negotiationNo).isEmpty()) {
-                    tradeAgreementRepository.save(TradeAgreement.builder()
+            TradeAgreement savedAgreement = tradeAgreementRepository.findByNegotiation_NegotiationNo(negotiationNo)
+                    .orElseGet(() -> tradeAgreementRepository.save(TradeAgreement.builder()
                             .agreementNo(negotiationNo)
                             .negotiation(n)
-                            .buyerUser(n.getInitiatorUser())
-                            .sellerUser(n.getCounterpartyUser())
+                            .buyerUser(resolveBuyerUser(n))
+                            .sellerUser(resolveSellerUser(n))
                             .company(n.getCompany())
                             .agreedQuantity(n.getQuantity())
                             .agreedPrice(n.getProposedPrice())
                             .agreementStatus("AGREEMENT_READY")
                             .createdAt(OffsetDateTime.now())
-                            .build());
-                }
-            }
-        } catch (Exception e) {
-            log.warn("Error accepting negotiation in DB: {}", e.getMessage());
+                            .build()));
+            generatedTradeId = resolveUniqueTradeId(savedAgreement);
         }
 
         NegotiationDetailDto detail = getNegotiationDetail(negotiationNo, userId);
@@ -1125,6 +1150,7 @@ public class NegotiationService {
             agreement = TradeAgreementDto.builder()
                     .agreementNo(negotiationNo)
                     .negotiationNo(negotiationNo)
+                    .tradeId(generatedTradeId != null ? generatedTradeId : deriveTradeIdFromNo(negotiationNo))
                     .status("Agreement Ready")
                     .initiatedOn(detail.getInitiatedOn())
                     .finalAgreedTerms(TradeAgreementDto.FinalAgreedTermsDto.builder()
@@ -1202,6 +1228,9 @@ public class NegotiationService {
             liveTradeAgreements.put(negotiationNo, agreement);
         }
         agreement.setStatus("Agreement Ready");
+        if (agreement.getTradeId() == null) {
+            agreement.setTradeId(generatedTradeId != null ? generatedTradeId : deriveTradeIdFromNo(negotiationNo));
+        }
 
         return detail;
     }
@@ -1209,21 +1238,39 @@ public class NegotiationService {
     /**
      * Reject Offer
      */
+    @Transactional
     public NegotiationDetailDto rejectOffer(String negotiationNo, String reason) {
         return rejectOffer(negotiationNo, reason, null);
     }
 
+    @Transactional
     public NegotiationDetailDto rejectOffer(String negotiationNo, String reason, Long userId) {
-        try {
-            Optional<Negotiation> optDb = negotiationRepository.findByNegotiationNo(negotiationNo);
-            if (optDb.isPresent()) {
-                Negotiation n = optDb.get();
-                n.setStatus("REJECTED");
-                n.setUpdatedAt(OffsetDateTime.now());
-                negotiationRepository.save(n);
+        UserAccount currentUser = resolveCurrentUser(userId);
+        Optional<Negotiation> optDb = negotiationRepository.findByNegotiationNo(negotiationNo);
+        if (optDb.isPresent()) {
+            Negotiation n = expireIfPastDeadline(optDb.get());
+            String st = n.getStatus() != null ? n.getStatus().toUpperCase(Locale.ROOT) : "OPEN";
+            if ("EXPIRED".equals(st)) {
+                throw new ApiException("This negotiation has already expired.");
             }
-        } catch (Exception e) {
-            log.warn("Error rejecting negotiation in DB: {}", e.getMessage());
+            if ("COMPLETED".equals(st)) {
+                throw new ApiException("Completed trades cannot be rejected.");
+            }
+            if (currentUser != null) {
+                boolean isParticipant = (n.getInitiatorUser() != null && currentUser.getUserId().equals(n.getInitiatorUser().getUserId()))
+                        || (n.getCounterpartyUser() != null && currentUser.getUserId().equals(n.getCounterpartyUser().getUserId()));
+                if (!isParticipant) {
+                    throw new ApiException("You are not authorized to reject this negotiation.");
+                }
+            }
+            n.setStatus("REJECTED");
+            n.setUpdatedAt(OffsetDateTime.now());
+            negotiationRepository.save(n);
+
+            tradeAgreementRepository.findByNegotiation_NegotiationNo(negotiationNo).ifPresent(ag -> {
+                ag.setAgreementStatus("REJECTED");
+                tradeAgreementRepository.save(ag);
+            });
         }
 
         NegotiationDetailDto detail = getNegotiationDetail(negotiationNo, userId);
@@ -1301,10 +1348,12 @@ public class NegotiationService {
     /**
      * Negotiation History Screen (Image 4)
      */
+    @Transactional
     public NegotiationHistoryDto getHistory(String negotiationNo) {
         return getHistory(negotiationNo, null);
     }
 
+    @Transactional
     public NegotiationHistoryDto getHistory(String negotiationNo, Long userId) {
         NegotiationDetailDto detail = getNegotiationDetail(negotiationNo, userId);
         List<NegotiationHistoryDto.HistoryItemDto> timeline = liveHistoryItems.getOrDefault(negotiationNo, Collections.emptyList());
@@ -1397,10 +1446,12 @@ public class NegotiationService {
     /**
      * Post a chat message in negotiation
      */
+    @Transactional
     public NegotiationHistoryDto postMessage(String negotiationNo, NegotiationMessageRequestDto request) {
         return postMessage(negotiationNo, request, null);
     }
 
+    @Transactional
     public NegotiationHistoryDto postMessage(String negotiationNo, NegotiationMessageRequestDto request, Long userId) {
         UserAccount currentUser = resolveCurrentUser(userId);
         try {
@@ -1439,10 +1490,12 @@ public class NegotiationService {
     /**
      * Trade Agreement Screen (Image 5)
      */
+    @Transactional
     public TradeAgreementDto getTradeAgreement(String negotiationNo) {
         return getTradeAgreement(negotiationNo, null);
     }
 
+    @Transactional
     public TradeAgreementDto getTradeAgreement(String negotiationNo, Long userId) {
         TradeAgreementDto agreement = liveTradeAgreements.get(negotiationNo);
         if (agreement == null) {
@@ -1450,60 +1503,102 @@ public class NegotiationService {
             acceptOffer(negotiationNo, userId);
             agreement = liveTradeAgreements.get(negotiationNo);
         }
+        if (agreement != null) {
+            if (agreement.getTradeId() == null) {
+                agreement.setTradeId(deriveTradeIdFromNo(negotiationNo));
+            }
+            if (agreement.getEscrowId() == null) {
+                TradeAgreementDto resolvedAgreement = agreement;
+                tradeAgreementRepository.findByNegotiation_NegotiationNo(negotiationNo).ifPresent(ag ->
+                        escrowRepository.findByAgreementId(ag.getAgreementId()).ifPresent(esc ->
+                                resolvedAgreement.setEscrowId(esc.getEscrowReference())));
+            }
+        }
         return agreement;
     }
 
     /**
      * Confirm Agreement & Proceed to Escrow (Image 5 Bottom Action)
      */
+    @Transactional
     public TradeAgreementDto confirmAgreement(String negotiationNo, TradeAgreementConfirmRequestDto request) {
         return confirmAgreement(negotiationNo, request, null);
     }
 
+    @Transactional
     public TradeAgreementDto confirmAgreement(String negotiationNo, TradeAgreementConfirmRequestDto request, Long userId) {
         UserAccount currentUser = resolveCurrentUser(userId);
-        try {
-            Optional<TradeAgreement> optAg = tradeAgreementRepository.findByNegotiation_NegotiationNo(negotiationNo);
-            if (optAg.isPresent()) {
-                TradeAgreement ag = optAg.get();
-                ag.setAgreementStatus("CONFIRMED");
-                ag.setBuyerAcceptedAt(OffsetDateTime.now());
-                tradeAgreementRepository.save(ag);
+        String createdEscrowRef = null;
+        String uniqueTradeId = null;
 
-                Negotiation n = ag.getNegotiation();
-                if (n != null) {
-                    n.setStatus("AGREEMENT_CONFIRMED");
-                    n.setUpdatedAt(OffsetDateTime.now());
-                    negotiationRepository.save(n);
+        Optional<TradeAgreement> optAg = tradeAgreementRepository.findByNegotiation_NegotiationNo(negotiationNo);
+        if (optAg.isEmpty()) {
+            // Ensure agreement is created when negotiation exists
+            Optional<Negotiation> optNeg = negotiationRepository.findByNegotiationNo(negotiationNo);
+            if (optNeg.isPresent()) {
+                acceptOffer(negotiationNo, userId);
+                optAg = tradeAgreementRepository.findByNegotiation_NegotiationNo(negotiationNo);
+            }
+        }
+
+        if (optAg.isPresent()) {
+            TradeAgreement ag = optAg.get();
+            Negotiation n = ag.getNegotiation();
+            if (n != null) {
+                n = expireIfPastDeadline(n);
+                String st = n.getStatus() != null ? n.getStatus().toUpperCase(Locale.ROOT) : "ACCEPTED";
+                if ("EXPIRED".equals(st)) {
+                    throw new ApiException("Cannot confirm agreement: negotiation has expired.");
                 }
-
-                // Create and link Escrow record in DB
-                try {
-                    if (escrowRepository.findByAgreementId(ag.getAgreementId()).isEmpty()) {
-                        String ref = "ESC" + (n != null ? n.getNegotiationNo().replace("NEG", "") : String.valueOf(System.currentTimeMillis() % 1000000000L));
-                        BigDecimal totalVal = ag.getAgreedPrice().multiply(BigDecimal.valueOf(ag.getAgreedQuantity()));
-                        Escrow escrowEntity = Escrow.builder()
-                                .escrowReference(ref)
-                                .agreementId(ag.getAgreementId())
-                                .buyerUser(ag.getBuyerUser() != null ? ag.getBuyerUser() : (currentUser != null ? currentUser : (n != null ? n.getInitiatorUser() : null)))
-                                .sellerUser(ag.getSellerUser() != null ? ag.getSellerUser() : (currentUser != null ? currentUser : (n != null ? n.getCounterpartyUser() : null)))
-                                .amount(totalVal)
-                                .escrowStatus("CREATED")
-                                .createdAt(OffsetDateTime.now())
-                                .build();
-                        escrowRepository.save(escrowEntity);
-                        log.info("Created Escrow {} for confirmed agreement {}", ref, ag.getAgreementNo());
-                    }
-                } catch (Exception ex) {
-                    log.warn("Could not create Escrow for confirmed agreement: {}", ex.getMessage());
+                if ("REJECTED".equals(st)) {
+                    throw new ApiException("Cannot confirm agreement: negotiation was rejected.");
                 }
             }
-        } catch (Exception e) {
-            log.warn("Error confirming agreement in DB: {}", e.getMessage());
+
+            if (currentUser != null && ag.getSellerUser() != null && currentUser.getUserId().equals(ag.getSellerUser().getUserId())) {
+                ag.setSellerAcceptedAt(OffsetDateTime.now());
+            } else {
+                ag.setBuyerAcceptedAt(OffsetDateTime.now());
+            }
+            ag.setAgreementStatus("CONFIRMED");
+            tradeAgreementRepository.save(ag);
+            uniqueTradeId = resolveUniqueTradeId(ag);
+
+            if (n != null) {
+                n.setStatus("AGREEMENT_CONFIRMED");
+                n.setUpdatedAt(OffsetDateTime.now());
+                negotiationRepository.save(n);
+            }
+
+            Optional<Escrow> existingEscrow = escrowRepository.findByAgreementId(ag.getAgreementId());
+            if (existingEscrow.isPresent()) {
+                createdEscrowRef = existingEscrow.get().getEscrowReference();
+            } else {
+                String ref = "ESC" + (n != null ? n.getNegotiationNo().replace("NEG", "") : String.valueOf(System.currentTimeMillis() % 1000000000L));
+                BigDecimal totalVal = ag.getAgreedPrice().multiply(BigDecimal.valueOf(ag.getAgreedQuantity()));
+                Escrow escrowEntity = Escrow.builder()
+                        .escrowReference(ref)
+                        .agreementId(ag.getAgreementId())
+                        .buyerUser(ag.getBuyerUser() != null ? ag.getBuyerUser() : (currentUser != null ? currentUser : (n != null ? n.getInitiatorUser() : null)))
+                        .sellerUser(ag.getSellerUser() != null ? ag.getSellerUser() : (currentUser != null ? currentUser : (n != null ? n.getCounterpartyUser() : null)))
+                        .amount(totalVal)
+                        .escrowStatus("CREATED")
+                        .createdAt(OffsetDateTime.now())
+                        .build();
+                escrowRepository.save(escrowEntity);
+                createdEscrowRef = ref;
+                log.info("Created Escrow {} for confirmed agreement {}", ref, ag.getAgreementNo());
+            }
         }
 
         TradeAgreementDto agreement = getTradeAgreement(negotiationNo, userId);
         agreement.setStatus("Agreement Confirmed - Escrow Initiated");
+        if (uniqueTradeId != null) {
+            agreement.setTradeId(uniqueTradeId);
+        }
+        if (createdEscrowRef != null) {
+            agreement.setEscrowId(createdEscrowRef);
+        }
 
         // Update checklist
         if (agreement.getConfirmations() != null) {
@@ -1713,18 +1808,99 @@ public class NegotiationService {
     }
 
     private String mapDbStatusToDisplay(String dbStatus) {
-        if (dbStatus == null) return "Active";
+        if (dbStatus == null) return "Open";
         return switch (dbStatus.toUpperCase()) {
-            case "OPEN", "ACTIVE" -> "Active";
+            case "OPEN" -> "Open";
+            case "ACTIVE" -> "Active";
             case "UNDER_NEGOTIATION" -> "Under Negotiation";
             case "AWAITING_RESPONSE", "PENDING" -> "Awaiting Response";
             case "ACCEPTED" -> "Accepted";
             case "AGREEMENT_CONFIRMED" -> "Agreement Confirmed";
+            case "IN_ESCROW" -> "In Escrow";
             case "AGREEMENT_READY" -> "Agreement Ready";
+            case "COMPLETED" -> "Completed";
             case "REJECTED" -> "Rejected";
             case "EXPIRED" -> "Expired";
             default -> dbStatus;
         };
+    }
+
+    @Scheduled(fixedDelay = 60000)
+    @Transactional
+    public void expireExpiredNegotiations() {
+        try {
+            OffsetDateTime now = OffsetDateTime.now();
+            List<Negotiation> expiredList = negotiationRepository.findExpiredNegotiations(now);
+            if (!expiredList.isEmpty()) {
+                for (Negotiation n : expiredList) {
+                    n.setStatus("EXPIRED");
+                    n.setUpdatedAt(now);
+                    syncInMemoryStatus(n.getNegotiationNo(), "Expired");
+                }
+                negotiationRepository.saveAll(expiredList);
+                log.info("Auto-expired {} negotiation(s) past deadline.", expiredList.size());
+            }
+        } catch (Exception e) {
+            log.debug("Scheduled expiration check skipped: {}", e.getMessage());
+        }
+    }
+
+    private Negotiation expireIfPastDeadline(Negotiation n) {
+        if (n == null || n.getExpiresAt() == null) return n;
+        String st = n.getStatus() != null ? n.getStatus().toUpperCase(Locale.ROOT) : "OPEN";
+        if (("OPEN".equals(st) || "ACTIVE".equals(st) || "UNDER_NEGOTIATION".equals(st)
+                || "AWAITING_RESPONSE".equals(st) || "PENDING".equals(st))
+                && !n.getExpiresAt().isAfter(OffsetDateTime.now())) {
+            n.setStatus("EXPIRED");
+            n.setUpdatedAt(OffsetDateTime.now());
+            n = negotiationRepository.save(n);
+            syncInMemoryStatus(n.getNegotiationNo(), "Expired");
+        }
+        return n;
+    }
+
+    private void syncInMemoryStatus(String negotiationNo, String displayStatus) {
+        liveNegotiationsList.stream()
+                .filter(item -> item.getNegotiationNo().equalsIgnoreCase(negotiationNo))
+                .findFirst()
+                .ifPresent(item -> {
+                    item.setStatus(displayStatus);
+                    item.setLastUpdated("Just now");
+                });
+        NegotiationDetailDto cached = liveNegotiationDetails.get(negotiationNo);
+        if (cached != null) {
+            cached.setStatus(displayStatus);
+        }
+    }
+
+    private UserAccount resolveBuyerUser(Negotiation n) {
+        if (n.getOrder() != null && "SELL".equalsIgnoreCase(n.getOrder().getOrderSide())) {
+            return n.getCounterpartyUser();
+        }
+        return n.getInitiatorUser();
+    }
+
+    private UserAccount resolveSellerUser(Negotiation n) {
+        if (n.getOrder() != null && "SELL".equalsIgnoreCase(n.getOrder().getOrderSide())) {
+            return n.getInitiatorUser();
+        }
+        return n.getCounterpartyUser();
+    }
+
+    public static String resolveUniqueTradeId(TradeAgreement ag) {
+        if (ag == null) return null;
+        if (ag.getAgreementNo() != null && !ag.getAgreementNo().isBlank()) {
+            return deriveTradeIdFromNo(ag.getAgreementNo());
+        }
+        return ag.getAgreementId() != null ? "TRD-" + ag.getAgreementId() : null;
+    }
+
+    private static String deriveTradeIdFromNo(String no) {
+        if (no == null || no.isBlank()) return null;
+        if (no.toUpperCase(Locale.ROOT).startsWith("TRD")) return no;
+        if (no.toUpperCase(Locale.ROOT).startsWith("AGR")) return "TRD" + no.substring(3);
+        if (no.toUpperCase(Locale.ROOT).startsWith("NEG")) return "TRD" + no.substring(3);
+        return "TRD-" + no;
     }
 
     private NegotiationListItemDto mapDbToListItemDto(Negotiation n) {
@@ -2029,10 +2205,12 @@ public class NegotiationService {
     /**
      * Start New Negotiation (Image 1 Quick Action / Header button)
      */
+    @Transactional
     public NegotiationListItemDto initiateNegotiation(InitiateNegotiationRequestDto request) {
         return initiateNegotiation(request, null);
     }
 
+    @Transactional
     public NegotiationListItemDto initiateNegotiation(InitiateNegotiationRequestDto request, Long userId) {
         UserAccount indiv = resolveCurrentUser(userId);
         String newNo = "NEG" + System.currentTimeMillis() % 1000000000L;
@@ -2054,9 +2232,21 @@ public class NegotiationService {
                 .shares(request.getShares())
                 .currentPrice(request.getProposedPrice())
                 .proposedPrice(request.getProposedPrice())
-                .status("Active")
+                .status("Open")
                 .lastUpdated("Just now")
                 .build();
+
+        OffsetDateTime now = OffsetDateTime.now();
+        OffsetDateTime computedExpiry = request.getExpiresAt();
+        if (computedExpiry == null) {
+            if (request.getDeadlineHours() != null && request.getDeadlineHours() > 0) {
+                computedExpiry = now.plusHours(request.getDeadlineHours());
+            } else if (request.getDeadlineDays() != null && request.getDeadlineDays() > 0) {
+                computedExpiry = now.plusDays(request.getDeadlineDays());
+            } else {
+                computedExpiry = now.plusDays(7);
+            }
+        }
 
         try {
             MarketCompany comp = marketCompanyRepository.findBySymbolIgnoreCase(symbol).orElse(null);
@@ -2069,10 +2259,10 @@ public class NegotiationService {
                         .counterpartyUser(cp)
                         .quantity(request.getShares())
                         .proposedPrice(request.getProposedPrice())
-                        .status("ACTIVE")
-                        .expiresAt(OffsetDateTime.now().plusDays(7))
-                        .createdAt(OffsetDateTime.now())
-                        .updatedAt(OffsetDateTime.now())
+                        .status("OPEN")
+                        .expiresAt(computedExpiry)
+                        .createdAt(now)
+                        .updatedAt(now)
                         .build());
 
                 negotiationOfferRepository.save(NegotiationOffer.builder()

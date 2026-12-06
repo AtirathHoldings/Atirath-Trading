@@ -47,7 +47,7 @@ public class MobileTradeOrderController {
 
     @GetMapping(value = {"/buy", "/buy/{symbol}"})
     @Operation(summary = "Screen 2: Get Mobile Buy Shares Form Data",
-            description = "Returns lightweight CMP, available wallet cash, default quantities, and settlement info for Buy Shares sheet")
+            description = "Returns lightweight CMP, default quantities, and settlement info for Buy Shares sheet")
     public ResponseEntity<ApiResponse<MobileBuyFormDto>> getMobileBuyForm(
             @PathVariable(value = "symbol", required = false) String symbol,
             @RequestHeader(value = "Authorization", required = false) String authHeader) {
@@ -73,7 +73,7 @@ public class MobileTradeOrderController {
 
     @PostMapping(value = {"/preview", "/review"})
     @Operation(summary = "Screen 4: Preview Mobile Order & Dynamic Calculation (Order Review)",
-            description = "Calculates exact 0.1% transaction fee, 18% GST, checks wallet sufficiency, returns settlement date, debit bank, and post-order balance for Order Review")
+            description = "Calculates exact 0.1% transaction fee, 18% GST, settlement date, and total order summary for Order Review")
     public ResponseEntity<ApiResponse<MobileOrderPreviewDto>> previewMobileOrder(
             @Valid @RequestBody MobilePlaceOrderRequest request,
             @RequestHeader(value = "Authorization", required = false) String authHeader) {
@@ -172,17 +172,6 @@ public class MobileTradeOrderController {
         Long userId = extractUserId(authHeader);
         tradeOrderService.cancelOrder(orderId, userId);
         return ResponseEntity.ok(ApiResponse.success(null, "Order cancelled successfully"));
-    }
-
-    @GetMapping("/wallet")
-    @Operation(summary = "Get Mobile Wallet Balance",
-            description = "Returns compact available and blocked balance for mobile wallet chip")
-    public ResponseEntity<ApiResponse<MobileWalletSummaryDto>> getMobileWallet(
-            @RequestHeader(value = "Authorization", required = false) String authHeader) {
-
-        Long userId = extractUserId(authHeader);
-        MobileWalletSummaryDto wallet = tradeOrderService.getMobileWallet(userId);
-        return ResponseEntity.ok(ApiResponse.success(wallet, "Mobile wallet retrieved successfully"));
     }
 
     @GetMapping("/holdings")

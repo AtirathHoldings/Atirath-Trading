@@ -1,4 +1,67 @@
 -------------------------------------------------------------------------------
 Test set: com.atirath.trading.NegotiationIntegrationTest
 -------------------------------------------------------------------------------
-Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 61.48 s -- in com.atirath.trading.NegotiationIntegrationTest
+Tests run: 11, Failures: 5, Errors: 0, Skipped: 0, Time elapsed: 43.51 s <<< FAILURE! -- in com.atirath.trading.NegotiationIntegrationTest
+com.atirath.trading.NegotiationIntegrationTest.testNegotiationsForCounterpartyUser -- Time elapsed: 12.45 s <<< FAILURE!
+java.lang.AssertionError: No value at JSON path "$.data.negotiations.content[0].negotiationNo"
+	at org.springframework.test.util.JsonPathExpectationsHelper.evaluateJsonPath(JsonPathExpectationsHelper.java:302)
+	at org.springframework.test.util.JsonPathExpectationsHelper.assertValue(JsonPathExpectationsHelper.java:99)
+	at org.springframework.test.web.servlet.result.JsonPathResultMatchers.lambda$value$2(JsonPathResultMatchers.java:111)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:214)
+	at com.atirath.trading.NegotiationIntegrationTest.testNegotiationsForCounterpartyUser(NegotiationIntegrationTest.java:364)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:568)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+Caused by: com.jayway.jsonpath.PathNotFoundException: No results for path: $['data']['negotiations']['content'][0]['negotiationNo']
+
+com.atirath.trading.NegotiationIntegrationTest.testGetNegotiationNotifications -- Time elapsed: 1.459 s <<< FAILURE!
+java.lang.AssertionError: 
+JSON path "$.data.notifications[0].message"
+Expected: a string containing "Rakesh Mehta has sent a counter offer"
+     but: was "Rahul Verma has sent a counter offer for 1,000 shares of ATG-H at ₹ 242.00 per share."
+	at org.hamcrest.MatcherAssert.assertThat(MatcherAssert.java:20)
+	at org.springframework.test.util.JsonPathExpectationsHelper.assertValue(JsonPathExpectationsHelper.java:74)
+	at org.springframework.test.web.servlet.result.JsonPathResultMatchers.lambda$value$0(JsonPathResultMatchers.java:87)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:214)
+	at com.atirath.trading.NegotiationIntegrationTest.testGetNegotiationNotifications(NegotiationIntegrationTest.java:276)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:568)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+com.atirath.trading.NegotiationIntegrationTest.testGetNegotiationDashboard -- Time elapsed: 2.495 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<200> but was:<500>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:59)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:122)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$9(StatusResultMatchers.java:637)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:214)
+	at com.atirath.trading.NegotiationIntegrationTest.testGetNegotiationDashboard(NegotiationIntegrationTest.java:95)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:568)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+com.atirath.trading.NegotiationIntegrationTest.testGetNegotiationDetail -- Time elapsed: 2.647 s <<< FAILURE!
+java.lang.AssertionError: 
+JSON path "$.data.seller.companyName"
+Expected: a string containing "Farm Vantara"
+     but: was "Atirath Holdings India Limited"
+	at org.hamcrest.MatcherAssert.assertThat(MatcherAssert.java:20)
+	at org.springframework.test.util.JsonPathExpectationsHelper.assertValue(JsonPathExpectationsHelper.java:74)
+	at org.springframework.test.web.servlet.result.JsonPathResultMatchers.lambda$value$0(JsonPathResultMatchers.java:87)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:214)
+	at com.atirath.trading.NegotiationIntegrationTest.testGetNegotiationDetail(NegotiationIntegrationTest.java:141)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:568)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+com.atirath.trading.NegotiationIntegrationTest.testGetNegotiationHistory -- Time elapsed: 2.551 s <<< FAILURE!
+java.lang.AssertionError: JSON path "$.data.timeline[0].senderCode" expected:<RM> but was:<RV>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:59)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:122)
+	at org.springframework.test.util.JsonPathExpectationsHelper.assertValue(JsonPathExpectationsHelper.java:123)
+	at org.springframework.test.web.servlet.result.JsonPathResultMatchers.lambda$value$2(JsonPathResultMatchers.java:111)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:214)
+	at com.atirath.trading.NegotiationIntegrationTest.testGetNegotiationHistory(NegotiationIntegrationTest.java:190)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:568)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+

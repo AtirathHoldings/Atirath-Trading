@@ -2500,7 +2500,7 @@ public class PortfolioService {
                 PortfolioDistributionItemDto.builder().name("Bank Transfer").count(48L).percentage(new BigDecimal("37.5")).formattedPercentage("37.5%").color("#3B82F6").build(),
                 PortfolioDistributionItemDto.builder().name("Escrow").count(32L).percentage(new BigDecimal("25.0")).formattedPercentage("25.0%").color("#10B981").build(),
                 PortfolioDistributionItemDto.builder().name("UPI").count(28L).percentage(new BigDecimal("21.9")).formattedPercentage("21.9%").color("#8B5CF6").build(),
-                PortfolioDistributionItemDto.builder().name("Wallet").count(12L).percentage(new BigDecimal("9.4")).formattedPercentage("9.4%").color("#F59E0B").build(),
+                PortfolioDistributionItemDto.builder().name("Net Banking").count(12L).percentage(new BigDecimal("9.4")).formattedPercentage("9.4%").color("#F59E0B").build(),
                 PortfolioDistributionItemDto.builder().name("Others").count(8L).percentage(new BigDecimal("6.2")).formattedPercentage("6.2%").color("#64748B").build()
         );
 

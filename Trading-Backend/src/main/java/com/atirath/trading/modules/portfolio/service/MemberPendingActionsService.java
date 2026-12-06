@@ -414,29 +414,6 @@ public class MemberPendingActionsService {
             ));
         }
 
-        EscrowAccount wallet = escrowAccountRepository.findByUserAccount_UserId(userId).orElse(null);
-        BigDecimal availableBalance = wallet != null && wallet.getAvailableBalance() != null
-                ? wallet.getAvailableBalance()
-                : BigDecimal.ZERO;
-        if (kycCompleted && tradingEligible && activeEscrows.isEmpty() && availableBalance.compareTo(BigDecimal.ZERO) <= 0) {
-            entries.add(buildEntry(
-                    "esc-fund",
-                    "Fund Escrow Account",
-                    "Add funds to your escrow wallet before placing buy orders.",
-                    "Escrow",
-                    "Escrow Wallet",
-                    dataHelper.formatInr(availableBalance),
-                    today.plusDays(5),
-                    "Normal",
-                    "Pending",
-                    "pending",
-                    "Continue",
-                    "secondary",
-                    "/escrow/funds",
-                    today
-            ));
-        }
-
         return entries;
     }
 

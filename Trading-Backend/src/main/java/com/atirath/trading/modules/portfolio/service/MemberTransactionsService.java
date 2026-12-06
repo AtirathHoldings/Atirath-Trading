@@ -4,14 +4,21 @@ import com.atirath.trading.common.ApiException;
 import com.atirath.trading.common.ResourceNotFoundException;
 import com.atirath.trading.modules.auth.model.UserAccount;
 import com.atirath.trading.modules.auth.repository.UserAccountRepository;
+import com.atirath.trading.modules.market.model.Escrow;
 import com.atirath.trading.modules.market.model.MarketCompany;
 import com.atirath.trading.modules.market.model.MarketOrder;
 import com.atirath.trading.modules.market.model.MarketTrade;
 import com.atirath.trading.modules.market.model.ShareTransfer;
+import com.atirath.trading.modules.market.repository.EscrowRepository;
 import com.atirath.trading.modules.market.repository.MarketCompanyRepository;
 import com.atirath.trading.modules.market.repository.MarketOrderRepository;
 import com.atirath.trading.modules.market.repository.MarketTradeRepository;
 import com.atirath.trading.modules.market.repository.ShareTransferRepository;
+import com.atirath.trading.modules.negotiation.model.Negotiation;
+import com.atirath.trading.modules.negotiation.model.TradeAgreement;
+import com.atirath.trading.modules.negotiation.repository.NegotiationRepository;
+import com.atirath.trading.modules.negotiation.repository.TradeAgreementRepository;
+import com.atirath.trading.modules.negotiation.service.NegotiationService;
 import com.atirath.trading.modules.portfolio.dto.MemberTransactionsDto;
 import com.atirath.trading.modules.portfolio.dto.MemberTransactionsDto.ActivityItemDto;
 import com.atirath.trading.modules.portfolio.dto.MemberTransactionsDto.TransactionInsightsDto;
@@ -51,7 +58,7 @@ public class MemberTransactionsService {
     private static final DateTimeFormatter ROW_TS_FMT =
             DateTimeFormatter.ofPattern("dd MMM yyyy, hh:mm a", Locale.ENGLISH);
     private static final List<String> STANDARD_STATUSES =
-            List.of("Completed", "Settled", "In Escrow", "Pending", "Open", "Cancelled", "Rejected");
+            List.of("Completed", "Settled", "In Escrow", "Pending", "Open", "Cancelled", "Rejected", "Expired");
 
     private final PortfolioDataHelper dataHelper;
     private final UserAccountRepository userAccountRepository;
@@ -59,6 +66,9 @@ public class MemberTransactionsService {
     private final MarketOrderRepository orderRepository;
     private final MarketTradeRepository tradeRepository;
     private final ShareTransferRepository shareTransferRepository;
+    private final NegotiationRepository negotiationRepository;
+    private final TradeAgreementRepository tradeAgreementRepository;
+    private final EscrowRepository escrowRepository;
 
     @Transactional(readOnly = true)
     public MemberTransactionsDto getMemberTransactions(Long userId,
@@ -369,8 +379,119 @@ public class MemberTransactionsService {
                     .build()));
         }
 
+        List<Negotiation> negotiations = negotiationRepository.findAllForUser(userId);
+        for (Negotiation n : negotiations) {
+            if (n.getOrder() != null && n.getOrder().getOrderId() != null && coveredOrderIds.contains(n.getOrder().getOrderId())) {
+                continue;
+            }
+            if (n.getCompany() == null) {
+                continue;
+            }
+
+            TradeAgreement ag = tradeAgreementRepository.findByNegotiation_NegotiationId(n.getNegotiationId()).orElse(null);
+            Escrow esc = ag != null ? escrowRepository.findByAgreementId(ag.getAgreementId()).orElse(null) : null;
+
+            boolean isBuyer;
+            if (ag != null && ag.getBuyerUser() != null) {
+                isBuyer = userId.equals(ag.getBuyerUser().getUserId());
+            } else if (n.getOrder() != null && "SELL".equalsIgnoreCase(n.getOrder().getOrderSide())) {
+                isBuyer = n.getInitiatorUser() == null || !userId.equals(n.getInitiatorUser().getUserId());
+            } else {
+                isBuyer = n.getInitiatorUser() != null && userId.equals(n.getInitiatorUser().getUserId());
+            }
+
+            String uniqueTradeId = ag != null ? NegotiationService.resolveUniqueTradeId(ag) : null;
+            String refId = uniqueTradeId != null ? uniqueTradeId : n.getNegotiationNo();
+            String escrowRef = esc != null ? esc.getEscrowReference() : null;
+            String rowStatus = resolveNegotiationTransactionStatus(n, esc, now);
+
+            long shares = ag != null && ag.getAgreedQuantity() != null
+                    ? ag.getAgreedQuantity()
+                    : (n.getQuantity() != null ? n.getQuantity() : 0L);
+            BigDecimal rawPrice = ag != null && ag.getAgreedPrice() != null
+                    ? ag.getAgreedPrice()
+                    : n.getProposedPrice();
+            BigDecimal price = rawPrice != null ? rawPrice.setScale(2, RoundingMode.HALF_UP) : null;
+            BigDecimal amount = price != null
+                    ? price.multiply(BigDecimal.valueOf(shares)).setScale(2, RoundingMode.HALF_UP)
+                    : BigDecimal.ZERO;
+
+            OffsetDateTime dt = maxTimestamp(
+                    n.getUpdatedAt() != null ? n.getUpdatedAt() : n.getCreatedAt(),
+                    ag != null ? ag.getCreatedAt() : null,
+                    esc != null ? esc.getCreatedAt() : null,
+                    esc != null ? esc.getReleasedAt() : null,
+                    now
+            );
+
+            String summaryText = escrowRef != null
+                    ? "Escrow " + escrowRef + " • " + n.getNegotiationNo()
+                    : (ag != null ? "Trade Agreement " + ag.getAgreementNo() : "Negotiation Offer " + n.getNegotiationNo());
+
+            all.add(new TimedTransaction(dt, dt.toLocalDate(), TransactionRowDto.builder()
+                    .uid("NEG-" + n.getNegotiationId())
+                    .referenceId(refId)
+                    .tradeId(uniqueTradeId)
+                    .negotiationNo(n.getNegotiationNo())
+                    .escrowId(escrowRef)
+                    .dateIso(dt.toLocalDate().toString())
+                    .date(dt.format(ROW_DATE_FMT))
+                    .timestampFormatted(dt.format(ROW_TS_FMT))
+                    .companyId(n.getCompany().getCompanyId())
+                    .company(n.getCompany().getCompanyName())
+                    .symbol(n.getCompany().getSymbol())
+                    .type(isBuyer ? "Buy" : "Sell")
+                    .shares(shares)
+                    .price(price)
+                    .formattedPrice(formatNumberCell(price))
+                    .amount(amount)
+                    .formattedAmount(formatNumberCell(amount))
+                    .status(rowStatus)
+                    .source(esc != null ? "ESCROW" : (ag != null ? "AGREEMENT" : "NEGOTIATION"))
+                    .detailsSummary(summaryText)
+                    .build()));
+        }
+
         all.sort(Comparator.comparing(TimedTransaction::timestamp).reversed());
         return all;
+    }
+
+    private String resolveNegotiationTransactionStatus(Negotiation n, Escrow esc, OffsetDateTime now) {
+        if (esc != null && esc.getEscrowStatus() != null) {
+            return switch (esc.getEscrowStatus().toUpperCase(Locale.ROOT).trim()) {
+                case "RELEASED", "COMPLETED" -> "Completed";
+                case "REJECTED", "FAILED" -> "Rejected";
+                case "CANCELLED", "REFUNDED" -> "Cancelled";
+                default -> "In Escrow";
+            };
+        }
+        String st = n.getStatus() != null ? n.getStatus().toUpperCase(Locale.ROOT).trim() : "OPEN";
+        if ("EXPIRED".equals(st)) {
+            return "Expired";
+        }
+        if (("OPEN".equals(st) || "ACTIVE".equals(st) || "UNDER_NEGOTIATION".equals(st)
+                || "AWAITING_RESPONSE".equals(st) || "PENDING".equals(st))
+                && n.getExpiresAt() != null && !n.getExpiresAt().isAfter(now)) {
+            return "Expired";
+        }
+        return switch (st) {
+            case "OPEN" -> "Open";
+            case "REJECTED" -> "Rejected";
+            case "CANCELLED" -> "Cancelled";
+            case "IN_ESCROW" -> "In Escrow";
+            case "COMPLETED" -> "Completed";
+            default -> "Pending";
+        };
+    }
+
+    private OffsetDateTime maxTimestamp(OffsetDateTime a, OffsetDateTime b, OffsetDateTime c, OffsetDateTime d, OffsetDateTime fallback) {
+        OffsetDateTime best = null;
+        for (OffsetDateTime candidate : new OffsetDateTime[]{a, b, c, d}) {
+            if (candidate != null && (best == null || candidate.isAfter(best))) {
+                best = candidate;
+            }
+        }
+        return best != null ? best : fallback;
     }
 
     private List<ActivityItemDto> buildRecentActivityFeed(List<TimedTransaction> records, OffsetDateTime now) {

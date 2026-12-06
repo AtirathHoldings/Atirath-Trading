@@ -76,6 +76,9 @@ public class MemberTransactionsDto {
     public static class TransactionRowDto {
         private String uid;
         private String referenceId;
+        private String tradeId;
+        private String negotiationNo;
+        private String escrowId;
         private String dateIso;
         private String date;
         private String timestampFormatted;

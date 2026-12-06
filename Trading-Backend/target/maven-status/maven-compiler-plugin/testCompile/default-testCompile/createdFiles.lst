@@ -15,6 +15,7 @@ com\atirath\trading\modules\admin\system\SystemAdminServiceTest.class
 com\atirath\trading\MobileProfileKycIntegrationTest.class
 com\atirath\trading\MemberTransactionsIntegrationTest.class
 com\atirath\trading\MobileProfileSubscreensIntegrationTest.class
+com\atirath\trading\TradeLifecycleWorkflowIntegrationTest.class
 com\atirath\trading\AuthFlowIntegrationTest$2.class
 com\atirath\trading\TradingBackendApplicationTests.class
 com\atirath\trading\EscrowIntegrationTest.class
@@ -30,3 +31,4 @@ com\atirath\trading\TradeTerminalIntegrationTest.class
 com\atirath\trading\InternalMarketWebIntegrationTest.class
 com\atirath\trading\MemberDashboardIntegrationTest.class
 com\atirath\trading\MobileEscrowIntegrationTest.class
+com\atirath\trading\TradeLifecycleWorkflowIntegrationTest$TestUsers.class

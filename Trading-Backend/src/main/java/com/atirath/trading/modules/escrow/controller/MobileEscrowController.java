@@ -12,6 +12,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Map;
+
 /**
  * Dedicated REST Controller delivering lightweight, screen-specific responses
  * for all Flutter Escrow & Settlement screens (escrow_screen.dart).
@@ -190,6 +192,59 @@ public class MobileEscrowController {
         Long userId = extractUserId(authHeader);
         MobileSettlementConfirmationDto dto = mobileEscrowService.getMobileSettlementConfirmation(settlementId, escrowId, userId);
         return ResponseEntity.ok(ApiResponse.success(dto, "Settlement confirmation retrieved successfully"));
+    }
+
+    @PostMapping({"/{escrowId}/verify-payment", "/verify-payment/{escrowId}"})
+    @Operation(summary = "Mobile: Verify Payment & Move Funds into Escrow",
+            description = "Marks buyer payment verified and moves funds into escrow")
+    public ResponseEntity<ApiResponse<MobileEscrowDetailDto>> verifyPayment(
+            @PathVariable("escrowId") String escrowId,
+            @RequestHeader(value = "Authorization", required = false) String authHeader) {
+
+        Long userId = extractUserId(authHeader);
+        MobileEscrowDetailDto dto = mobileEscrowService.verifyMobilePayment(escrowId, userId);
+        return ResponseEntity.ok(ApiResponse.success(dto, "Payment verified and funds secured in escrow"));
+    }
+
+    @PostMapping({"/{escrowId}/lock-shares", "/lock-shares/{escrowId}"})
+    @Operation(summary = "Mobile: Lock Seller Shares in Depository",
+            description = "Locks seller shares for the escrow transaction")
+    public ResponseEntity<ApiResponse<MobileShareLockStatusDto>> lockShares(
+            @PathVariable("escrowId") String escrowId,
+            @RequestHeader(value = "Authorization", required = false) String authHeader) {
+
+        Long userId = extractUserId(authHeader);
+        MobileShareLockStatusDto dto = mobileEscrowService.lockMobileShares(escrowId, userId);
+        return ResponseEntity.ok(ApiResponse.success(dto, "Shares locked in depository"));
+    }
+
+    @PostMapping({"/{escrowId}/complete", "/{escrowId}/transfer-shares", "/transfer-shares/{escrowId}"})
+    @Operation(summary = "Mobile: Complete Escrow (Transfer Shares & Release Funds)",
+            description = "Transfers agreed shares to buyer and releases agreed amount to seller")
+    public ResponseEntity<ApiResponse<MobileSettlementConfirmationDto>> completeEscrow(
+            @PathVariable("escrowId") String escrowId,
+            @RequestHeader(value = "Authorization", required = false) String authHeader) {
+
+        Long userId = extractUserId(authHeader);
+        MobileSettlementConfirmationDto dto = mobileEscrowService.completeMobileEscrow(escrowId, userId);
+        return ResponseEntity.ok(ApiResponse.success(dto, "Escrow completed. Shares transferred and funds released."));
+    }
+
+    @PostMapping({"/{escrowId}/reject", "/reject/{escrowId}"})
+    @Operation(summary = "Mobile: Reject Escrow Trade",
+            description = "Rejects the escrow trade (e.g., if buyer received shares but payment was not received), reverses share transfer if needed, and marks trade Rejected")
+    public ResponseEntity<ApiResponse<MobileEscrowDetailDto>> rejectEscrow(
+            @PathVariable("escrowId") String escrowId,
+            @RequestParam(value = "reason", required = false) String reason,
+            @RequestBody(required = false) Map<String, String> payload,
+            @RequestHeader(value = "Authorization", required = false) String authHeader) {
+
+        Long userId = extractUserId(authHeader);
+        String effReason = (reason != null && !reason.isBlank())
+                ? reason
+                : (payload != null ? payload.get("reason") : null);
+        MobileEscrowDetailDto dto = mobileEscrowService.rejectMobileEscrow(escrowId, effReason, userId);
+        return ResponseEntity.ok(ApiResponse.success(dto, "Escrow trade rejected successfully"));
     }
 
     private Long extractUserId(String authHeader) {

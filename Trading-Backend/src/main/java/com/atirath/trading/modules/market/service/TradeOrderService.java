@@ -290,16 +290,11 @@ public class TradeOrderService {
         BigDecimal postOrderBalance;
 
         if ("BUY".equalsIgnoreCase(side)) {
-            postOrderBalance = availableBalance.subtract(totalAmount);
-            isBalanceSufficient = postOrderBalance.compareTo(BigDecimal.ZERO) >= 0;
+            postOrderBalance = availableBalance;
+            isBalanceSufficient = true;
             isSharesSufficient = true;
-            canProceed = isBalanceSufficient;
-            if (isBalanceSufficient) {
-                validationMsg = "Sufficient balance to place this order.";
-            } else {
-                validationMsg = String.format("Insufficient funds: Required ₹ %s but available is ₹ %s",
-                        totalAmount.toPlainString(), availableBalance.toPlainString());
-            }
+            canProceed = true;
+            validationMsg = "Order ready to proceed.";
         } else {
             postOrderBalance = availableBalance.add(totalAmount);
             isSharesSufficient = availableShares >= qty;
@@ -379,7 +374,7 @@ public class TradeOrderService {
         BigDecimal totalCharges = txnFee.add(gstAmount);
         BigDecimal totalAmount = "BUY".equalsIgnoreCase(side) ? orderValue.add(totalCharges) : orderValue.subtract(totalCharges);
 
-        // 1. Balance & Share validations & Escrow blocking
+        // 1. Share validations for SELL orders (BUY orders do not require pre-funded wallet balance)
         BigDecimal remainingBalance;
         BigDecimal blockedEscrow = BigDecimal.ZERO;
 
@@ -387,16 +382,7 @@ public class TradeOrderService {
         UserShareHolding shareHolding = getOrCreateShareHolding(user, comp);
 
         if ("BUY".equalsIgnoreCase(side)) {
-            if (escrowAccount.getAvailableBalance().compareTo(totalAmount) < 0) {
-                throw new IllegalStateException(String.format("Insufficient escrow balance. Required: ₹%s, Available: ₹%s",
-                        totalAmount.toPlainString(), escrowAccount.getAvailableBalance().toPlainString()));
-            }
-            // Block funds in escrow
-            escrowAccount.setAvailableBalance(escrowAccount.getAvailableBalance().subtract(totalAmount));
-            escrowAccount.setBlockedBalance(escrowAccount.getBlockedBalance().add(totalAmount));
-            escrowAccountRepository.save(escrowAccount);
             remainingBalance = escrowAccount.getAvailableBalance();
-            blockedEscrow = totalAmount;
         } else {
             // SELL: verify shares and lock
             if (shareHolding.getAvailableShares() < qty) {
@@ -1109,18 +1095,7 @@ public class TradeOrderService {
         BigDecimal newGst = newTxnFee.multiply(GST_RATE).setScale(2, RoundingMode.HALF_UP);
         BigDecimal newCharges = newTxnFee.add(newGst);
 
-        if ("BUY".equalsIgnoreCase(order.getOrderSide())) {
-            BigDecimal oldBlocked = oldOrderVal.add(oldCharges);
-            BigDecimal newBlocked = newOrderVal.add(newCharges);
-            BigDecimal delta = newBlocked.subtract(oldBlocked);
-            EscrowAccount ea = getOrCreateEscrowAccount(user);
-            if (delta.compareTo(BigDecimal.ZERO) > 0 && ea.getAvailableBalance().compareTo(delta) < 0) {
-                throw new IllegalStateException("Insufficient available escrow balance to increase order amount.");
-            }
-            ea.setAvailableBalance(ea.getAvailableBalance().subtract(delta));
-            ea.setBlockedBalance(ea.getBlockedBalance().add(delta).max(BigDecimal.ZERO));
-            escrowAccountRepository.save(ea);
-        } else {
+        if (!"BUY".equalsIgnoreCase(order.getOrderSide())) {
             long qtyDelta = order.getQuantity() - oldQty;
             UserShareHolding sh = getOrCreateShareHolding(user, order.getCompany());
             if (qtyDelta > 0 && sh.getAvailableShares() < qtyDelta) {
@@ -1233,22 +1208,8 @@ public class TradeOrderService {
     }
 
     // =========================================================================
-    // 5. WALLET & HOLDINGS APIS
+    // 5. HOLDINGS APIS
     // =========================================================================
-    @Transactional
-    public UserWalletDto getUserWallet(Long userId) {
-        UserAccount user = resolveUserAccount(userId);
-        EscrowAccount ea = getOrCreateEscrowAccount(user);
-
-        return UserWalletDto.builder()
-                .accountReference(ea.getAccountReference())
-                .availableBalance(ea.getAvailableBalance())
-                .blockedBalance(ea.getBlockedBalance())
-                .totalBalance(ea.getAvailableBalance().add(ea.getBlockedBalance()))
-                .currencyCode(ea.getCurrencyCode())
-                .accountStatus(ea.getAccountStatus())
-                .build();
-    }
 
     @Transactional
     public List<UserHoldingDto> getUserHoldings(Long userId) {
@@ -1425,9 +1386,9 @@ public class TradeOrderService {
         String message;
 
         if ("BUY".equalsIgnoreCase(side)) {
-            postOrderBalance = availableCash.subtract(totalAmount);
-            isSufficient = postOrderBalance.compareTo(BigDecimal.ZERO) >= 0;
-            message = isSufficient ? "Sufficient balance to place order." : "Insufficient funds in escrow wallet.";
+            postOrderBalance = availableCash;
+            isSufficient = true;
+            message = "Order ready to place.";
         } else {
             postOrderBalance = availableCash.add(totalAmount);
             isSufficient = availableShares >= qty;
@@ -1676,17 +1637,6 @@ public class TradeOrderService {
                 .recentActivity(activities)
                 .canCancel(canCancel)
                 .canModify(canCancel)
-                .build();
-    }
-
-    @Transactional
-    public MobileWalletSummaryDto getMobileWallet(Long userId) {
-        UserWalletDto wallet = getUserWallet(userId);
-        return MobileWalletSummaryDto.builder()
-                .availableBalance(wallet.getAvailableBalance())
-                .blockedBalance(wallet.getBlockedBalance())
-                .totalBalance(wallet.getTotalBalance())
-                .currency(wallet.getCurrencyCode() != null ? wallet.getCurrencyCode() : "INR")
                 .build();
     }
 

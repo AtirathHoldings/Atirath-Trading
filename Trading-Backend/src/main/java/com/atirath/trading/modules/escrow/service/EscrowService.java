@@ -1,26 +1,33 @@
 package com.atirath.trading.modules.escrow.service;
 
+import com.atirath.trading.common.ApiException;
 import com.atirath.trading.common.ResourceNotFoundException;
 import com.atirath.trading.modules.auth.model.UserAccount;
 import com.atirath.trading.modules.auth.repository.UserAccountRepository;
 import com.atirath.trading.modules.escrow.dto.*;
 import com.atirath.trading.modules.market.model.Escrow;
 import com.atirath.trading.modules.market.model.EscrowAccount;
+import com.atirath.trading.modules.market.model.MarketCompany;
 import com.atirath.trading.modules.market.model.UserShareHolding;
 import com.atirath.trading.modules.market.repository.EscrowAccountRepository;
 import com.atirath.trading.modules.market.repository.EscrowRepository;
 import com.atirath.trading.modules.market.repository.MarketCompanyRepository;
 import com.atirath.trading.modules.market.repository.UserShareHoldingRepository;
+import com.atirath.trading.modules.negotiation.model.Negotiation;
 import com.atirath.trading.modules.negotiation.model.TradeAgreement;
+import com.atirath.trading.modules.negotiation.repository.NegotiationRepository;
 import com.atirath.trading.modules.negotiation.repository.TradeAgreementRepository;
+import com.atirath.trading.modules.negotiation.service.NegotiationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
 import java.text.DecimalFormat;
 import java.time.OffsetDateTime;
@@ -62,6 +69,7 @@ public class EscrowService {
     private final UserShareHoldingRepository userShareHoldingRepository;
     private final MarketCompanyRepository marketCompanyRepository;
     private final TradeAgreementRepository tradeAgreementRepository;
+    private final NegotiationRepository negotiationRepository;
 
     private final List<EscrowListItemDto> liveEscrowsList = Collections.synchronizedList(new ArrayList<>());
     private final Map<String, EscrowDetailDto> liveEscrowDetails = new ConcurrentHashMap<>();
@@ -892,7 +900,7 @@ public class EscrowService {
                         price = ag.getAgreedPrice();
                     }
                     if (ag.getAgreementNo() != null) {
-                        tradeId = ag.getAgreementNo().replace("AGR", "TRD");
+                        tradeId = NegotiationService.resolveUniqueTradeId(ag);
                     }
                 }
             } catch (Exception ex) {
@@ -932,6 +940,7 @@ public class EscrowService {
             case "SHARES LOCKED" -> "Shares Locked";
             case "TRANSFER IN PROGRESS" -> "Transfer in Progress";
             case "COMPLETED", "RELEASED" -> "Completed";
+            case "REJECTED" -> "Rejected";
             case "CANCELLED", "REFUNDED", "FAILED" -> "Cancelled";
             default -> raw;
         };
@@ -940,10 +949,12 @@ public class EscrowService {
     /**
      * Image 8: Escrow Details
      */
+    @Transactional(readOnly = true)
     public EscrowDetailDto getEscrowDetail(String escrowId) {
         return getEscrowDetail(escrowId, null);
     }
 
+    @Transactional(readOnly = true)
     public EscrowDetailDto getEscrowDetail(String escrowId, Long userId) {
         UserAccount currentUser = resolveCurrentUser(userId);
         if (currentUser == null) {
@@ -991,10 +1002,12 @@ public class EscrowService {
     /**
      * Image 8 Action: Transfer Funds to Escrow
      */
+    @Transactional
     public EscrowDetailDto transferFunds(String escrowId, TransferFundsRequestDto request) {
         return transferFunds(escrowId, request, null);
     }
 
+    @Transactional
     public EscrowDetailDto transferFunds(String escrowId, TransferFundsRequestDto request, Long userId) {
         // Update DB if entity exists
         try {
@@ -1097,6 +1110,7 @@ public class EscrowService {
         return "ATG" + user.getUserId();
     }
 
+    @Transactional
     public EscrowListItemDto createEscrow(CreateEscrowRequestDto request, Long userId) {
         UserAccount currentUser = resolveCurrentUser(userId);
         if (currentUser == null) {
@@ -1536,28 +1550,311 @@ public class EscrowService {
                 .build();
     }
 
+    @Transactional
     public EscrowPipelineDto proceedPayment(String escrowId, ProceedPaymentRequestDto request) {
+        escrowRepository.findByEscrowReference(escrowId).ifPresent(e -> {
+            if ("REJECTED".equalsIgnoreCase(e.getEscrowStatus()) || "RELEASED".equalsIgnoreCase(e.getEscrowStatus())) {
+                throw new ApiException("Escrow " + escrowId + " is already in terminal state: " + e.getEscrowStatus());
+            }
+        });
         liveEscrowCurrentStages.put(escrowId, "PAYMENT_VERIFICATION");
         updateEscrowStatus(escrowId, "Pending Funding");
         return getEscrowPipeline(escrowId, "PAYMENT_VERIFICATION");
     }
 
+    @Transactional
     public EscrowPipelineDto verifyPayment(String escrowId) {
         liveEscrowCurrentStages.put(escrowId, "SHARE_LOCK");
         updateEscrowStatus(escrowId, "Funds in Escrow");
+        escrowRepository.findByEscrowReference(escrowId).ifPresent(e -> {
+            if (e.getAgreementId() != null) {
+                if ("REJECTED".equalsIgnoreCase(e.getEscrowStatus())) {
+                    throw new ApiException("Escrow " + escrowId + " was rejected.");
+                }
+                e.setEscrowStatus("FUNDS_BLOCKED");
+                escrowRepository.save(e);
+                if (e.getBuyerUser() != null && e.getAmount() != null) {
+                    escrowAccountRepository.findByUserAccount_UserId(e.getBuyerUser().getUserId()).ifPresent(acc -> {
+                        if (acc.getAvailableBalance().compareTo(e.getAmount()) >= 0) {
+                            acc.setAvailableBalance(acc.getAvailableBalance().subtract(e.getAmount()));
+                            acc.setBlockedBalance(acc.getBlockedBalance().add(e.getAmount()));
+                            escrowAccountRepository.save(acc);
+                        }
+                    });
+                }
+            }
+        });
         return getEscrowPipeline(escrowId, "SHARE_LOCK");
     }
 
+    @Transactional
     public EscrowPipelineDto lockShares(String escrowId) {
         liveEscrowCurrentStages.put(escrowId, "SHARE_TRANSFER");
         updateEscrowStatus(escrowId, "Shares Locked");
+        escrowRepository.findByEscrowReference(escrowId).ifPresent(e -> {
+            if (e.getAgreementId() != null) {
+                if ("REJECTED".equalsIgnoreCase(e.getEscrowStatus())) {
+                    throw new ApiException("Escrow " + escrowId + " was rejected.");
+                }
+                e.setEscrowStatus("SHARES_LOCKED");
+                escrowRepository.save(e);
+                tradeAgreementRepository.findWithDetailsById(e.getAgreementId()).ifPresent(ag -> {
+                    if (ag.getSellerUser() != null && ag.getCompany() != null && ag.getAgreedQuantity() != null) {
+                        userShareHoldingRepository.findByUserAccount_UserIdAndCompany_CompanyId(
+                                ag.getSellerUser().getUserId(), ag.getCompany().getCompanyId()).ifPresent(sh -> {
+                            long maxLockable = Math.max(0L, sh.getAvailableShares());
+                            long toLock = Math.min(ag.getAgreedQuantity(), maxLockable);
+                            if (toLock > 0) {
+                                sh.setLockedShares((sh.getLockedShares() != null ? sh.getLockedShares() : 0L) + toLock);
+                                userShareHoldingRepository.save(sh);
+                            }
+                        });
+                    }
+                });
+            }
+        });
         return getEscrowPipeline(escrowId, "SHARE_TRANSFER");
     }
 
+    @Transactional
     public EscrowPipelineDto transferShares(String escrowId) {
+        completeEscrowInDb(escrowId);
         liveEscrowCurrentStages.put(escrowId, "COMPLETED");
         updateEscrowStatus(escrowId, "Completed");
         return getEscrowPipeline(escrowId, "COMPLETED");
+    }
+
+    /**
+     * Completes a real DB-backed escrow trade: transfers shares to the buyer, deducts/unlocks seller shares,
+     * releases the agreed amount to the seller's escrow account, and marks Agreement + Negotiation COMPLETED.
+     */
+    @Transactional
+    public void completeEscrowInDb(String escrowId) {
+        Optional<Escrow> dbOpt = escrowRepository.findByEscrowReference(escrowId);
+        if (dbOpt.isEmpty()) {
+            return;
+        }
+        Escrow e = dbOpt.get();
+        if (e.getAgreementId() == null) {
+            return;
+        }
+        if ("REJECTED".equalsIgnoreCase(e.getEscrowStatus())) {
+            throw new ApiException("Cannot complete rejected escrow: " + escrowId);
+        }
+        if ("RELEASED".equalsIgnoreCase(e.getEscrowStatus()) || "COMPLETED".equalsIgnoreCase(e.getEscrowStatus())) {
+            return;
+        }
+
+        OffsetDateTime now = OffsetDateTime.now();
+        TradeAgreement ag = tradeAgreementRepository.findWithDetailsById(e.getAgreementId()).orElse(null);
+
+        if (ag != null && ag.getCompany() != null && ag.getAgreedQuantity() != null && ag.getAgreedQuantity() > 0) {
+            MarketCompany comp = ag.getCompany();
+            long qty = ag.getAgreedQuantity();
+            BigDecimal price = ag.getAgreedPrice() != null ? ag.getAgreedPrice() : BigDecimal.ZERO;
+
+            // 1. Credit shares to Buyer
+            if (e.getBuyerUser() != null) {
+                UserShareHolding buyerHolding = userShareHoldingRepository
+                        .findByUserAccount_UserIdAndCompany_CompanyId(e.getBuyerUser().getUserId(), comp.getCompanyId())
+                        .orElseGet(() -> UserShareHolding.builder()
+                                .userAccount(e.getBuyerUser())
+                                .company(comp)
+                                .totalShares(0L)
+                                .lockedShares(0L)
+                                .averageBuyPrice(price)
+                                .build());
+
+                long prevQty = buyerHolding.getTotalShares() != null ? buyerHolding.getTotalShares() : 0L;
+                BigDecimal prevAvg = buyerHolding.getAverageBuyPrice() != null ? buyerHolding.getAverageBuyPrice() : BigDecimal.ZERO;
+                long newQty = prevQty + qty;
+                if (newQty > 0) {
+                    BigDecimal totalCost = prevAvg.multiply(BigDecimal.valueOf(prevQty))
+                            .add(price.multiply(BigDecimal.valueOf(qty)));
+                    buyerHolding.setAverageBuyPrice(totalCost.divide(BigDecimal.valueOf(newQty), 4, RoundingMode.HALF_UP));
+                }
+                buyerHolding.setTotalShares(newQty);
+                userShareHoldingRepository.save(buyerHolding);
+            }
+
+            // 2. Deduct & unlock shares from Seller
+            if (e.getSellerUser() != null) {
+                userShareHoldingRepository
+                        .findByUserAccount_UserIdAndCompany_CompanyId(e.getSellerUser().getUserId(), comp.getCompanyId())
+                        .ifPresent(sellerHolding -> {
+                            long prevTotal = sellerHolding.getTotalShares() != null ? sellerHolding.getTotalShares() : 0L;
+                            long prevLocked = sellerHolding.getLockedShares() != null ? sellerHolding.getLockedShares() : 0L;
+                            sellerHolding.setLockedShares(Math.max(0L, prevLocked - qty));
+                            sellerHolding.setTotalShares(Math.max(0L, prevTotal - qty));
+                            userShareHoldingRepository.save(sellerHolding);
+                        });
+            }
+
+            ag.setAgreementStatus("COMPLETED");
+            tradeAgreementRepository.save(ag);
+
+            if (ag.getNegotiation() != null) {
+                Negotiation n = ag.getNegotiation();
+                n.setStatus("COMPLETED");
+                n.setUpdatedAt(now);
+                negotiationRepository.save(n);
+            }
+        }
+
+        // 3. Release agreed amount to Seller and settle Buyer blocked balance
+        BigDecimal tradeAmt = e.getAmount() != null ? e.getAmount() : BigDecimal.ZERO;
+        if (tradeAmt.compareTo(BigDecimal.ZERO) > 0) {
+            if (e.getBuyerUser() != null) {
+                escrowAccountRepository.findByUserAccount_UserId(e.getBuyerUser().getUserId()).ifPresent(buyerAcc -> {
+                    BigDecimal blocked = buyerAcc.getBlockedBalance() != null ? buyerAcc.getBlockedBalance() : BigDecimal.ZERO;
+                    BigDecimal avail = buyerAcc.getAvailableBalance() != null ? buyerAcc.getAvailableBalance() : BigDecimal.ZERO;
+                    if (blocked.compareTo(tradeAmt) >= 0) {
+                        buyerAcc.setBlockedBalance(blocked.subtract(tradeAmt));
+                        escrowAccountRepository.save(buyerAcc);
+                    } else if (avail.compareTo(tradeAmt) >= 0) {
+                        buyerAcc.setAvailableBalance(avail.subtract(tradeAmt));
+                        escrowAccountRepository.save(buyerAcc);
+                    }
+                });
+            }
+
+            if (e.getSellerUser() != null) {
+                UserAccount seller = e.getSellerUser();
+                EscrowAccount sellerAcc = escrowAccountRepository.findByUserAccount_UserId(seller.getUserId())
+                        .orElseGet(() -> EscrowAccount.builder()
+                                .userAccount(seller)
+                                .accountReference("ESC-ACC-" + seller.getUserId())
+                                .availableBalance(BigDecimal.ZERO)
+                                .blockedBalance(BigDecimal.ZERO)
+                                .currencyCode("INR")
+                                .accountStatus("ACTIVE")
+                                .build());
+                BigDecimal avail = sellerAcc.getAvailableBalance() != null ? sellerAcc.getAvailableBalance() : BigDecimal.ZERO;
+                sellerAcc.setAvailableBalance(avail.add(tradeAmt));
+                escrowAccountRepository.save(sellerAcc);
+            }
+        }
+
+        e.setEscrowStatus("RELEASED");
+        e.setReleasedAt(now);
+        escrowRepository.save(e);
+        log.info("Escrow {} completed in DB: shares transferred to buyer and ₹{} released to seller.", escrowId, tradeAmt);
+    }
+
+    /**
+     * Escrow Rejection: rejects the trade when payment from buyer is not received (even if shares were already
+     * delivered to buyer), reverses any transferred shares back to seller, refunds any blocked balance, and updates
+     * Agreement + Negotiation to REJECTED.
+     */
+    @Transactional
+    public EscrowDetailDto rejectEscrow(String escrowId, String reason, Long userId) {
+        String effectiveReason = (reason != null && !reason.isBlank())
+                ? reason.trim()
+                : "Buyer payment not received; trade rejected by escrow";
+
+        OffsetDateTime now = OffsetDateTime.now();
+        Optional<Escrow> dbOpt = escrowRepository.findByEscrowReference(escrowId);
+        if (dbOpt.isPresent()) {
+            Escrow e = dbOpt.get();
+            String prevStatus = e.getEscrowStatus() != null ? e.getEscrowStatus().toUpperCase(Locale.ROOT) : "CREATED";
+            boolean sharesWereTransferred = "RELEASED".equals(prevStatus)
+                    || "COMPLETED".equals(prevStatus)
+                    || "SHARES_TRANSFERRED".equals(prevStatus)
+                    || "TRANSFER_IN_PROGRESS".equals(prevStatus);
+
+            if (e.getAgreementId() != null) {
+                TradeAgreement ag = tradeAgreementRepository.findWithDetailsById(e.getAgreementId()).orElse(null);
+                if (ag != null) {
+                    if (ag.getCompany() != null && ag.getAgreedQuantity() != null && ag.getAgreedQuantity() > 0) {
+                        MarketCompany comp = ag.getCompany();
+                        long qty = ag.getAgreedQuantity();
+
+                        if (sharesWereTransferred && e.getBuyerUser() != null) {
+                            userShareHoldingRepository
+                                    .findByUserAccount_UserIdAndCompany_CompanyId(e.getBuyerUser().getUserId(), comp.getCompanyId())
+                                    .ifPresent(buyerHolding -> {
+                                        long prevTotal = buyerHolding.getTotalShares() != null ? buyerHolding.getTotalShares() : 0L;
+                                        buyerHolding.setTotalShares(Math.max(0L, prevTotal - qty));
+                                        userShareHoldingRepository.save(buyerHolding);
+                                    });
+
+                            if (e.getSellerUser() != null) {
+                                UserAccount seller = e.getSellerUser();
+                                UserShareHolding sellerHolding = userShareHoldingRepository
+                                        .findByUserAccount_UserIdAndCompany_CompanyId(seller.getUserId(), comp.getCompanyId())
+                                        .orElseGet(() -> UserShareHolding.builder()
+                                                .userAccount(seller)
+                                                .company(comp)
+                                                .totalShares(0L)
+                                                .lockedShares(0L)
+                                                .averageBuyPrice(ag.getAgreedPrice() != null ? ag.getAgreedPrice() : BigDecimal.ZERO)
+                                                .build());
+                                long prevTotal = sellerHolding.getTotalShares() != null ? sellerHolding.getTotalShares() : 0L;
+                                long prevLocked = sellerHolding.getLockedShares() != null ? sellerHolding.getLockedShares() : 0L;
+                                sellerHolding.setTotalShares(prevTotal + qty);
+                                sellerHolding.setLockedShares(Math.max(0L, prevLocked - qty));
+                                userShareHoldingRepository.save(sellerHolding);
+                            }
+                        } else if (e.getSellerUser() != null) {
+                            userShareHoldingRepository
+                                    .findByUserAccount_UserIdAndCompany_CompanyId(e.getSellerUser().getUserId(), comp.getCompanyId())
+                                    .ifPresent(sellerHolding -> {
+                                        long prevLocked = sellerHolding.getLockedShares() != null ? sellerHolding.getLockedShares() : 0L;
+                                        sellerHolding.setLockedShares(Math.max(0L, prevLocked - qty));
+                                        userShareHoldingRepository.save(sellerHolding);
+                                    });
+                        }
+                    }
+
+                    ag.setAgreementStatus("REJECTED");
+                    tradeAgreementRepository.save(ag);
+
+                    if (ag.getNegotiation() != null) {
+                        Negotiation n = ag.getNegotiation();
+                        n.setStatus("REJECTED");
+                        n.setUpdatedAt(now);
+                        negotiationRepository.save(n);
+                    }
+                }
+            }
+
+            BigDecimal tradeAmt = e.getAmount() != null ? e.getAmount() : BigDecimal.ZERO;
+            if (tradeAmt.compareTo(BigDecimal.ZERO) > 0 && e.getBuyerUser() != null && "FUNDS_BLOCKED".equals(prevStatus)) {
+                escrowAccountRepository.findByUserAccount_UserId(e.getBuyerUser().getUserId()).ifPresent(acc -> {
+                    BigDecimal blocked = acc.getBlockedBalance() != null ? acc.getBlockedBalance() : BigDecimal.ZERO;
+                    BigDecimal avail = acc.getAvailableBalance() != null ? acc.getAvailableBalance() : BigDecimal.ZERO;
+                    BigDecimal refund = tradeAmt.min(blocked);
+                    if (refund.compareTo(BigDecimal.ZERO) > 0) {
+                        acc.setBlockedBalance(blocked.subtract(refund));
+                        acc.setAvailableBalance(avail.add(refund));
+                        escrowAccountRepository.save(acc);
+                    }
+                });
+            }
+
+            e.setEscrowStatus("REJECTED");
+            e.setReleasedAt(now);
+            escrowRepository.save(e);
+            log.info("Escrow {} rejected in DB: reason={}", escrowId, effectiveReason);
+        }
+
+        liveEscrowCurrentStages.put(escrowId, "REJECTED");
+        updateEscrowStatus(escrowId, "Rejected");
+
+        EscrowDetailDto detail = getEscrowDetail(escrowId, userId);
+        detail.setStatus("Rejected");
+        detail.setStatusDescription(effectiveReason);
+        List<EscrowDetailDto.ActivityEventDto> activity = detail.getRecentActivity() != null
+                ? new ArrayList<>(detail.getRecentActivity())
+                : new ArrayList<>();
+        activity.add(0, EscrowDetailDto.ActivityEventDto.builder()
+                .title("Escrow Rejected")
+                .timestamp("Just now")
+                .description(effectiveReason)
+                .dotColor("red")
+                .build());
+        detail.setRecentActivity(activity);
+        return detail;
     }
 
     public EscrowPipelineDto setPipelineStage(String escrowId, String stage) {
@@ -2447,10 +2744,12 @@ public class EscrowService {
     /**
      * Settlement Confirmation (Settlement > Settlement Confirmation Screen)
      */
+    @Transactional(readOnly = true)
     public SettlementConfirmationDto getSettlementConfirmation(String settlementId, String escrowId) {
         return getSettlementConfirmation(settlementId, escrowId, null);
     }
 
+    @Transactional(readOnly = true)
     public SettlementConfirmationDto getSettlementConfirmation(String settlementId, String escrowId, Long userId) {
         String effSettlementId = (settlementId != null && !settlementId.isBlank()) ? settlementId : "SET250918001";
         String effEscrowId = (escrowId != null && !escrowId.isBlank()) ? escrowId : "ESC250918001";

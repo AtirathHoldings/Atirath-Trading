@@ -2,6 +2,7 @@ package com.atirath.trading.modules.negotiation.controller;
 
 import com.atirath.trading.common.ApiResponse;
 import com.atirath.trading.config.JwtTokenProvider;
+import com.atirath.trading.modules.negotiation.dto.InitiateNegotiationRequestDto;
 import com.atirath.trading.modules.negotiation.dto.NegotiationMessageRequestDto;
 import com.atirath.trading.modules.negotiation.dto.mobile.*;
 import com.atirath.trading.modules.negotiation.service.MobileNegotiationService;
@@ -76,6 +77,47 @@ public class MobileNegotiationController {
         Long userId = extractUserId(authHeader);
         MobileNegotiationDetailDto detail = mobileNegotiationService.getMobileNegotiationDetail(negotiationNo, userId);
         return ResponseEntity.ok(ApiResponse.success(detail, "Mobile negotiation details retrieved successfully"));
+    }
+
+    @PostMapping("/initiate")
+    @Operation(summary = "Mobile: Initiate New Negotiation Offer",
+            description = "Buyer or Seller starts a new negotiation offer (with optional deadline) returning a lightweight Mobile card")
+    public ResponseEntity<ApiResponse<MobileNegotiationCardDto>> initiateNegotiation(
+            @Valid @RequestBody InitiateNegotiationRequestDto request,
+            @RequestHeader(value = "Authorization", required = false) String authHeader) {
+
+        Long userId = extractUserId(authHeader);
+        MobileNegotiationCardDto card = mobileNegotiationService.initiateMobileNegotiation(request, userId);
+        return ResponseEntity.ok(ApiResponse.success(card, "Negotiation offer initiated successfully"));
+    }
+
+    @PostMapping("/{negotiationNo}/accept")
+    @Operation(summary = "Mobile: Accept Offer",
+            description = "Accepts the current offer, generates a Trade Agreement and unique Trade ID")
+    public ResponseEntity<ApiResponse<MobileNegotiationDetailDto>> acceptOffer(
+            @PathVariable("negotiationNo") String negotiationNo,
+            @RequestHeader(value = "Authorization", required = false) String authHeader) {
+
+        Long userId = extractUserId(authHeader);
+        MobileNegotiationDetailDto detail = mobileNegotiationService.acceptMobileOffer(negotiationNo, userId);
+        return ResponseEntity.ok(ApiResponse.success(detail, "Offer accepted successfully. Trade agreement ready."));
+    }
+
+    @PostMapping("/{negotiationNo}/reject")
+    @Operation(summary = "Mobile: Reject Trade / Offer",
+            description = "Allows seller (or participant) to reject the trade negotiation")
+    public ResponseEntity<ApiResponse<MobileNegotiationDetailDto>> rejectOffer(
+            @PathVariable("negotiationNo") String negotiationNo,
+            @RequestParam(value = "reason", required = false) String reason,
+            @RequestBody(required = false) Map<String, String> payload,
+            @RequestHeader(value = "Authorization", required = false) String authHeader) {
+
+        Long userId = extractUserId(authHeader);
+        String effReason = (reason != null && !reason.isBlank())
+                ? reason
+                : (payload != null ? payload.get("reason") : null);
+        MobileNegotiationDetailDto detail = mobileNegotiationService.rejectMobileOffer(negotiationNo, effReason, userId);
+        return ResponseEntity.ok(ApiResponse.success(detail, "Negotiation rejected successfully"));
     }
 
     // =========================================================================

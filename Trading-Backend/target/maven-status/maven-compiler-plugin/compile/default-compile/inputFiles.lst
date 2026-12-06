@@ -324,7 +324,6 @@ C:\Users\ACER\OneDrive\Desktop\Atirath-Trading\Trading-Backend\src\main\java\com
 C:\Users\ACER\OneDrive\Desktop\Atirath-Trading\Trading-Backend\src\main\java\com\atirath\trading\modules\market\dto\mobile\MobileTradeScreenDto.java
 C:\Users\ACER\OneDrive\Desktop\Atirath-Trading\Trading-Backend\src\main\java\com\atirath\trading\modules\market\dto\mobile\MobileTransactionItemDto.java
 C:\Users\ACER\OneDrive\Desktop\Atirath-Trading\Trading-Backend\src\main\java\com\atirath\trading\modules\market\dto\mobile\MobileTransactionsPageDto.java
-C:\Users\ACER\OneDrive\Desktop\Atirath-Trading\Trading-Backend\src\main\java\com\atirath\trading\modules\market\dto\mobile\MobileWalletSummaryDto.java
 C:\Users\ACER\OneDrive\Desktop\Atirath-Trading\Trading-Backend\src\main\java\com\atirath\trading\modules\market\dto\MobileStockDto.java
 C:\Users\ACER\OneDrive\Desktop\Atirath-Trading\Trading-Backend\src\main\java\com\atirath\trading\modules\market\dto\MyOrdersResponseDto.java
 C:\Users\ACER\OneDrive\Desktop\Atirath-Trading\Trading-Backend\src\main\java\com\atirath\trading\modules\market\dto\OrderBookUpdateDto.java
@@ -337,7 +336,6 @@ C:\Users\ACER\OneDrive\Desktop\Atirath-Trading\Trading-Backend\src\main\java\com
 C:\Users\ACER\OneDrive\Desktop\Atirath-Trading\Trading-Backend\src\main\java\com\atirath\trading\modules\market\dto\PriceCandleDto.java
 C:\Users\ACER\OneDrive\Desktop\Atirath-Trading\Trading-Backend\src\main\java\com\atirath\trading\modules\market\dto\TradeTerminalSnapshotDto.java
 C:\Users\ACER\OneDrive\Desktop\Atirath-Trading\Trading-Backend\src\main\java\com\atirath\trading\modules\market\dto\UserHoldingDto.java
-C:\Users\ACER\OneDrive\Desktop\Atirath-Trading\Trading-Backend\src\main\java\com\atirath\trading\modules\market\dto\UserWalletDto.java
 C:\Users\ACER\OneDrive\Desktop\Atirath-Trading\Trading-Backend\src\main\java\com\atirath\trading\modules\market\dto\WatchlistDto.java
 C:\Users\ACER\OneDrive\Desktop\Atirath-Trading\Trading-Backend\src\main\java\com\atirath\trading\modules\market\model\AppNotification.java
 C:\Users\ACER\OneDrive\Desktop\Atirath-Trading\Trading-Backend\src\main\java\com\atirath\trading\modules\market\model\CompanyAnnouncement.java
