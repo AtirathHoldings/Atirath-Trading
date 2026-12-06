@@ -181,14 +181,10 @@ class TradeTerminalIntegrationTest {
     }
 
     @Test
-    @DisplayName("GET /api/v1/trade/wallet returns escrow wallet balance")
-    void testGetWallet() throws Exception {
+    @DisplayName("GET /api/v1/trade/wallet endpoint is removed")
+    void testGetWalletRemoved() throws Exception {
         mockMvc.perform(get("/api/v1/trade/wallet"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.data.accountReference", notNullValue()))
-                .andExpect(jsonPath("$.data.availableBalance").isNumber())
-                .andExpect(jsonPath("$.data.currencyCode").value("INR"));
+                .andExpect(status().isNotFound());
     }
 
     @Test
@@ -275,12 +271,6 @@ class TradeTerminalIntegrationTest {
                 .orElseGet(() -> userAccountRepository.findAll().get(0));
         String auth = "Bearer " + jwtTokenProvider.generateAccessToken(user);
 
-        MvcResult walletBeforeRes = mockMvc.perform(get("/api/v1/trade/wallet").header("Authorization", auth))
-                .andExpect(status().isOk())
-                .andReturn();
-        BigDecimal availBefore = new BigDecimal(objectMapper.readTree(walletBeforeRes.getResponse().getContentAsString())
-                .path("data").path("availableBalance").asText());
-
         Map<String, Object> placeReq = Map.of(
                 "symbol", "ATG-H",
                 "orderSide", "BUY",
@@ -325,12 +315,5 @@ class TradeTerminalIntegrationTest {
                         .header("Authorization", auth))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true));
-
-        MvcResult walletAfterRes = mockMvc.perform(get("/api/v1/trade/wallet").header("Authorization", auth))
-                .andExpect(status().isOk())
-                .andReturn();
-        BigDecimal availAfter = new BigDecimal(objectMapper.readTree(walletAfterRes.getResponse().getContentAsString())
-                .path("data").path("availableBalance").asText());
-        assertEquals(0, availBefore.compareTo(availAfter), "Cancel must refund full blocked amount including charges");
     }
 }

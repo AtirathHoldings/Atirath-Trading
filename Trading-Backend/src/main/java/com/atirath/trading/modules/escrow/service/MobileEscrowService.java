@@ -97,13 +97,18 @@ public class MobileEscrowService {
         String sellerName = detail.getSeller() != null ? detail.getSeller().getMemberName() : "Amit Verma";
         String sellerId = detail.getSeller() != null ? detail.getSeller().getMemberId() : "ATR-MBR-18240091";
 
+        String rawStatus = detail.getStatus() != null ? detail.getStatus() : "Funds in Escrow";
+        String mobileStatus = rawStatus.toLowerCase().replace(' ', '_');
+        String statusBadge = rawStatus;
+        String statusColor = "Rejected".equalsIgnoreCase(rawStatus) || "Cancelled".equalsIgnoreCase(rawStatus) ? "red" : "green";
+
         return MobileEscrowDetailDto.builder()
                 .id(effId)
                 .company(companyCode)
                 .companyFullName(companyName)
-                .status("funds_received")
-                .statusBadge("Funds Received")
-                .statusColor("green")
+                .status(mobileStatus)
+                .statusBadge(statusBadge)
+                .statusColor(statusColor)
                 .tradeId(detail.getTradeId() != null ? detail.getTradeId() : "TRD-2024-001754")
                 .agreementId(detail.getAgreementId() != null ? detail.getAgreementId() : "AGR-2024-000441")
                 .amount(total)
@@ -155,6 +160,13 @@ public class MobileEscrowService {
      */
     public MobilePaymentConfirmationDto proceedMobilePayment(String escrowId, MobilePaymentProceedRequestDto request, Long userId) {
         String effId = resolveEscrowId(escrowId);
+        try {
+            ProceedPaymentRequestDto webReq = ProceedPaymentRequestDto.builder()
+                    .paymentMethod(request.getPaymentMethod() != null ? request.getPaymentMethod().toUpperCase() : "UPI")
+                    .upiApp(request.getUpiId())
+                    .build();
+            escrowService.proceedPayment(effId, webReq);
+        } catch (Exception ignored) {}
         MobileEscrowDetailDto detail = getMobileEscrowDetail(effId, userId);
 
         return MobilePaymentConfirmationDto.builder()
@@ -341,6 +353,30 @@ public class MobileEscrowService {
                 .celebrationTitle("Settlement Complete!")
                 .celebrationSubtitle("Shares & funds have been deposited to respective accounts.")
                 .build();
+    }
+
+    public MobileEscrowDetailDto verifyMobilePayment(String escrowId, Long userId) {
+        String effId = resolveEscrowId(escrowId);
+        escrowService.verifyPayment(effId);
+        return getMobileEscrowDetail(effId, userId);
+    }
+
+    public MobileShareLockStatusDto lockMobileShares(String escrowId, Long userId) {
+        String effId = resolveEscrowId(escrowId);
+        escrowService.lockShares(effId);
+        return getMobileShareLockStatus(effId, userId);
+    }
+
+    public MobileSettlementConfirmationDto completeMobileEscrow(String escrowId, Long userId) {
+        String effId = resolveEscrowId(escrowId);
+        escrowService.transferShares(effId);
+        return getMobileSettlementConfirmation(null, effId, userId);
+    }
+
+    public MobileEscrowDetailDto rejectMobileEscrow(String escrowId, String reason, Long userId) {
+        String effId = resolveEscrowId(escrowId);
+        escrowService.rejectEscrow(effId, reason, userId);
+        return getMobileEscrowDetail(effId, userId);
     }
 
     private String resolveEscrowId(String escrowId) {

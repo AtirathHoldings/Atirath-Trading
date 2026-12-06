@@ -15,6 +15,8 @@ import java.util.List;
 public class TradeAgreementDto {
     private String agreementNo;
     private String negotiationNo;
+    private String tradeId;
+    private String escrowId;
     private String status; // Agreement Ready, Agreement Reached, Escrow Pending
     private String initiatedOn;
 

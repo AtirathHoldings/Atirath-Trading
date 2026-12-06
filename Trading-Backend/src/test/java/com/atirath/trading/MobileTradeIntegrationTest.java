@@ -127,13 +127,10 @@ class MobileTradeIntegrationTest {
     }
 
     @Test
-    @DisplayName("Mobile API: GET /api/v1/trade/mobile/wallet and /holdings return lightweight user state")
-    void testMobileWalletAndHoldings() throws Exception {
+    @DisplayName("Mobile API: /wallet endpoint is removed and /holdings works")
+    void testMobileWalletRemovedAndHoldingsWork() throws Exception {
         mockMvc.perform(get("/api/v1/trade/mobile/wallet"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.data.availableBalance").isNumber())
-                .andExpect(jsonPath("$.data.currency").value("INR"));
+                .andExpect(status().isNotFound());
 
         mockMvc.perform(get("/api/v1/trade/mobile/holdings"))
                 .andExpect(status().isOk())

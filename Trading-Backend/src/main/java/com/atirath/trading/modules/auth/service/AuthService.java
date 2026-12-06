@@ -20,6 +20,7 @@ import com.atirath.trading.modules.auth.model.*;
 import com.atirath.trading.modules.auth.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,6 +41,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.Period;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -87,12 +89,7 @@ public class AuthService {
         String email = request.getEmail().trim().toLowerCase();
         String mobile = request.getMobileNumber().trim();
 
-        if (userAccountRepository.existsByEmailIgnoreCase(email)) {
-            throw new ApiException("An account with email " + email + " already exists");
-        }
-        if (userAccountRepository.existsByMobileNumber(mobile)) {
-            throw new ApiException("An account with mobile number " + mobile + " already exists");
-        }
+        validateUniqueAccountContact(email, mobile);
 
         // 1. Create Common Account
         UserAccount account = UserAccount.builder()
@@ -135,14 +132,9 @@ public class AuthService {
         String mobile = request.getMobileNumber().trim();
         String regId = request.getRegistrationId().trim().toUpperCase();
 
-        if (userAccountRepository.existsByEmailIgnoreCase(email)) {
-            throw new ApiException("An account with email " + email + " already exists");
-        }
-        if (userAccountRepository.existsByMobileNumber(mobile)) {
-            throw new ApiException("An account with mobile number " + mobile + " already exists");
-        }
+        validateUniqueAccountContact(email, mobile);
         if (corporateProfileRepository.existsByRegistrationId(regId)) {
-            throw new ApiException("A company with Registration ID / CIN " + regId + " already exists");
+            throw new ApiException("A company with Registration ID / CIN " + regId + " already exists", HttpStatus.CONFLICT);
         }
 
         // 1. Create Common Account
@@ -178,6 +170,62 @@ public class AuthService {
         log.info("Corporate account registered successfully. User ID: {}, Company: {}", savedAccount.getUserId(), profile.getCompanyName());
 
         return buildAuthResponse(savedAccount, profile.getCompanyName());
+    }
+
+    private void validateUniqueAccountContact(String email, String mobile) {
+        boolean emailExists = userAccountRepository.existsByEmailIgnoreCase(email)
+                || adminAccountRepository.existsByEmailIgnoreCase(email);
+
+        Set<String> mobileVariants = collectMobileVariants(mobile);
+        boolean mobileExists = mobileVariants.stream().anyMatch(userAccountRepository::existsByMobileNumber);
+
+        if (emailExists && mobileExists) {
+            throw new ApiException(
+                    "An account with email " + email + " and mobile number " + mobile
+                            + " already exists. Please use a different email address and mobile number to continue.",
+                    HttpStatus.CONFLICT
+            );
+        }
+        if (emailExists) {
+            throw new ApiException(
+                    "An account with email " + email
+                            + " already exists. Please use a different email address to continue.",
+                    HttpStatus.CONFLICT
+            );
+        }
+        if (mobileExists) {
+            throw new ApiException(
+                    "An account with mobile number " + mobile
+                            + " already exists. Please use a different mobile number to continue.",
+                    HttpStatus.CONFLICT
+            );
+        }
+    }
+
+    private Set<String> collectMobileVariants(String mobile) {
+        Set<String> variants = new LinkedHashSet<>();
+        if (mobile == null || mobile.isBlank()) {
+            return variants;
+        }
+        String trimmed = mobile.trim();
+        variants.add(trimmed);
+        String digitsOnly = trimmed.replaceAll("[^0-9]", "");
+        if (!digitsOnly.isEmpty()) {
+            variants.add(digitsOnly);
+            if (digitsOnly.length() == 10) {
+                variants.add("91" + digitsOnly);
+                variants.add("+91" + digitsOnly);
+            } else if (digitsOnly.length() == 12 && digitsOnly.startsWith("91")) {
+                variants.add(digitsOnly.substring(2));
+                variants.add("+" + digitsOnly);
+            } else if (digitsOnly.length() == 11 && digitsOnly.startsWith("0")) {
+                String tenDigit = digitsOnly.substring(1);
+                variants.add(tenDigit);
+                variants.add("91" + tenDigit);
+                variants.add("+91" + tenDigit);
+            }
+        }
+        return variants;
     }
 
     // =========================================================================

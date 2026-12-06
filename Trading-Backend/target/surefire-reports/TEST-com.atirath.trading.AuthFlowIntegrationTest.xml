@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report-3.0.xsd" version="3.0" name="com.atirath.trading.AuthFlowIntegrationTest" time="133.889" tests="4" errors="0" skipped="0" failures="1">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report-3.0.xsd" version="3.0" name="com.atirath.trading.AuthFlowIntegrationTest" time="155.127" tests="5" errors="0" skipped="0" failures="0">
   <properties>
     <property name="java.specification.version" value="17"/>
     <property name="sun.cpu.isalist" value="amd64"/>
@@ -16,10 +16,10 @@
     <property name="sun.java.launcher" value="SUN_STANDARD"/>
     <property name="user.country" value="IN"/>
     <property name="sun.boot.library.path" value="C:\Users\ACER\.jdks\openjdk-17.0.2\bin"/>
-    <property name="sun.java.command" value="C:\Users\ACER\AppData\Local\Temp\surefire10812772088941365635\surefirebooter-20261204120814062_3.jar C:\Users\ACER\AppData\Local\Temp\surefire10812772088941365635 2026-12-04T12-08-11_977-jvmRun1 surefire-20261204120814062_1tmp surefire_0-20261204120814062_2tmp"/>
+    <property name="sun.java.command" value="C:\Users\ACER\AppData\Local\Temp\surefire3989784433247914058\surefirebooter-20261206120915935_3.jar C:\Users\ACER\AppData\Local\Temp\surefire3989784433247914058 2026-12-06T12-09-15_581-jvmRun1 surefire-20261206120915935_1tmp surefire_0-20261206120915935_2tmp"/>
     <property name="jdk.debug" value="release"/>
     <property name="surefire.test.class.path" value="C:\Users\ACER\OneDrive\Desktop\Atirath-Trading\Trading-Backend\target\test-classes;C:\Users\ACER\OneDrive\Desktop\Atirath-Trading\Trading-Backend\target\classes;C:\Users\ACER\.m2\repository\org\springframework\boot\spring-boot-starter-web\3.3.4\spring-boot-starter-web-3.3.4.jar;C:\Users\ACER\.m2\repository\org\springframework\boot\spring-boot-starter\3.3.4\spring-boot-starter-3.3.4.jar;C:\Users\ACER\.m2\repository\org\springframework\boot\spring-boot\3.3.4\spring-boot-3.3.4.jar;C:\Users\ACER\.m2\repository\org\springframework\boot\spring-boot-autoconfigure\3.3.4\spring-boot-autoconfigure-3.3.4.jar;C:\Users\ACER\.m2\repository\org\springframework\boot\spring-boot-starter-logging\3.3.4\spring-boot-starter-logging-3.3.4.jar;C:\Users\ACER\.m2\repository\ch\qos\logback\logback-classic\1.5.8\logback-classic-1.5.8.jar;C:\Users\ACER\.m2\repository\ch\qos\logback\logback-core\1.5.8\logback-core-1.5.8.jar;C:\Users\ACER\.m2\repository\org\apache\logging\log4j\log4j-to-slf4j\2.23.1\log4j-to-slf4j-2.23.1.jar;C:\Users\ACER\.m2\repository\org\apache\logging\log4j\log4j-api\2.23.1\log4j-api-2.23.1.jar;C:\Users\ACER\.m2\repository\org\slf4j\jul-to-slf4j\2.0.16\jul-to-slf4j-2.0.16.jar;C:\Users\ACER\.m2\repository\jakarta\annotation\jakarta.annotation-api\2.1.1\jakarta.annotation-api-2.1.1.jar;C:\Users\ACER\.m2\repository\org\yaml\snakeyaml\2.2\snakeyaml-2.2.jar;C:\Users\ACER\.m2\repository\org\springframework\boot\spring-boot-starter-json\3.3.4\spring-boot-starter-json-3.3.4.jar;C:\Users\ACER\.m2\repository\com\fasterxml\jackson\datatype\jackson-datatype-jdk8\2.17.2\jackson-datatype-jdk8-2.17.2.jar;C:\Users\ACER\.m2\repository\com\fasterxml\jackson\datatype\jackson-datatype-jsr310\2.17.2\jackson-datatype-jsr310-2.17.2.jar;C:\Users\ACER\.m2\repository\com\fasterxml\jackson\module\jackson-module-parameter-names\2.17.2\jackson-module-parameter-names-2.17.2.jar;C:\Users\ACER\.m2\repository\org\springframework\boot\spring-boot-starter-tomcat\3.3.4\spring-boot-starter-tomcat-3.3.4.jar;C:\Users\ACER\.m2\repository\org\apache\tomcat\embed\tomcat-embed-core\10.1.30\tomcat-embed-core-10.1.30.jar;C:\Users\ACER\.m2\repository\org\apache\tomcat\embed\tomcat-embed-websocket\10.1.30\tomcat-embed-websocket-10.1.30.jar;C:\Users\ACER\.m2\repository\org\springframework\spring-web\6.1.13\spring-web-6.1.13.jar;C:\Users\ACER\.m2\repository\org\springframework\spring-beans\6.1.13\spring-beans-6.1.13.jar;C:\Users\ACER\.m2\repository\org\springframework\spring-webmvc\6.1.13\spring-webmvc-6.1.13.jar;C:\Users\ACER\.m2\repository\org\springframework\spring-context\6.1.13\spring-context-6.1.13.jar;C:\Users\ACER\.m2\repository\org\springframework\spring-expression\6.1.13\spring-expression-6.1.13.jar;C:\Users\ACER\.m2\repository\org\springframework\boot\spring-boot-starter-security\3.3.4\spring-boot-starter-security-3.3.4.jar;C:\Users\ACER\.m2\repository\org\springframework\spring-aop\6.1.13\spring-aop-6.1.13.jar;C:\Users\ACER\.m2\repository\org\springframework\security\spring-security-config\6.3.3\spring-security-config-6.3.3.jar;C:\Users\ACER\.m2\repository\org\springframework\security\spring-security-web\6.3.3\spring-security-web-6.3.3.jar;C:\Users\ACER\.m2\repository\org\springframework\boot\spring-boot-starter-validation\3.3.4\spring-boot-starter-validation-3.3.4.jar;C:\Users\ACER\.m2\repository\org\apache\tomcat\embed\tomcat-embed-el\10.1.30\tomcat-embed-el-10.1.30.jar;C:\Users\ACER\.m2\repository\org\hibernate\validator\hibernate-validator\8.0.1.Final\hibernate-validator-8.0.1.Final.jar;C:\Users\ACER\.m2\repository\jakarta\validation\jakarta.validation-api\3.0.2\jakarta.validation-api-3.0.2.jar;C:\Users\ACER\.m2\repository\org\jboss\logging\jboss-logging\3.5.3.Final\jboss-logging-3.5.3.Final.jar;C:\Users\ACER\.m2\repository\com\fasterxml\classmate\1.7.0\classmate-1.7.0.jar;C:\Users\ACER\.m2\repository\org\springframework\boot\spring-boot-starter-mail\3.3.4\spring-boot-starter-mail-3.3.4.jar;C:\Users\ACER\.m2\repository\org\springframework\spring-context-support\6.1.13\spring-context-support-6.1.13.jar;C:\Users\ACER\.m2\repository\org\eclipse\angus\jakarta.mail\2.0.3\jakarta.mail-2.0.3.jar;C:\Users\ACER\.m2\repository\jakarta\activation\jakarta.activation-api\2.1.3\jakarta.activation-api-2.1.3.jar;C:\Users\ACER\.m2\repository\org\eclipse\angus\angus-activation\2.0.2\angus-activation-2.0.2.jar;C:\Users\ACER\.m2\repository\org\springframework\boot\spring-boot-starter-actuator\3.3.4\spring-boot-starter-actuator-3.3.4.jar;C:\Users\ACER\.m2\repository\org\springframework\boot\spring-boot-actuator-autoconfigure\3.3.4\spring-boot-actuator-autoconfigure-3.3.4.jar;C:\Users\ACER\.m2\repository\org\springframework\boot\spring-boot-actuator\3.3.4\spring-boot-actuator-3.3.4.jar;C:\Users\ACER\.m2\repository\io\micrometer\micrometer-observation\1.13.4\micrometer-observation-1.13.4.jar;C:\Users\ACER\.m2\repository\io\micrometer\micrometer-commons\1.13.4\micrometer-commons-1.13.4.jar;C:\Users\ACER\.m2\repository\io\micrometer\micrometer-jakarta9\1.13.4\micrometer-jakarta9-1.13.4.jar;C:\Users\ACER\.m2\repository\io\micrometer\micrometer-core\1.13.4\micrometer-core-1.13.4.jar;C:\Users\ACER\.m2\repository\org\hdrhistogram\HdrHistogram\2.2.2\HdrHistogram-2.2.2.jar;C:\Users\ACER\.m2\repository\org\latencyutils\LatencyUtils\2.0.3\LatencyUtils-2.0.3.jar;C:\Users\ACER\.m2\repository\org\springframework\boot\spring-boot-starter-data-jpa\3.3.4\spring-boot-starter-data-jpa-3.3.4.jar;C:\Users\ACER\.m2\repository\org\springframework\boot\spring-boot-starter-aop\3.3.4\spring-boot-starter-aop-3.3.4.jar;C:\Users\ACER\.m2\repository\org\aspectj\aspectjweaver\1.9.22.1\aspectjweaver-1.9.22.1.jar;C:\Users\ACER\.m2\repository\org\springframework\boot\spring-boot-starter-jdbc\3.3.4\spring-boot-starter-jdbc-3.3.4.jar;C:\Users\ACER\.m2\repository\com\zaxxer\HikariCP\5.1.0\HikariCP-5.1.0.jar;C:\Users\ACER\.m2\repository\org\springframework\spring-jdbc\6.1.13\spring-jdbc-6.1.13.jar;C:\Users\ACER\.m2\repository\org\hibernate\orm\hibernate-core\6.5.3.Final\hibernate-core-6.5.3.Final.jar;C:\Users\ACER\.m2\repository\jakarta\persistence\jakarta.persistence-api\3.1.0\jakarta.persistence-api-3.1.0.jar;C:\Users\ACER\.m2\repository\jakarta\transaction\jakarta.transaction-api\2.0.1\jakarta.transaction-api-2.0.1.jar;C:\Users\ACER\.m2\repository\org\hibernate\common\hibernate-commons-annotations\6.0.6.Final\hibernate-commons-annotations-6.0.6.Final.jar;C:\Users\ACER\.m2\repository\io\smallrye\jandex\3.1.2\jandex-3.1.2.jar;C:\Users\ACER\.m2\repository\net\bytebuddy\byte-buddy\1.14.19\byte-buddy-1.14.19.jar;C:\Users\ACER\.m2\repository\org\glassfish\jaxb\jaxb-runtime\4.0.5\jaxb-runtime-4.0.5.jar;C:\Users\ACER\.m2\repository\org\glassfish\jaxb\jaxb-core\4.0.5\jaxb-core-4.0.5.jar;C:\Users\ACER\.m2\repository\org\glassfish\jaxb\txw2\4.0.5\txw2-4.0.5.jar;C:\Users\ACER\.m2\repository\com\sun\istack\istack-commons-runtime\4.1.2\istack-commons-runtime-4.1.2.jar;C:\Users\ACER\.m2\repository\jakarta\inject\jakarta.inject-api\2.0.1\jakarta.inject-api-2.0.1.jar;C:\Users\ACER\.m2\repository\org\antlr\antlr4-runtime\4.13.0\antlr4-runtime-4.13.0.jar;C:\Users\ACER\.m2\repository\org\springframework\data\spring-data-jpa\3.3.4\spring-data-jpa-3.3.4.jar;C:\Users\ACER\.m2\repository\org\springframework\data\spring-data-commons\3.3.4\spring-data-commons-3.3.4.jar;C:\Users\ACER\.m2\repository\org\springframework\spring-orm\6.1.13\spring-orm-6.1.13.jar;C:\Users\ACER\.m2\repository\org\springframework\spring-tx\6.1.13\spring-tx-6.1.13.jar;C:\Users\ACER\.m2\repository\org\slf4j\slf4j-api\2.0.16\slf4j-api-2.0.16.jar;C:\Users\ACER\.m2\repository\org\springframework\spring-aspects\6.1.13\spring-aspects-6.1.13.jar;C:\Users\ACER\.m2\repository\org\postgresql\postgresql\42.7.4\postgresql-42.7.4.jar;C:\Users\ACER\.m2\repository\org\checkerframework\checker-qual\3.42.0\checker-qual-3.42.0.jar;C:\Users\ACER\.m2\repository\com\h2database\h2\2.2.224\h2-2.2.224.jar;C:\Users\ACER\.m2\repository\org\springframework\boot\spring-boot-starter-data-redis\3.3.4\spring-boot-starter-data-redis-3.3.4.jar;C:\Users\ACER\.m2\repository\io\lettuce\lettuce-core\6.3.2.RELEASE\lettuce-core-6.3.2.RELEASE.jar;C:\Users\ACER\.m2\repository\io\netty\netty-common\4.1.113.Final\netty-common-4.1.113.Final.jar;C:\Users\ACER\.m2\repository\io\netty\netty-handler\4.1.113.Final\netty-handler-4.1.113.Final.jar;C:\Users\ACER\.m2\repository\io\netty\netty-resolver\4.1.113.Final\netty-resolver-4.1.113.Final.jar;C:\Users\ACER\.m2\repository\io\netty\netty-buffer\4.1.113.Final\netty-buffer-4.1.113.Final.jar;C:\Users\ACER\.m2\repository\io\netty\netty-transport-native-unix-common\4.1.113.Final\netty-transport-native-unix-common-4.1.113.Final.jar;C:\Users\ACER\.m2\repository\io\netty\netty-codec\4.1.113.Final\netty-codec-4.1.113.Final.jar;C:\Users\ACER\.m2\repository\io\netty\netty-transport\4.1.113.Final\netty-transport-4.1.113.Final.jar;C:\Users\ACER\.m2\repository\io\projectreactor\reactor-core\3.6.10\reactor-core-3.6.10.jar;C:\Users\ACER\.m2\repository\org\reactivestreams\reactive-streams\1.0.4\reactive-streams-1.0.4.jar;C:\Users\ACER\.m2\repository\org\springframework\data\spring-data-redis\3.3.4\spring-data-redis-3.3.4.jar;C:\Users\ACER\.m2\repository\org\springframework\data\spring-data-keyvalue\3.3.4\spring-data-keyvalue-3.3.4.jar;C:\Users\ACER\.m2\repository\org\springframework\spring-oxm\6.1.13\spring-oxm-6.1.13.jar;C:\Users\ACER\.m2\repository\org\springframework\boot\spring-boot-starter-websocket\3.3.4\spring-boot-starter-websocket-3.3.4.jar;C:\Users\ACER\.m2\repository\org\springframework\spring-messaging\6.1.13\spring-messaging-6.1.13.jar;C:\Users\ACER\.m2\repository\org\springframework\spring-websocket\6.1.13\spring-websocket-6.1.13.jar;C:\Users\ACER\.m2\repository\io\jsonwebtoken\jjwt-api\0.12.6\jjwt-api-0.12.6.jar;C:\Users\ACER\.m2\repository\io\jsonwebtoken\jjwt-impl\0.12.6\jjwt-impl-0.12.6.jar;C:\Users\ACER\.m2\repository\io\jsonwebtoken\jjwt-jackson\0.12.6\jjwt-jackson-0.12.6.jar;C:\Users\ACER\.m2\repository\com\fasterxml\jackson\core\jackson-databind\2.17.2\jackson-databind-2.17.2.jar;C:\Users\ACER\.m2\repository\com\fasterxml\jackson\core\jackson-annotations\2.17.2\jackson-annotations-2.17.2.jar;C:\Users\ACER\.m2\repository\com\fasterxml\jackson\core\jackson-core\2.17.2\jackson-core-2.17.2.jar;C:\Users\ACER\.m2\repository\org\springdoc\springdoc-openapi-starter-webmvc-ui\2.6.0\springdoc-openapi-starter-webmvc-ui-2.6.0.jar;C:\Users\ACER\.m2\repository\org\springdoc\springdoc-openapi-starter-webmvc-api\2.6.0\springdoc-openapi-starter-webmvc-api-2.6.0.jar;C:\Users\ACER\.m2\repository\org\springdoc\springdoc-openapi-starter-common\2.6.0\springdoc-openapi-starter-common-2.6.0.jar;C:\Users\ACER\.m2\repository\io\swagger\core\v3\swagger-core-jakarta\2.2.22\swagger-core-jakarta-2.2.22.jar;C:\Users\ACER\.m2\repository\org\apache\commons\commons-lang3\3.14.0\commons-lang3-3.14.0.jar;C:\Users\ACER\.m2\repository\io\swagger\core\v3\swagger-annotations-jakarta\2.2.22\swagger-annotations-jakarta-2.2.22.jar;C:\Users\ACER\.m2\repository\io\swagger\core\v3\swagger-models-jakarta\2.2.22\swagger-models-jakarta-2.2.22.jar;C:\Users\ACER\.m2\repository\com\fasterxml\jackson\dataformat\jackson-dataformat-yaml\2.17.2\jackson-dataformat-yaml-2.17.2.jar;C:\Users\ACER\.m2\repository\org\webjars\swagger-ui\5.17.14\swagger-ui-5.17.14.jar;C:\Users\ACER\.m2\repository\org\projectlombok\lombok\1.18.34\lombok-1.18.34.jar;C:\Users\ACER\.m2\repository\org\springframework\boot\spring-boot-starter-test\3.3.4\spring-boot-starter-test-3.3.4.jar;C:\Users\ACER\.m2\repository\org\springframework\boot\spring-boot-test\3.3.4\spring-boot-test-3.3.4.jar;C:\Users\ACER\.m2\repository\org\springframework\boot\spring-boot-test-autoconfigure\3.3.4\spring-boot-test-autoconfigure-3.3.4.jar;C:\Users\ACER\.m2\repository\com\jayway\jsonpath\json-path\2.9.0\json-path-2.9.0.jar;C:\Users\ACER\.m2\repository\jakarta\xml\bind\jakarta.xml.bind-api\4.0.2\jakarta.xml.bind-api-4.0.2.jar;C:\Users\ACER\.m2\repository\net\minidev\json-smart\2.5.1\json-smart-2.5.1.jar;C:\Users\ACER\.m2\repository\net\minidev\accessors-smart\2.5.1\accessors-smart-2.5.1.jar;C:\Users\ACER\.m2\repository\org\ow2\asm\asm\9.6\asm-9.6.jar;C:\Users\ACER\.m2\repository\org\assertj\assertj-core\3.25.3\assertj-core-3.25.3.jar;C:\Users\ACER\.m2\repository\org\awaitility\awaitility\4.2.2\awaitility-4.2.2.jar;C:\Users\ACER\.m2\repository\org\hamcrest\hamcrest\2.2\hamcrest-2.2.jar;C:\Users\ACER\.m2\repository\org\junit\jupiter\junit-jupiter\5.10.3\junit-jupiter-5.10.3.jar;C:\Users\ACER\.m2\repository\org\junit\jupiter\junit-jupiter-api\5.10.3\junit-jupiter-api-5.10.3.jar;C:\Users\ACER\.m2\repository\org\opentest4j\opentest4j\1.3.0\opentest4j-1.3.0.jar;C:\Users\ACER\.m2\repository\org\junit\platform\junit-platform-commons\1.10.3\junit-platform-commons-1.10.3.jar;C:\Users\ACER\.m2\repository\org\apiguardian\apiguardian-api\1.1.2\apiguardian-api-1.1.2.jar;C:\Users\ACER\.m2\repository\org\junit\jupiter\junit-jupiter-params\5.10.3\junit-jupiter-params-5.10.3.jar;C:\Users\ACER\.m2\repository\org\junit\jupiter\junit-jupiter-engine\5.10.3\junit-jupiter-engine-5.10.3.jar;C:\Users\ACER\.m2\repository\org\junit\platform\junit-platform-engine\1.10.3\junit-platform-engine-1.10.3.jar;C:\Users\ACER\.m2\repository\org\mockito\mockito-core\5.11.0\mockito-core-5.11.0.jar;C:\Users\ACER\.m2\repository\net\bytebuddy\byte-buddy-agent\1.14.19\byte-buddy-agent-1.14.19.jar;C:\Users\ACER\.m2\repository\org\objenesis\objenesis\3.3\objenesis-3.3.jar;C:\Users\ACER\.m2\repository\org\mockito\mockito-junit-jupiter\5.11.0\mockito-junit-jupiter-5.11.0.jar;C:\Users\ACER\.m2\repository\org\skyscreamer\jsonassert\1.5.3\jsonassert-1.5.3.jar;C:\Users\ACER\.m2\repository\com\vaadin\external\google\android-json\0.0.20131108.vaadin1\android-json-0.0.20131108.vaadin1.jar;C:\Users\ACER\.m2\repository\org\springframework\spring-core\6.1.13\spring-core-6.1.13.jar;C:\Users\ACER\.m2\repository\org\springframework\spring-jcl\6.1.13\spring-jcl-6.1.13.jar;C:\Users\ACER\.m2\repository\org\springframework\spring-test\6.1.13\spring-test-6.1.13.jar;C:\Users\ACER\.m2\repository\org\xmlunit\xmlunit-core\2.9.1\xmlunit-core-2.9.1.jar;C:\Users\ACER\.m2\repository\org\springframework\security\spring-security-test\6.3.3\spring-security-test-6.3.3.jar;C:\Users\ACER\.m2\repository\org\springframework\security\spring-security-core\6.3.3\spring-security-core-6.3.3.jar;C:\Users\ACER\.m2\repository\org\springframework\security\spring-security-crypto\6.3.3\spring-security-crypto-6.3.3.jar;"/>
-    <property name="test" value="AuthFlowIntegrationTest,OwaspApiSecurityIntegrationTest"/>
+    <property name="test" value="AuthFlowIntegrationTest,MemberPendingActionsIntegrationTest,MemberDashboardIntegrationTest,PortfolioScreenIntegrationTest"/>
     <property name="sun.cpu.endian" value="little"/>
     <property name="user.home" value="C:\Users\ACER"/>
     <property name="user.language" value="en"/>
@@ -34,7 +34,7 @@
     <property name="java.specification.name" value="Java Platform API Specification"/>
     <property name="FILE_LOG_CHARSET" value="windows-1252"/>
     <property name="java.awt.headless" value="true"/>
-    <property name="surefire.real.class.path" value="C:\Users\ACER\AppData\Local\Temp\surefire10812772088941365635\surefirebooter-20261204120814062_3.jar"/>
+    <property name="surefire.real.class.path" value="C:\Users\ACER\AppData\Local\Temp\surefire3989784433247914058\surefirebooter-20261206120915935_3.jar"/>
     <property name="user.script" value=""/>
     <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
     <property name="java.runtime.version" value="17.0.2+8-86"/>
@@ -52,7 +52,7 @@
     <property name="user.dir" value="C:\Users\ACER\OneDrive\Desktop\Atirath-Trading\Trading-Backend"/>
     <property name="os.arch" value="amd64"/>
     <property name="java.vm.specification.name" value="Java Virtual Machine Specification"/>
-    <property name="PID" value="11132"/>
+    <property name="PID" value="6272"/>
     <property name="sun.os.patch.level" value=""/>
     <property name="CONSOLE_LOG_CHARSET" value="windows-1252"/>
     <property name="native.encoding" value="Cp1252"/>
@@ -64,19 +64,9 @@
     <property name="java.class.version" value="61.0"/>
     <property name="LOGGED_APPLICATION_NAME" value="[trading-backend] "/>
   </properties>
-  <testcase name="testWebAuthSecurityAndAgeRestriction" classname="com.atirath.trading.AuthFlowIntegrationTest" time="27.893">
-    <failure message="Status expected:&lt;200&gt; but was:&lt;500&gt;" type="java.lang.AssertionError"><![CDATA[java.lang.AssertionError: Status expected:<200> but was:<500>
-	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:59)
-	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:122)
-	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$9(StatusResultMatchers.java:637)
-	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:214)
-	at com.atirath.trading.AuthFlowIntegrationTest.testWebAuthSecurityAndAgeRestriction(AuthFlowIntegrationTest.java:552)
-	at java.base/java.lang.reflect.Method.invoke(Method.java:568)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
-]]></failure>
-    <system-out><![CDATA[12:08:17.775 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.atirath.trading.AuthFlowIntegrationTest]: AuthFlowIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
-12:08:18.479 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.atirath.trading.TradingBackendApplication for test class com.atirath.trading.AuthFlowIntegrationTest
+  <testcase name="testWebAuthSecurityAndAgeRestriction" classname="com.atirath.trading.AuthFlowIntegrationTest" time="45.184">
+    <system-out><![CDATA[12:09:18.666 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.atirath.trading.AuthFlowIntegrationTest]: AuthFlowIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+12:09:19.269 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.atirath.trading.TradingBackendApplication for test class com.atirath.trading.AuthFlowIntegrationTest
 
   .   ____          _            __ _ _
  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
@@ -87,846 +77,118 @@
 
  :: Spring Boot ::                (v3.3.4)
 
-2026-12-04T12:08:20.287+05:30  INFO 11132 --- [trading-backend] [           main] c.a.trading.AuthFlowIntegrationTest      : Starting AuthFlowIntegrationTest using Java 17.0.2 with PID 11132 (started by ACER in C:\Users\ACER\OneDrive\Desktop\Atirath-Trading\Trading-Backend)
-2026-12-04T12:08:20.291+05:30  INFO 11132 --- [trading-backend] [           main] c.a.trading.AuthFlowIntegrationTest      : The following 1 profile is active: "postgres"
-2026-12-04T12:08:28.595+05:30  INFO 11132 --- [trading-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
-2026-12-04T12:08:28.605+05:30  INFO 11132 --- [trading-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
-2026-12-04T12:08:29.942+05:30  INFO 11132 --- [trading-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 1312 ms. Found 43 JPA repository interfaces.
-2026-12-04T12:08:34.945+05:30  INFO 11132 --- [trading-backend] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
-2026-12-04T12:08:35.213+05:30  INFO 11132 --- [trading-backend] [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.5.3.Final
-2026-12-04T12:08:35.326+05:30  INFO 11132 --- [trading-backend] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
-2026-12-04T12:08:36.591+05:30  INFO 11132 --- [trading-backend] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
-2026-12-04T12:08:36.682+05:30  INFO 11132 --- [trading-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
-2026-12-04T12:08:38.421+05:30  INFO 11132 --- [trading-backend] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@5e7ea81b
-2026-12-04T12:08:38.425+05:30  INFO 11132 --- [trading-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
-2026-12-04T12:08:38.636+05:30  WARN 11132 --- [trading-backend] [           main] org.hibernate.orm.deprecation            : HHH90000025: PostgreSQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
-2026-12-04T12:08:44.584+05:30  INFO 11132 --- [trading-backend] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
-2026-12-04T12:08:44.593+05:30  INFO 11132 --- [trading-backend] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
-2026-12-04T12:08:46.260+05:30  INFO 11132 --- [trading-backend] [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
-2026-12-04T12:08:52.096+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.m.m.s.MarketBroadcastService       : [MarketBroadcastService] Initializing real-time market service (MANUAL ONLY mode)...
-2026-12-04T12:08:57.831+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.m.m.s.MarketBroadcastService       : [MarketBroadcastService] Initialized 17 tradable companies in memory cache (MANUAL ORDERS ONLY)
-2026-12-04T12:08:58.947+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.m.a.p.s.ParentCompanyAdminService  : [ParentCompanyAdminService] Initialized with live database queries.
-2026-12-04T12:08:59.106+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.m.a.s.s.SubsidiaryAdminService     : [SubsidiaryAdminService] Initialized with live database queries.
-2026-12-04T12:08:59.182+05:30  INFO 11132 --- [trading-backend] [           main] .a.t.m.a.s.s.SubsidiaryComplianceService : [SubsidiaryComplianceService] Initializing Compliance service backed by live PostgreSQL database.
-2026-12-04T12:08:59.435+05:30  INFO 11132 --- [trading-backend] [           main] .t.m.a.s.o.s.SubsidiaryOperationsService : [SubsidiaryOperationsService] Initialized with live database queries.
-2026-12-04T12:08:59.547+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.m.a.s.service.SystemAdminService   : [SystemAdminService] Initializing System Administration service backed by live PostgreSQL database.
-2026-12-04T12:09:00.671+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.m.e.s.ExternalRequestService       : ExternalRequestService initialized with pre-loaded mock requests matching UI designs.
-2026-12-04T12:09:04.036+05:30  INFO 11132 --- [trading-backend] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name customUserDetailsService
-2026-12-04T12:09:07.483+05:30  INFO 11132 --- [trading-backend] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 3 endpoints beneath base path '/actuator'
-2026-12-04T12:09:09.757+05:30  INFO 11132 --- [trading-backend] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-04T12:09:09.757+05:30  INFO 11132 --- [trading-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-04T12:09:09.764+05:30  INFO 11132 --- [trading-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 6 ms
-2026-12-04T12:09:09.923+05:30  INFO 11132 --- [trading-backend] [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : Starting...
-2026-12-04T12:09:09.926+05:30  INFO 11132 --- [trading-backend] [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : BrokerAvailabilityEvent[available=true, SimpleBrokerMessageHandler [org.springframework.messaging.simp.broker.DefaultSubscriptionRegistry@f299239]]
-2026-12-04T12:09:09.929+05:30  INFO 11132 --- [trading-backend] [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : Started.
-2026-12-04T12:09:09.983+05:30  INFO 11132 --- [trading-backend] [           main] c.a.trading.AuthFlowIntegrationTest      : Started AuthFlowIntegrationTest in 50.929 seconds (process running for 55.245)
-2026-12-04T12:09:10.157+05:30  INFO 11132 --- [trading-backend] [           main] c.a.trading.config.DataInitializer       : Checking and seeding initial demo accounts & market data if not present...
-2026-12-04T12:09:13.808+05:30  INFO 11132 --- [trading-backend] [           main] c.a.trading.config.DataInitializer       : Market companies already seeded (count=17). Checking missing sub-data...
-2026-12-04T12:09:30.070+05:30  INFO 11132 --- [trading-backend] [           main] c.a.trading.config.DataInitializer       : Verified & backfilled sub-data (annual financials, documents, announcements, OHLC charts) for 17 companies.
-2026-12-04T12:09:30.204+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.m.m.s.MarketBroadcastService       : [MarketBroadcastService] Initialized 17 tradable companies in memory cache (MANUAL ORDERS ONLY)
-2026-12-04T12:09:31.260+05:30  INFO 11132 --- [trading-backend] [           main] c.a.trading.config.DataInitializer       : Negotiations already seeded in DB (count=17).
-2026-12-04T12:09:31.778+05:30  INFO 11132 --- [trading-backend] [           main] c.a.trading.config.DataInitializer       : Escrows already seeded in DB (count=24).
-2026-12-04T12:09:34.938+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.modules.auth.service.AuthService   : Individual account registered successfully. User ID: 16, Email: minor.366372960@test.com
-2026-12-04T12:09:35.518+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.m.a.service.gateway.EmailService   : =================================================================
-2026-12-04T12:09:35.519+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.m.a.service.gateway.EmailService   : ? [EMAIL GATEWAY] Sending OTP to: minor.366372960@test.com
-2026-12-04T12:09:35.520+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.m.a.service.gateway.EmailService   : ? OTP CODE: [123456] for LOGIN
-2026-12-04T12:09:35.521+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.m.a.service.gateway.EmailService   : =================================================================
-2026-12-04T12:09:39.174+05:30  WARN 11132 --- [trading-backend] [           main] c.a.t.m.a.service.gateway.EmailService   : ?? SMTP server not reachable (Authentication failed), OTP was logged to console.
-2026-12-04T12:09:41.661+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.modules.auth.service.AuthService   : KYC details submitted for User ID: 16
-2026-12-04T12:09:46.565+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.modules.auth.service.AuthService   : Multipart document uploaded for User ID: 16, Type: IDENTITY_PROOF, File: pan_card.pdf
-2026-12-04T12:09:48.083+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.m.auth.service.gateway.SmsService  : =================================================================
-2026-12-04T12:09:48.083+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.m.auth.service.gateway.SmsService  : ? [SMS GATEWAY] Sending SMS OTP to mobile: +91 9366372960
-2026-12-04T12:09:48.084+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.m.auth.service.gateway.SmsService  : ? SMS OTP CODE: [123456] for PASSWORD_RESET
-2026-12-04T12:09:48.084+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.m.auth.service.gateway.SmsService  : =================================================================
-2026-12-04T12:09:50.414+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.modules.auth.service.AuthService   : Password reset completed successfully via verified mobile OTP for User ID: 16
-2026-12-04T12:09:53.748+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.modules.auth.service.AuthService   : Individual account registered successfully. User ID: 17, Email: adult.366392729@test.com
-2026-12-04T12:09:56.102+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.modules.auth.service.AuthService   : KYC details submitted for User ID: 17
-
-MockHttpServletRequest:
-      HTTP Method = POST
-      Request URI = /api/v1/auth/web/register/individual
-       Parameters = {}
-          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"167"]
-             Body = {"fullName":"Minor User","email":"minor.366372960@test.com","mobileNumber":"9366372960","password":"Password@123","referralCode":null,"companyName":null,"gender":null}
-    Session Attrs = {}
-
-Handler:
-             Type = com.atirath.trading.modules.auth.controller.WebAuthController
-           Method = com.atirath.trading.modules.auth.controller.WebAuthController#registerIndividual(IndividualRegisterRequest)
-
-Async:
-    Async started = false
-     Async result = null
-
-Resolved Exception:
-             Type = null
-
-ModelAndView:
-        View name = null
-             View = null
-            Model = null
-
-FlashMap:
-       Attributes = null
-
-MockHttpServletResponse:
-           Status = 200
-    Error message = null
-          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
-     Content type = application/json
-             Body = {"success":true,"message":"Individual account registered successfully","data":{"accessToken":"eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiIxNiIsImFjY291bnRTdGF0dXMiOiJBQ1RJVkUiLCJtb2JpbGVOdW1iZXIiOiI5MzY2MzcyOTYwIiwiYWNjb3VudFR5cGUiOiJJTkRJVklEVUFMIiwidXNlcklkIjoxNiwiZW1haWwiOiJtaW5vci4zNjYzNzI5NjBAdGVzdC5jb20iLCJpYXQiOjE3OTYzNjYzNzQsImV4cCI6MTc5NjM2OTk3NH0.GSzOFLsWNSPFbYXXbmb_Unhrm2U24Lg7BBowr7ovTlMjO6pm1yfXxGmXm2eauiJv","refreshToken":"eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiIxNiIsInRva2VuVHlwZSI6IlJFRlJFU0giLCJqdGkiOiI1ZGZhNDM0ZS1hMzI4LTQ5NjEtYmUyZi0yZDBjNDE3MDMyYTMiLCJpYXQiOjE3OTYzNjYzNzUsImV4cCI6MTc5Njk3MTE3NX0.GUljxcfNeSw0AqKQKxacYXyeRjxV6DTs96xy5GgGP0IS-yox_W1dniCBYCEsb47N","tokenType":"Bearer","expiresInSeconds":3600,"user":{"userId":16,"accountType":"INDIVIDUAL","email":"minor.366372960@test.com","mobileNumber":"9366372960","referralCode":null,"accountStatus":"ACTIVE","displayName":"Minor User","role":"MEMBER","dateOfBirth":null,"age":null,"kycCompleted":false,"tradingEligible":true,"createdAt":"2026-12-04T12:09:33.803535+05:30"}},"timestamp":"2026-12-04T12:09:35.4311309"}
-    Forwarded URL = null
-   Redirected URL = null
-          Cookies = []
-
-MockHttpServletRequest:
-      HTTP Method = POST
-      Request URI = /api/v1/auth/web/otp/send
-       Parameters = {}
-          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"73"]
-             Body = {"target":"minor.366372960@test.com","channel":"EMAIL","purpose":"LOGIN"}
-    Session Attrs = {}
-
-Handler:
-             Type = com.atirath.trading.modules.auth.controller.WebAuthController
-           Method = com.atirath.trading.modules.auth.controller.WebAuthController#sendOtp(OtpSendRequest)
-
-Async:
-    Async started = false
-     Async result = null
-
-Resolved Exception:
-             Type = null
-
-ModelAndView:
-        View name = null
-             View = null
-            Model = null
-
-FlashMap:
-       Attributes = null
-
-MockHttpServletResponse:
-           Status = 200
-    Error message = null
-          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
-     Content type = application/json
-             Body = {"success":true,"message":"OTP sent successfully to m***0@test.com","data":{"success":true,"message":"OTP sent successfully to m***0@test.com","expiresInSeconds":60,"sessionToken":"a6794df4-2754-4ded-8f6a-ae2a9026f867","devOtp":"123456"},"timestamp":"2026-12-04T12:09:39.1766732"}
-    Forwarded URL = null
-   Redirected URL = null
-          Cookies = []
-
-MockHttpServletRequest:
-      HTTP Method = POST
-      Request URI = /api/v1/auth/kyc
-       Parameters = {}
-          Headers = [Content-Type:"application/json;charset=UTF-8", Authorization:"Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiIxNiIsImFjY291bnRTdGF0dXMiOiJBQ1RJVkUiLCJtb2JpbGVOdW1iZXIiOiI5MzY2MzcyOTYwIiwiYWNjb3VudFR5cGUiOiJJTkRJVklEVUFMIiwidXNlcklkIjoxNiwiZW1haWwiOiJtaW5vci4zNjYzNzI5NjBAdGVzdC5jb20iLCJpYXQiOjE3OTYzNjYzNzQsImV4cCI6MTc5NjM2OTk3NH0.GSzOFLsWNSPFbYXXbmb_Unhrm2U24Lg7BBowr7ovTlMjO6pm1yfXxGmXm2eauiJv", Content-Length:"169"]
-             Body = {"panNumber":"ABCDE1234F","aadhaarNumber":"123456789012","panFullName":"Minor User","dateOfBirth":"2010-12-04","companyPanNumber":null,"gstNumber":null,"tanNumber":null}
-    Session Attrs = {}
-
-Handler:
-             Type = com.atirath.trading.modules.auth.controller.AuthController
-           Method = com.atirath.trading.modules.auth.controller.AuthController#submitKyc(String, KycSubmitRequest)
-
-Async:
-    Async started = false
-     Async result = null
-
-Resolved Exception:
-             Type = null
-
-ModelAndView:
-        View name = null
-             View = null
-            Model = null
-
-FlashMap:
-       Attributes = null
-
-MockHttpServletResponse:
-           Status = 200
-    Error message = null
-          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
-     Content type = application/json
-             Body = {"success":true,"message":"KYC details submitted successfully","timestamp":"2026-12-04T12:09:41.7921824"}
-    Forwarded URL = null
-   Redirected URL = null
-          Cookies = []
-
-MockHttpServletRequest:
-      HTTP Method = GET
-      Request URI = /api/v1/auth/web/profile
-       Parameters = {}
-          Headers = [Authorization:"Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiIxNiIsImFjY291bnRTdGF0dXMiOiJBQ1RJVkUiLCJtb2JpbGVOdW1iZXIiOiI5MzY2MzcyOTYwIiwiYWNjb3VudFR5cGUiOiJJTkRJVklEVUFMIiwidXNlcklkIjoxNiwiZW1haWwiOiJtaW5vci4zNjYzNzI5NjBAdGVzdC5jb20iLCJpYXQiOjE3OTYzNjYzNzQsImV4cCI6MTc5NjM2OTk3NH0.GSzOFLsWNSPFbYXXbmb_Unhrm2U24Lg7BBowr7ovTlMjO6pm1yfXxGmXm2eauiJv"]
-             Body = null
-    Session Attrs = {}
-
-Handler:
-             Type = com.atirath.trading.modules.auth.controller.WebAuthController
-           Method = com.atirath.trading.modules.auth.controller.WebAuthController#getProfile(String)
-
-Async:
-    Async started = false
-     Async result = null
-
-Resolved Exception:
-             Type = null
-
-ModelAndView:
-        View name = null
-             View = null
-            Model = null
-
-FlashMap:
-       Attributes = null
-
-MockHttpServletResponse:
-           Status = 200
-    Error message = null
-          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
-     Content type = application/json
-             Body = {"success":true,"message":"Profile retrieved successfully","data":{"userId":16,"accountType":"INDIVIDUAL","email":"minor.366372960@test.com","mobileNumber":"9366372960","referralCode":null,"accountStatus":"ACTIVE","role":"MEMBER","tradingEligible":false,"age":16,"createdAt":"2026-12-04T06:39:33.803535Z","individualProfile":{"individualId":15,"fullName":"Minor User","companyName":null,"gender":null,"createdAt":"2026-12-04T06:39:34.066458Z"},"corporateProfile":null,"kycDetails":{"kycId":1,"panNumber":"ABCDE1234F","panFullName":"Minor User","maskedAadhaarNumber":"XXXX-XXXX-9012","dateOfBirth":"2010-12-04","companyPanNumber":null,"gstNumber":null,"tanNumber":null,"kycCompleted":true},"bankDetails":null,"documents":[]},"timestamp":"2026-12-04T12:09:44.4215747"}
-    Forwarded URL = null
-   Redirected URL = null
-          Cookies = []
-
-MockHttpServletRequest:
-      HTTP Method = POST
-      Request URI = /api/v1/trade/orders
-       Parameters = {}
-          Headers = [Content-Type:"application/json;charset=UTF-8", Authorization:"Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiIxNiIsImFjY291bnRTdGF0dXMiOiJBQ1RJVkUiLCJtb2JpbGVOdW1iZXIiOiI5MzY2MzcyOTYwIiwiYWNjb3VudFR5cGUiOiJJTkRJVklEVUFMIiwidXNlcklkIjoxNiwiZW1haWwiOiJtaW5vci4zNjYzNzI5NjBAdGVzdC5jb20iLCJpYXQiOjE3OTYzNjYzNzQsImV4cCI6MTc5NjM2OTk3NH0.GSzOFLsWNSPFbYXXbmb_Unhrm2U24Lg7BBowr7ovTlMjO6pm1yfXxGmXm2eauiJv", Content-Length:"135"]
-             Body = {"orderType":"LIMIT","validity":"Day Order","orderSide":"BUY","acceptTerms":true,"quantity":10,"symbol":"ATG-H","pricePerShare":242.00}
-    Session Attrs = {}
-
-Handler:
-             Type = null
-
-Async:
-    Async started = false
-     Async result = null
-
-Resolved Exception:
-             Type = null
-
-ModelAndView:
-        View name = null
-             View = null
-            Model = null
-
-FlashMap:
-       Attributes = null
-
-MockHttpServletResponse:
-           Status = 403
-    Error message = null
-          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
-     Content type = application/json
-             Body = {"success":false,"message":"Age restriction: You must be at least 18 years old to buy or sell shares.","timestamp":"2026-12-04T12:09:44.5797337"}
-
-    Forwarded URL = null
-   Redirected URL = null
-          Cookies = []
-
-MockHttpServletRequest:
-      HTTP Method = POST
-      Request URI = /api/v1/auth/web/documents/upload
-       Parameters = {documentType=[IDENTITY_PROOF]}
-          Headers = [Content-Type:"multipart/form-data;charset=UTF-8", Authorization:"Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiIxNiIsImFjY291bnRTdGF0dXMiOiJBQ1RJVkUiLCJtb2JpbGVOdW1iZXIiOiI5MzY2MzcyOTYwIiwiYWNjb3VudFR5cGUiOiJJTkRJVklEVUFMIiwidXNlcklkIjoxNiwiZW1haWwiOiJtaW5vci4zNjYzNzI5NjBAdGVzdC5jb20iLCJpYXQiOjE3OTYzNjYzNzQsImV4cCI6MTc5NjM2OTk3NH0.GSzOFLsWNSPFbYXXbmb_Unhrm2U24Lg7BBowr7ovTlMjO6pm1yfXxGmXm2eauiJv"]
-             Body = null
-    Session Attrs = {}
-
-Handler:
-             Type = com.atirath.trading.modules.auth.controller.WebAuthController
-           Method = com.atirath.trading.modules.auth.controller.WebAuthController#uploadDocumentFile(String, DocumentType, MultipartFile)
-
-Async:
-    Async started = false
-     Async result = null
-
-Resolved Exception:
-             Type = null
-
-ModelAndView:
-        View name = null
-             View = null
-            Model = null
-
-FlashMap:
-       Attributes = null
-
-MockHttpServletResponse:
-           Status = 200
-    Error message = null
-          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
-     Content type = application/json
-             Body = {"success":true,"message":"Document uploaded successfully","data":{"documentId":1,"documentType":"IDENTITY_PROOF","documentName":"pan_card.pdf","filePath":"/uploads/kyc/16/f618fc90-f1fa-4b53-a2c0-371aa0641ad1_pan_card.pdf","mimeType":"application/pdf","fileSizeBytes":15,"uploadedAt":"2026-12-04T12:09:46.430341+05:30"},"timestamp":"2026-12-04T12:09:46.6977545"}
-    Forwarded URL = null
-   Redirected URL = null
-          Cookies = []
-
-MockHttpServletRequest:
-      HTTP Method = POST
-      Request URI = /api/v1/auth/web/forgot-password/mobile
-       Parameters = {}
-          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"97"]
-             Body = {"mobileNumber":"9366372960","newPassword":"NewPassword@123","confirmPassword":"NewPassword@123"}
-    Session Attrs = {}
-
-Handler:
-             Type = com.atirath.trading.modules.auth.controller.WebAuthController
-           Method = com.atirath.trading.modules.auth.controller.WebAuthController#forgotPasswordMobile(ForgotPasswordMobileRequest)
-
-Async:
-    Async started = false
-     Async result = null
-
-Resolved Exception:
-             Type = com.atirath.trading.common.ApiException
-
-ModelAndView:
-        View name = null
-             View = null
-            Model = null
-
-FlashMap:
-       Attributes = null
-
-MockHttpServletResponse:
-           Status = 400
-    Error message = null
-          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
-     Content type = application/json
-             Body = {"success":false,"message":"OTP verification is required or has expired. Please verify OTP first.","timestamp":"2026-12-04T12:09:47.9441535"}
-    Forwarded URL = null
-   Redirected URL = null
-          Cookies = []
-
-MockHttpServletRequest:
-      HTTP Method = POST
-      Request URI = /api/v1/auth/web/otp/send
-       Parameters = {}
-          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"66"]
-             Body = {"target":"9366372960","channel":"SMS","purpose":"PASSWORD_RESET"}
-    Session Attrs = {}
-
-Handler:
-             Type = com.atirath.trading.modules.auth.controller.WebAuthController
-           Method = com.atirath.trading.modules.auth.controller.WebAuthController#sendOtp(OtpSendRequest)
-
-Async:
-    Async started = false
-     Async result = null
-
-Resolved Exception:
-             Type = null
-
-ModelAndView:
-        View name = null
-             View = null
-            Model = null
-
-FlashMap:
-       Attributes = null
-
-MockHttpServletResponse:
-           Status = 200
-    Error message = null
-          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
-     Content type = application/json
-             Body = {"success":true,"message":"OTP sent successfully to ******2960","data":{"success":true,"message":"OTP sent successfully to ******2960","expiresInSeconds":60,"sessionToken":"cd1a54c3-085e-4420-bdf3-1f52a7e900fa","devOtp":"123456"},"timestamp":"2026-12-04T12:09:48.0847458"}
-    Forwarded URL = null
-   Redirected URL = null
-          Cookies = []
-
-MockHttpServletRequest:
-      HTTP Method = POST
-      Request URI = /api/v1/auth/web/otp/verify
-       Parameters = {}
-          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"69"]
-             Body = {"target":"9366372960","otpCode":"123456","purpose":"PASSWORD_RESET"}
-    Session Attrs = {}
-
-Handler:
-             Type = com.atirath.trading.modules.auth.controller.WebAuthController
-           Method = com.atirath.trading.modules.auth.controller.WebAuthController#verifyOtp(OtpVerifyRequest)
-
-Async:
-    Async started = false
-     Async result = null
-
-Resolved Exception:
-             Type = null
-
-ModelAndView:
-        View name = null
-             View = null
-            Model = null
-
-FlashMap:
-       Attributes = null
-
-MockHttpServletResponse:
-           Status = 200
-    Error message = null
-          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
-     Content type = application/json
-             Body = {"success":true,"message":"OTP verified successfully","data":true,"timestamp":"2026-12-04T12:09:48.8844171"}
-    Forwarded URL = null
-   Redirected URL = null
-          Cookies = []
-
-MockHttpServletRequest:
-      HTTP Method = POST
-      Request URI = /api/v1/auth/web/forgot-password/mobile
-       Parameters = {}
-          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"97"]
-             Body = {"mobileNumber":"9366372960","newPassword":"NewPassword@123","confirmPassword":"NewPassword@123"}
-    Session Attrs = {}
-
-Handler:
-             Type = com.atirath.trading.modules.auth.controller.WebAuthController
-           Method = com.atirath.trading.modules.auth.controller.WebAuthController#forgotPasswordMobile(ForgotPasswordMobileRequest)
-
-Async:
-    Async started = false
-     Async result = null
-
-Resolved Exception:
-             Type = null
-
-ModelAndView:
-        View name = null
-             View = null
-            Model = null
-
-FlashMap:
-       Attributes = null
-
-MockHttpServletResponse:
-           Status = 200
-    Error message = null
-          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
-     Content type = application/json
-             Body = {"success":true,"message":"Password updated successfully for mobile number.","timestamp":"2026-12-04T12:09:50.69536"}
-    Forwarded URL = null
-   Redirected URL = null
-          Cookies = []
-
-MockHttpServletRequest:
-      HTTP Method = POST
-      Request URI = /api/v1/auth/web/forgot-password
-       Parameters = {}
-          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"92"]
-             Body = {"identifier":null,"email":"not.in.db.366372960@test.com","mobileNumber":null,"target":null}
-    Session Attrs = {}
-
-Handler:
-             Type = com.atirath.trading.modules.auth.controller.WebAuthController
-           Method = com.atirath.trading.modules.auth.controller.WebAuthController#forgotPassword(ForgotPasswordEmailRequest)
-
-Async:
-    Async started = false
-     Async result = null
-
-Resolved Exception:
-             Type = com.atirath.trading.common.InvalidCredentialsException
-
-ModelAndView:
-        View name = null
-             View = null
-            Model = null
-
-FlashMap:
-       Attributes = null
-
-MockHttpServletResponse:
-           Status = 401
-    Error message = null
-          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
-     Content type = application/json
-             Body = {"success":false,"message":"Invalid credentials","timestamp":"2026-12-04T12:09:50.9781276"}
-    Forwarded URL = null
-   Redirected URL = null
-          Cookies = []
-
-MockHttpServletRequest:
-      HTTP Method = POST
-      Request URI = /api/v1/auth/web/forgot-password
-       Parameters = {}
-          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"74"]
-             Body = {"identifier":"6166372960","email":null,"mobileNumber":null,"target":null}
-    Session Attrs = {}
-
-Handler:
-             Type = com.atirath.trading.modules.auth.controller.WebAuthController
-           Method = com.atirath.trading.modules.auth.controller.WebAuthController#forgotPassword(ForgotPasswordEmailRequest)
-
-Async:
-    Async started = false
-     Async result = null
-
-Resolved Exception:
-             Type = com.atirath.trading.common.InvalidCredentialsException
-
-ModelAndView:
-        View name = null
-             View = null
-            Model = null
-
-FlashMap:
-       Attributes = null
-
-MockHttpServletResponse:
-           Status = 401
-    Error message = null
-          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
-     Content type = application/json
-             Body = {"success":false,"message":"Invalid credentials","timestamp":"2026-12-04T12:09:51.2485181"}
-    Forwarded URL = null
-   Redirected URL = null
-          Cookies = []
-
-MockHttpServletRequest:
-      HTTP Method = POST
-      Request URI = /api/v1/auth/web/otp/send
-       Parameters = {}
-          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"66"]
-             Body = {"target":"6166372960","channel":"SMS","purpose":"PASSWORD_RESET"}
-    Session Attrs = {}
-
-Handler:
-             Type = com.atirath.trading.modules.auth.controller.WebAuthController
-           Method = com.atirath.trading.modules.auth.controller.WebAuthController#sendOtp(OtpSendRequest)
-
-Async:
-    Async started = false
-     Async result = null
-
-Resolved Exception:
-             Type = com.atirath.trading.common.InvalidCredentialsException
-
-ModelAndView:
-        View name = null
-             View = null
-            Model = null
-
-FlashMap:
-       Attributes = null
-
-MockHttpServletResponse:
-           Status = 401
-    Error message = null
-          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
-     Content type = application/json
-             Body = {"success":false,"message":"Invalid credentials","timestamp":"2026-12-04T12:09:51.3870363"}
-    Forwarded URL = null
-   Redirected URL = null
-          Cookies = []
-
-MockHttpServletRequest:
-      HTTP Method = POST
-      Request URI = /api/v1/auth/mobile/otp/send
-       Parameters = {}
-          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"66"]
-             Body = {"target":"6166372960","channel":"SMS","purpose":"PASSWORD_RESET"}
-    Session Attrs = {}
-
-Handler:
-             Type = com.atirath.trading.modules.auth.controller.MobileAuthController
-           Method = com.atirath.trading.modules.auth.controller.MobileAuthController#sendOtp(OtpSendRequest)
-
-Async:
-    Async started = false
-     Async result = null
-
-Resolved Exception:
-             Type = com.atirath.trading.common.InvalidCredentialsException
-
-ModelAndView:
-        View name = null
-             View = null
-            Model = null
-
-FlashMap:
-       Attributes = null
-
-MockHttpServletResponse:
-           Status = 401
-    Error message = null
-          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
-     Content type = application/json
-             Body = {"success":false,"message":"Invalid credentials","timestamp":"2026-12-04T12:09:51.5247016"}
-    Forwarded URL = null
-   Redirected URL = null
-          Cookies = []
-
-MockHttpServletRequest:
-      HTTP Method = POST
-      Request URI = /api/v1/auth/web/logout
-       Parameters = {}
-          Headers = [Content-Type:"application/json;charset=UTF-8", Authorization:"Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiIxNiIsImFjY291bnRTdGF0dXMiOiJBQ1RJVkUiLCJtb2JpbGVOdW1iZXIiOiI5MzY2MzcyOTYwIiwiYWNjb3VudFR5cGUiOiJJTkRJVklEVUFMIiwidXNlcklkIjoxNiwiZW1haWwiOiJtaW5vci4zNjYzNzI5NjBAdGVzdC5jb20iLCJpYXQiOjE3OTYzNjYzNzQsImV4cCI6MTc5NjM2OTk3NH0.GSzOFLsWNSPFbYXXbmb_Unhrm2U24Lg7BBowr7ovTlMjO6pm1yfXxGmXm2eauiJv", Content-Length:"256"]
-             Body = {"refreshToken":"eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiIxNiIsInRva2VuVHlwZSI6IlJFRlJFU0giLCJqdGkiOiI1ZGZhNDM0ZS1hMzI4LTQ5NjEtYmUyZi0yZDBjNDE3MDMyYTMiLCJpYXQiOjE3OTYzNjYzNzUsImV4cCI6MTc5Njk3MTE3NX0.GUljxcfNeSw0AqKQKxacYXyeRjxV6DTs96xy5GgGP0IS-yox_W1dniCBYCEsb47N"}
-    Session Attrs = {}
-
-Handler:
-             Type = com.atirath.trading.modules.auth.controller.WebAuthController
-           Method = com.atirath.trading.modules.auth.controller.WebAuthController#logout(String, LogoutRequest)
-
-Async:
-    Async started = false
-     Async result = null
-
-Resolved Exception:
-             Type = null
-
-ModelAndView:
-        View name = null
-             View = null
-            Model = null
-
-FlashMap:
-       Attributes = null
-
-MockHttpServletResponse:
-           Status = 200
-    Error message = null
-          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
-     Content type = application/json
-             Body = {"success":true,"message":"Logged out successfully","timestamp":"2026-12-04T12:09:52.5755883"}
-    Forwarded URL = null
-   Redirected URL = null
-          Cookies = []
-
-MockHttpServletRequest:
-      HTTP Method = GET
-      Request URI = /api/v1/auth/web/profile
-       Parameters = {}
-          Headers = [Authorization:"Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiIxNiIsImFjY291bnRTdGF0dXMiOiJBQ1RJVkUiLCJtb2JpbGVOdW1iZXIiOiI5MzY2MzcyOTYwIiwiYWNjb3VudFR5cGUiOiJJTkRJVklEVUFMIiwidXNlcklkIjoxNiwiZW1haWwiOiJtaW5vci4zNjYzNzI5NjBAdGVzdC5jb20iLCJpYXQiOjE3OTYzNjYzNzQsImV4cCI6MTc5NjM2OTk3NH0.GSzOFLsWNSPFbYXXbmb_Unhrm2U24Lg7BBowr7ovTlMjO6pm1yfXxGmXm2eauiJv"]
-             Body = null
-    Session Attrs = {}
-
-Handler:
-             Type = null
-
-Async:
-    Async started = false
-     Async result = null
-
-Resolved Exception:
-             Type = null
-
-ModelAndView:
-        View name = null
-             View = null
-            Model = null
-
-FlashMap:
-       Attributes = null
-
-MockHttpServletResponse:
-           Status = 401
-    Error message = null
-          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
-     Content type = application/json
-             Body = {"success":false,"message":"Unauthorized: Direct browser access or unauthenticated requests are restricted as per OWASP guidelines. Please log in via the official Atirath Mobile App or Web Portal.","timestamp":[2026,12,4,12,9,52,585707200]}
-
-    Forwarded URL = null
-   Redirected URL = null
-          Cookies = []
-
-MockHttpServletRequest:
-      HTTP Method = POST
-      Request URI = /api/v1/auth/web/refresh-token
-       Parameters = {}
-          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"256"]
-             Body = {"refreshToken":"eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiIxNiIsInRva2VuVHlwZSI6IlJFRlJFU0giLCJqdGkiOiI1ZGZhNDM0ZS1hMzI4LTQ5NjEtYmUyZi0yZDBjNDE3MDMyYTMiLCJpYXQiOjE3OTYzNjYzNzUsImV4cCI6MTc5Njk3MTE3NX0.GUljxcfNeSw0AqKQKxacYXyeRjxV6DTs96xy5GgGP0IS-yox_W1dniCBYCEsb47N"}
-    Session Attrs = {}
-
-Handler:
-             Type = com.atirath.trading.modules.auth.controller.WebAuthController
-           Method = com.atirath.trading.modules.auth.controller.WebAuthController#refreshToken(RefreshTokenRequest)
-
-Async:
-    Async started = false
-     Async result = null
-
-Resolved Exception:
-             Type = com.atirath.trading.common.ApiException
-
-ModelAndView:
-        View name = null
-             View = null
-            Model = null
-
-FlashMap:
-       Attributes = null
-
-MockHttpServletResponse:
-           Status = 400
-    Error message = null
-          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
-     Content type = application/json
-             Body = {"success":false,"message":"Invalid or expired refresh token","timestamp":"2026-12-04T12:09:52.6021884"}
-    Forwarded URL = null
-   Redirected URL = null
-          Cookies = []
-
-MockHttpServletRequest:
-      HTTP Method = POST
-      Request URI = /api/v1/auth/web/register/individual
-       Parameters = {}
-          Headers = [Content-Type:"application/json;charset=UTF-8", Content-Length:"169"]
-             Body = {"fullName":"Adult Trader","email":"adult.366392729@test.com","mobileNumber":"8366392729","password":"Password@123","referralCode":null,"companyName":null,"gender":null}
-    Session Attrs = {}
-
-Handler:
-             Type = com.atirath.trading.modules.auth.controller.WebAuthController
-           Method = com.atirath.trading.modules.auth.controller.WebAuthController#registerIndividual(IndividualRegisterRequest)
-
-Async:
-    Async started = false
-     Async result = null
-
-Resolved Exception:
-             Type = null
-
-ModelAndView:
-        View name = null
-             View = null
-            Model = null
-
-FlashMap:
-       Attributes = null
-
-MockHttpServletResponse:
-           Status = 200
-    Error message = null
-          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
-     Content type = application/json
-             Body = {"success":true,"message":"Individual account registered successfully","data":{"accessToken":"eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiIxNyIsImFjY291bnRTdGF0dXMiOiJBQ1RJVkUiLCJtb2JpbGVOdW1iZXIiOiI4MzY2MzkyNzI5IiwiYWNjb3VudFR5cGUiOiJJTkRJVklEVUFMIiwidXNlcklkIjoxNywiZW1haWwiOiJhZHVsdC4zNjYzOTI3MjlAdGVzdC5jb20iLCJpYXQiOjE3OTYzNjYzOTMsImV4cCI6MTc5NjM2OTk5M30.UNV9QcKncVPSDas4cOc9jfDIr9QuhkLoqMZ0oc88YQoDcN4lgc1QtrsTQQ03wY8T","refreshToken":"eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiIxNyIsInRva2VuVHlwZSI6IlJFRlJFU0giLCJqdGkiOiIzMWVhZjFiNy1jZDBjLTRjODAtYjVhNi01MGNlZjRlMTZkMzciLCJpYXQiOjE3OTYzNjYzOTMsImV4cCI6MTc5Njk3MTE5M30.OMg32WbAzEZ6OOgauu3qeAvj_cHmmjgRhmepjoKJCMEntnvuiPiUGmHMcF_i4z2K","tokenType":"Bearer","expiresInSeconds":3600,"user":{"userId":17,"accountType":"INDIVIDUAL","email":"adult.366392729@test.com","mobileNumber":"8366392729","referralCode":null,"accountStatus":"ACTIVE","displayName":"Adult Trader","role":"MEMBER","dateOfBirth":null,"age":null,"kycCompleted":false,"tradingEligible":true,"createdAt":"2026-12-04T12:09:52.875224+05:30"}},"timestamp":"2026-12-04T12:09:54.0135386"}
-    Forwarded URL = null
-   Redirected URL = null
-          Cookies = []
-
-MockHttpServletRequest:
-      HTTP Method = POST
-      Request URI = /api/v1/auth/kyc
-       Parameters = {}
-          Headers = [Content-Type:"application/json;charset=UTF-8", Authorization:"Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiIxNyIsImFjY291bnRTdGF0dXMiOiJBQ1RJVkUiLCJtb2JpbGVOdW1iZXIiOiI4MzY2MzkyNzI5IiwiYWNjb3VudFR5cGUiOiJJTkRJVklEVUFMIiwidXNlcklkIjoxNywiZW1haWwiOiJhZHVsdC4zNjYzOTI3MjlAdGVzdC5jb20iLCJpYXQiOjE3OTYzNjYzOTMsImV4cCI6MTc5NjM2OTk5M30.UNV9QcKncVPSDas4cOc9jfDIr9QuhkLoqMZ0oc88YQoDcN4lgc1QtrsTQQ03wY8T", Content-Length:"171"]
-             Body = {"panNumber":"ABCDE1234F","aadhaarNumber":"123456789012","panFullName":"Adult Trader","dateOfBirth":"2008-12-04","companyPanNumber":null,"gstNumber":null,"tanNumber":null}
-    Session Attrs = {}
-
-Handler:
-             Type = com.atirath.trading.modules.auth.controller.AuthController
-           Method = com.atirath.trading.modules.auth.controller.AuthController#submitKyc(String, KycSubmitRequest)
-
-Async:
-    Async started = false
-     Async result = null
-
-Resolved Exception:
-             Type = null
-
-ModelAndView:
-        View name = null
-             View = null
-            Model = null
-
-FlashMap:
-       Attributes = null
-
-MockHttpServletResponse:
-           Status = 200
-    Error message = null
-          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
-     Content type = application/json
-             Body = {"success":true,"message":"KYC details submitted successfully","timestamp":"2026-12-04T12:09:56.2318068"}
-    Forwarded URL = null
-   Redirected URL = null
-          Cookies = []
-
-MockHttpServletRequest:
-      HTTP Method = POST
-      Request URI = /api/v1/trade/orders
-       Parameters = {}
-          Headers = [Content-Type:"application/json;charset=UTF-8", Authorization:"Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiIxNyIsImFjY291bnRTdGF0dXMiOiJBQ1RJVkUiLCJtb2JpbGVOdW1iZXIiOiI4MzY2MzkyNzI5IiwiYWNjb3VudFR5cGUiOiJJTkRJVklEVUFMIiwidXNlcklkIjoxNywiZW1haWwiOiJhZHVsdC4zNjYzOTI3MjlAdGVzdC5jb20iLCJpYXQiOjE3OTYzNjYzOTMsImV4cCI6MTc5NjM2OTk5M30.UNV9QcKncVPSDas4cOc9jfDIr9QuhkLoqMZ0oc88YQoDcN4lgc1QtrsTQQ03wY8T", Content-Length:"135"]
-             Body = {"orderType":"LIMIT","validity":"Day Order","orderSide":"BUY","acceptTerms":true,"quantity":10,"symbol":"ATG-H","pricePerShare":242.00}
-    Session Attrs = {}
-
-Handler:
-             Type = com.atirath.trading.modules.market.controller.TradeOrderController
-           Method = com.atirath.trading.modules.market.controller.TradeOrderController#placeOrder(PlaceOrderRequest, String)
-
-Async:
-    Async started = false
-     Async result = null
-
-Resolved Exception:
-             Type = java.lang.IllegalStateException
-
-ModelAndView:
-        View name = null
-             View = null
-            Model = null
-
-FlashMap:
-       Attributes = null
-
-MockHttpServletResponse:
-           Status = 500
-    Error message = null
-          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
-     Content type = application/json
-             Body = {"success":false,"message":"An internal server error occurred: Insufficient escrow balance. Required: ₹2422.86, Available: ₹0","timestamp":"2026-12-04T12:09:59.6346637"}
-    Forwarded URL = null
-   Redirected URL = null
-          Cookies = []
+2026-12-06T12:09:20.469+05:30  INFO 6272 --- [trading-backend] [           main] c.a.trading.AuthFlowIntegrationTest      : Starting AuthFlowIntegrationTest using Java 17.0.2 with PID 6272 (started by ACER in C:\Users\ACER\OneDrive\Desktop\Atirath-Trading\Trading-Backend)
+2026-12-06T12:09:20.473+05:30  INFO 6272 --- [trading-backend] [           main] c.a.trading.AuthFlowIntegrationTest      : The following 1 profile is active: "postgres"
+2026-12-06T12:09:27.471+05:30  INFO 6272 --- [trading-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+2026-12-06T12:09:27.476+05:30  INFO 6272 --- [trading-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-06T12:09:28.683+05:30  INFO 6272 --- [trading-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 1187 ms. Found 43 JPA repository interfaces.
+2026-12-06T12:09:32.497+05:30  INFO 6272 --- [trading-backend] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-06T12:09:32.693+05:30  INFO 6272 --- [trading-backend] [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.5.3.Final
+2026-12-06T12:09:32.807+05:30  INFO 6272 --- [trading-backend] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-12-06T12:09:33.807+05:30  INFO 6272 --- [trading-backend] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-06T12:09:33.912+05:30  INFO 6272 --- [trading-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-06T12:09:35.619+05:30  INFO 6272 --- [trading-backend] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@1da61a29
+2026-12-06T12:09:35.623+05:30  INFO 6272 --- [trading-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-06T12:09:35.823+05:30  WARN 6272 --- [trading-backend] [           main] org.hibernate.orm.deprecation            : HHH90000025: PostgreSQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-12-06T12:09:40.437+05:30  INFO 6272 --- [trading-backend] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-06T12:09:40.444+05:30  INFO 6272 --- [trading-backend] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-06T12:09:41.369+05:30  INFO 6272 --- [trading-backend] [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-06T12:09:46.370+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.m.s.MarketBroadcastService       : [MarketBroadcastService] Initializing real-time market service (MANUAL ONLY mode)...
+2026-12-06T12:09:49.629+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.m.s.MarketBroadcastService       : [MarketBroadcastService] Initialized 10 tradable companies in memory cache (MANUAL ORDERS ONLY)
+2026-12-06T12:09:50.578+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.a.p.s.ParentCompanyAdminService  : [ParentCompanyAdminService] Initialized with live database queries.
+2026-12-06T12:09:50.671+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.a.s.s.SubsidiaryAdminService     : [SubsidiaryAdminService] Initialized with live database queries.
+2026-12-06T12:09:51.140+05:30  INFO 6272 --- [trading-backend] [           main] .a.t.m.a.s.s.SubsidiaryComplianceService : [SubsidiaryComplianceService] Initializing Compliance service backed by live PostgreSQL database.
+2026-12-06T12:09:51.515+05:30  INFO 6272 --- [trading-backend] [           main] .t.m.a.s.o.s.SubsidiaryOperationsService : [SubsidiaryOperationsService] Initialized with live database queries.
+2026-12-06T12:09:51.636+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.a.s.service.SystemAdminService   : [SystemAdminService] Initializing System Administration service backed by live PostgreSQL database.
+2026-12-06T12:09:52.653+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.e.s.ExternalRequestService       : ExternalRequestService initialized with pre-loaded mock requests matching UI designs.
+2026-12-06T12:09:55.044+05:30  INFO 6272 --- [trading-backend] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name customUserDetailsService
+2026-12-06T12:09:56.637+05:30  INFO 6272 --- [trading-backend] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 3 endpoints beneath base path '/actuator'
+2026-12-06T12:09:59.000+05:30  INFO 6272 --- [trading-backend] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-06T12:09:59.000+05:30  INFO 6272 --- [trading-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-06T12:09:59.005+05:30  INFO 6272 --- [trading-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 5 ms
+2026-12-06T12:09:59.187+05:30  INFO 6272 --- [trading-backend] [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : Starting...
+2026-12-06T12:09:59.187+05:30  INFO 6272 --- [trading-backend] [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : BrokerAvailabilityEvent[available=true, SimpleBrokerMessageHandler [org.springframework.messaging.simp.broker.DefaultSubscriptionRegistry@6f5b8f0f]]
+2026-12-06T12:09:59.192+05:30  INFO 6272 --- [trading-backend] [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : Started.
+2026-12-06T12:09:59.234+05:30  INFO 6272 --- [trading-backend] [           main] c.a.trading.AuthFlowIntegrationTest      : Started AuthFlowIntegrationTest in 39.547 seconds (process running for 42.776)
+2026-12-06T12:09:59.360+05:30  INFO 6272 --- [trading-backend] [           main] c.a.trading.config.DataInitializer       : Checking and seeding initial demo accounts & market data if not present...
+2026-12-06T12:10:02.718+05:30  INFO 6272 --- [trading-backend] [           main] c.a.trading.config.DataInitializer       : Market companies already seeded (count=10). Checking missing sub-data...
+2026-12-06T12:10:12.186+05:30  INFO 6272 --- [trading-backend] [           main] c.a.trading.config.DataInitializer       : Verified & backfilled sub-data (annual financials, documents, announcements, OHLC charts) for 10 companies.
+2026-12-06T12:10:12.318+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.m.s.MarketBroadcastService       : [MarketBroadcastService] Initialized 10 tradable companies in memory cache (MANUAL ORDERS ONLY)
+2026-12-06T12:10:13.102+05:30  INFO 6272 --- [trading-backend] [           main] c.a.trading.config.DataInitializer       : Seeding / checking 12 negotiations into PostgreSQL database (current=6)...
+2026-12-06T12:10:31.164+05:30  INFO 6272 --- [trading-backend] [           main] c.a.trading.config.DataInitializer       : -> Successfully seeded 12 negotiations in PostgreSQL database
+2026-12-06T12:10:31.682+05:30  INFO 6272 --- [trading-backend] [           main] c.a.trading.config.DataInitializer       : Escrows already seeded in DB (count=33).
+2026-12-06T12:10:34.769+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.modules.auth.service.AuthService   : Individual account registered successfully. User ID: 91, Email: minor.539232765@test.com
+2026-12-06T12:10:35.255+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.a.service.gateway.EmailService   : =================================================================
+2026-12-06T12:10:35.255+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.a.service.gateway.EmailService   : ? [EMAIL GATEWAY] Sending OTP to: minor.539232765@test.com
+2026-12-06T12:10:35.256+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.a.service.gateway.EmailService   : ? OTP CODE: [123456] for LOGIN
+2026-12-06T12:10:35.256+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.a.service.gateway.EmailService   : =================================================================
+2026-12-06T12:10:37.406+05:30  WARN 6272 --- [trading-backend] [           main] c.a.t.m.a.service.gateway.EmailService   : ?? SMTP server not reachable (Authentication failed), OTP was logged to console.
+2026-12-06T12:10:39.779+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.modules.auth.service.AuthService   : KYC details submitted for User ID: 91
+2026-12-06T12:10:44.542+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.modules.auth.service.AuthService   : Multipart document uploaded for User ID: 91, Type: IDENTITY_PROOF, File: pan_card.pdf
+2026-12-06T12:10:45.718+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.auth.service.gateway.SmsService  : =================================================================
+2026-12-06T12:10:45.718+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.auth.service.gateway.SmsService  : ? [SMS GATEWAY] Sending SMS OTP to mobile: +91 9539232765
+2026-12-06T12:10:45.718+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.auth.service.gateway.SmsService  : ? SMS OTP CODE: [123456] for PASSWORD_RESET
+2026-12-06T12:10:45.718+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.auth.service.gateway.SmsService  : =================================================================
+2026-12-06T12:10:47.721+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.modules.auth.service.AuthService   : Password reset completed successfully via verified mobile OTP for User ID: 91
+2026-12-06T12:10:51.170+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.modules.auth.service.AuthService   : Individual account registered successfully. User ID: 92, Email: adult.539249954@test.com
+2026-12-06T12:10:53.464+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.modules.auth.service.AuthService   : KYC details submitted for User ID: 92
+2026-12-06T12:10:59.111+05:30  INFO 6272 --- [trading-backend] [MessageBroker-2] o.s.w.s.c.WebSocketMessageBrokerStats    : WebSocketSession[0 current WS(0)-HttpStream(0)-HttpPoll(0), 0 total, 0 closed abnormally (0 connect failure, 0 send limit, 0 transport error)], stompSubProtocol[processed CONNECT(0)-CONNECTED(0)-DISCONNECT(0)], stompBrokerRelay[null], inboundChannel[pool size = 0, active threads = 0, queued tasks = 0, completed tasks = 0], outboundChannel[pool size = 0, active threads = 0, queued tasks = 0, completed tasks = 0], sockJsScheduler[pool size = 3, active threads = 1, queued tasks = 1, completed tasks = 1]
+2026-12-06T12:11:01.339+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.m.service.TradeOrderService      : [TradeOrderService] Order successfully placed: ID=36, RefNo=BUY26120674830, User=92, Symbol=TATA, Qty=10, Value=2420.00
+2026-12-06T12:11:01.618+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.m.s.MarketBroadcastService       : [MarketBroadcastService] Real order book broadcasted for TATA: 2 bids, 0 asks
+2026-12-06T12:11:04.824+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.m.s.MarketBroadcastService       : [MarketBroadcastService] Real order book broadcasted for TATA: 2 bids, 0 asks
+2026-12-06T12:11:08.182+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.m.s.MarketBroadcastService       : [MarketBroadcastService] Real order book broadcasted for TATA: 1 bids, 0 asks
+2026-12-06T12:11:13.535+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.m.service.TradeOrderService      : [TradeOrderService] Order successfully placed: ID=37, RefNo=BUY26120621463, User=92, Symbol=TATA, Qty=1, Value=242.00
+2026-12-06T12:11:13.795+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.m.s.MarketBroadcastService       : [MarketBroadcastService] Real order book broadcasted for TATA: 2 bids, 0 asks
+2026-12-06T12:11:16.735+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.m.s.MarketBroadcastService       : [MarketBroadcastService] Real order book broadcasted for TATA: 1 bids, 0 asks
 ]]></system-out>
   </testcase>
-  <testcase name="testWebPortalFlow" classname="com.atirath.trading.AuthFlowIntegrationTest" time="6.717">
-    <system-out><![CDATA[2026-12-04T12:10:01.294+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.modules.auth.service.AuthService   : Individual account registered successfully. User ID: 18, Email: web.investor.1796366399729@test.com
-2026-12-04T12:10:03.678+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.modules.auth.service.AuthService   : KYC details submitted for User ID: 18
+  <testcase name="testWebPortalFlow" classname="com.atirath.trading.AuthFlowIntegrationTest" time="6.331">
+    <system-out><![CDATA[2026-12-06T12:11:18.234+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.modules.auth.service.AuthService   : Individual account registered successfully. User ID: 93, Email: web.investor.1796539276902@test.com
+2026-12-06T12:11:20.551+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.modules.auth.service.AuthService   : KYC details submitted for User ID: 93
 ]]></system-out>
   </testcase>
-  <testcase name="testPasswordResetFlow" classname="com.atirath.trading.AuthFlowIntegrationTest" time="18.466">
-    <system-out><![CDATA[2026-12-04T12:10:07.522+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.modules.auth.service.AuthService   : Individual account registered successfully. User ID: 19, Email: reset.1796366406441@test.com
-2026-12-04T12:10:09.315+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.m.a.service.gateway.EmailService   : =================================================================
-2026-12-04T12:10:09.315+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.m.a.service.gateway.EmailService   : ? [PASSWORD RESET OTP] Preparing to send reset OTP email to: reset.1796366406441@test.com
-2026-12-04T12:10:09.315+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.m.a.service.gateway.EmailService   : ? Reset OTP: 123456
-2026-12-04T12:10:09.315+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.m.a.service.gateway.EmailService   : =================================================================
-2026-12-04T12:10:09.855+05:30  INFO 11132 --- [trading-backend] [MessageBroker-1] o.s.w.s.c.WebSocketMessageBrokerStats    : WebSocketSession[0 current WS(0)-HttpStream(0)-HttpPoll(0), 0 total, 0 closed abnormally (0 connect failure, 0 send limit, 0 transport error)], stompSubProtocol[processed CONNECT(0)-CONNECTED(0)-DISCONNECT(0)], stompBrokerRelay[null], inboundChannel[pool size = 0, active threads = 0, queued tasks = 0, completed tasks = 0], outboundChannel[pool size = 0, active threads = 0, queued tasks = 0, completed tasks = 0], sockJsScheduler[pool size = 1, active threads = 1, queued tasks = 0, completed tasks = 0]
-2026-12-04T12:10:11.292+05:30  WARN 11132 --- [trading-backend] [           main] c.a.t.m.a.service.gateway.EmailService   : ?? SMTP server dispatch failed (Authentication failed). Ensure SMTP credentials are configured.
-2026-12-04T12:10:11.293+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.modules.auth.service.AuthService   : Password reset OTP generated and dispatched via EMAIL for user ID: 19
-2026-12-04T12:10:13.064+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.modules.auth.service.AuthService   : Password reset via OTP completed successfully for User ID: 19
-2026-12-04T12:10:14.241+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.m.auth.service.gateway.SmsService  : =================================================================
-2026-12-04T12:10:14.241+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.m.auth.service.gateway.SmsService  : ? [SMS GATEWAY] Sending SMS OTP to mobile: +91 7366406442
-2026-12-04T12:10:14.242+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.m.auth.service.gateway.SmsService  : ? SMS OTP CODE: [123456] for PASSWORD_RESET
-2026-12-04T12:10:14.242+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.m.auth.service.gateway.SmsService  : =================================================================
-2026-12-04T12:10:14.242+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.modules.auth.service.AuthService   : Password reset OTP generated and dispatched via SMS for user ID: 19
-2026-12-04T12:10:15.758+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.modules.auth.service.AuthService   : Password reset via OTP completed successfully for User ID: 19
-2026-12-04T12:10:17.072+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.m.auth.service.gateway.SmsService  : =================================================================
-2026-12-04T12:10:17.072+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.m.auth.service.gateway.SmsService  : ? [SMS GATEWAY] Sending SMS OTP to mobile: +91 7366406442
-2026-12-04T12:10:17.072+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.m.auth.service.gateway.SmsService  : ? SMS OTP CODE: [123456] for PASSWORD_RESET
-2026-12-04T12:10:17.072+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.m.auth.service.gateway.SmsService  : =================================================================
-2026-12-04T12:10:19.693+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.modules.auth.service.AuthService   : Password reset completed successfully via verified mobile OTP for User ID: 19
-2026-12-04T12:10:20.883+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.m.a.service.gateway.EmailService   : =================================================================
-2026-12-04T12:10:20.883+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.m.a.service.gateway.EmailService   : ? [PASSWORD RESET OTP] Preparing to send reset OTP email to: reset.1796366406441@test.com
-2026-12-04T12:10:20.883+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.m.a.service.gateway.EmailService   : ? Reset OTP: 123456
-2026-12-04T12:10:20.884+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.m.a.service.gateway.EmailService   : =================================================================
-2026-12-04T12:10:23.089+05:30  WARN 11132 --- [trading-backend] [           main] c.a.t.m.a.service.gateway.EmailService   : ?? SMTP server dispatch failed (Authentication failed). Ensure SMTP credentials are configured.
-2026-12-04T12:10:23.089+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.modules.auth.service.AuthService   : Password reset OTP generated and dispatched via EMAIL for user ID: 19
-2026-12-04T12:10:24.633+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.modules.auth.service.AuthService   : Password reset via OTP completed successfully for User ID: 19
+  <testcase name="testPasswordResetFlow" classname="com.atirath.trading.AuthFlowIntegrationTest" time="20.542">
+    <system-out><![CDATA[2026-12-06T12:11:24.604+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.modules.auth.service.AuthService   : Individual account registered successfully. User ID: 94, Email: reset.1796539283231@test.com
+2026-12-06T12:11:25.749+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.a.service.gateway.EmailService   : =================================================================
+2026-12-06T12:11:25.749+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.a.service.gateway.EmailService   : ? [PASSWORD RESET OTP] Preparing to send reset OTP email to: reset.1796539283231@test.com
+2026-12-06T12:11:25.749+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.a.service.gateway.EmailService   : ? Reset OTP: 123456
+2026-12-06T12:11:25.749+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.a.service.gateway.EmailService   : =================================================================
+2026-12-06T12:11:31.868+05:30  WARN 6272 --- [trading-backend] [           main] c.a.t.m.a.service.gateway.EmailService   : ?? SMTP server dispatch failed (Authentication failed). Ensure SMTP credentials are configured.
+2026-12-06T12:11:31.868+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.modules.auth.service.AuthService   : Password reset OTP generated and dispatched via EMAIL for user ID: 94
+2026-12-06T12:11:33.267+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.modules.auth.service.AuthService   : Password reset via OTP completed successfully for User ID: 94
+2026-12-06T12:11:34.411+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.auth.service.gateway.SmsService  : =================================================================
+2026-12-06T12:11:34.411+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.auth.service.gateway.SmsService  : ? [SMS GATEWAY] Sending SMS OTP to mobile: +91 7539283232
+2026-12-06T12:11:34.411+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.auth.service.gateway.SmsService  : ? SMS OTP CODE: [123456] for PASSWORD_RESET
+2026-12-06T12:11:34.411+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.auth.service.gateway.SmsService  : =================================================================
+2026-12-06T12:11:34.412+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.modules.auth.service.AuthService   : Password reset OTP generated and dispatched via SMS for user ID: 94
+2026-12-06T12:11:35.780+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.modules.auth.service.AuthService   : Password reset via OTP completed successfully for User ID: 94
+2026-12-06T12:11:37.047+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.auth.service.gateway.SmsService  : =================================================================
+2026-12-06T12:11:37.047+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.auth.service.gateway.SmsService  : ? [SMS GATEWAY] Sending SMS OTP to mobile: +91 7539283232
+2026-12-06T12:11:37.047+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.auth.service.gateway.SmsService  : ? SMS OTP CODE: [123456] for PASSWORD_RESET
+2026-12-06T12:11:37.047+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.auth.service.gateway.SmsService  : =================================================================
+2026-12-06T12:11:39.035+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.modules.auth.service.AuthService   : Password reset completed successfully via verified mobile OTP for User ID: 94
+2026-12-06T12:11:40.172+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.a.service.gateway.EmailService   : =================================================================
+2026-12-06T12:11:40.172+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.a.service.gateway.EmailService   : ? [PASSWORD RESET OTP] Preparing to send reset OTP email to: reset.1796539283231@test.com
+2026-12-06T12:11:40.176+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.a.service.gateway.EmailService   : ? Reset OTP: 123456
+2026-12-06T12:11:40.176+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.a.service.gateway.EmailService   : =================================================================
+2026-12-06T12:11:42.166+05:30  WARN 6272 --- [trading-backend] [           main] c.a.t.m.a.service.gateway.EmailService   : ?? SMTP server dispatch failed (Authentication failed). Ensure SMTP credentials are configured.
+2026-12-06T12:11:42.166+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.modules.auth.service.AuthService   : Password reset OTP generated and dispatched via EMAIL for user ID: 94
+2026-12-06T12:11:43.508+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.modules.auth.service.AuthService   : Password reset via OTP completed successfully for User ID: 94
 ]]></system-out>
   </testcase>
-  <testcase name="testMobileAppFlow" classname="com.atirath.trading.AuthFlowIntegrationTest" time="6.116">
-    <system-out><![CDATA[2026-12-04T12:10:26.006+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.modules.auth.service.AuthService   : Individual account registered successfully. User ID: 20, Email: mobile.user.1796366424911@test.com
-2026-12-04T12:10:27.996+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.m.a.s.UserDeviceSessionManager     : [DeviceLimit] User 20 currently has 0 active devices. Below limit of 2. Allowing login.
-2026-12-04T12:10:28.127+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.modules.auth.service.AuthService   : User logged in successfully. User ID: 20, Identifier: 8366424911
-2026-12-04T12:10:28.261+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.m.a.s.UserDeviceSessionManager     : [DeviceLimit] Registered session for user 20 on device dev-619710 (Total: 1/2)
-2026-12-04T12:10:28.655+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.m.auth.service.gateway.SmsService  : =================================================================
-2026-12-04T12:10:28.655+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.m.auth.service.gateway.SmsService  : ? [SMS GATEWAY] Sending SMS OTP to mobile: +91 8366424911
-2026-12-04T12:10:28.655+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.m.auth.service.gateway.SmsService  : ? SMS OTP CODE: [123456] for LOGIN
-2026-12-04T12:10:28.655+05:30  INFO 11132 --- [trading-backend] [           main] c.a.t.m.auth.service.gateway.SmsService  : =================================================================
+  <testcase name="testMobileAppFlow" classname="com.atirath.trading.AuthFlowIntegrationTest" time="6.169">
+    <system-out><![CDATA[2026-12-06T12:11:45.127+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.modules.auth.service.AuthService   : Individual account registered successfully. User ID: 95, Email: mobile.user.1796539303774@test.com
+2026-12-06T12:11:47.005+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.a.s.UserDeviceSessionManager     : [DeviceLimit] User 95 currently has 0 active devices. Below limit of 2. Allowing login.
+2026-12-06T12:11:47.133+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.modules.auth.service.AuthService   : User logged in successfully. User ID: 95, Identifier: 8539303774
+2026-12-06T12:11:47.263+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.a.s.UserDeviceSessionManager     : [DeviceLimit] Registered session for user 95 on device dev-619710 (Total: 1/2)
+2026-12-06T12:11:47.648+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.auth.service.gateway.SmsService  : =================================================================
+2026-12-06T12:11:47.648+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.auth.service.gateway.SmsService  : ? [SMS GATEWAY] Sending SMS OTP to mobile: +91 8539303774
+2026-12-06T12:11:47.648+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.auth.service.gateway.SmsService  : ? SMS OTP CODE: [123456] for LOGIN
+2026-12-06T12:11:47.648+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.m.auth.service.gateway.SmsService  : =================================================================
+]]></system-out>
+  </testcase>
+  <testcase name="testDuplicateEmailAndMobileRegistrationRejected" classname="com.atirath.trading.AuthFlowIntegrationTest" time="3.44">
+    <system-out><![CDATA[2026-12-06T12:11:51.311+05:30  INFO 6272 --- [trading-backend] [           main] c.a.t.modules.auth.service.AuthService   : Individual account registered successfully. User ID: 96, Email: dup.check.9309945@atirath.com
 ]]></system-out>
   </testcase>
 </testsuite>

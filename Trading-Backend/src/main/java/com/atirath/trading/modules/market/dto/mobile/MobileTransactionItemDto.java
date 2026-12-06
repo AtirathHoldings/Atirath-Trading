@@ -12,8 +12,11 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 public class MobileTransactionItemDto {
-    private String id;           // "TXN-89421" or "ORD-101"
+    private String id;           // "TXN-89421" or "ORD-101" or "TRD..."
     private Long orderId;
+    private String tradeId;
+    private String negotiationNo;
+    private String escrowId;
     private String type;         // "buy", "sell", "settlement", "transfer"
     private String company;      // "AHIL"
     private String companyName;  // "Atirath Holdings India Limited"

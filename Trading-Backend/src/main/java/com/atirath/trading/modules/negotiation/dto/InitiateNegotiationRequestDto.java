@@ -10,6 +10,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.time.OffsetDateTime;
 
 @Data
 @Builder
@@ -40,4 +41,9 @@ public class InitiateNegotiationRequestDto {
     private String paymentMode = "Bank Transfer (Escrow)";
 
     private String message;
+
+    // Optional buyer-specified deadline for completing/responding to the trade
+    private OffsetDateTime expiresAt;
+    private Integer deadlineHours;
+    private Integer deadlineDays;
 }

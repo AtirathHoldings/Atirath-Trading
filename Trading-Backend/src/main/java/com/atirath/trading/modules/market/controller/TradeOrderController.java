@@ -32,7 +32,7 @@ public class TradeOrderController {
 
     @GetMapping(value = {"/terminal", "/terminal/{symbol}"})
     @Operation(summary = "Get Trade Terminal Snapshot",
-            description = "Returns complete Trade Terminal data: ticker header, 5-level live order book, tape of recent trades, market depth, key stats, insight, and user wallet/holding balances")
+            description = "Returns complete Trade Terminal data: ticker header, 5-level live order book, tape of recent trades, market depth, key stats, insight, and user holding balances")
     public ResponseEntity<ApiResponse<TradeTerminalSnapshotDto>> getTerminalSnapshot(
             @PathVariable(value = "symbol", required = false) String symbol,
             @RequestHeader(value = "Authorization", required = false) String authHeader) {
@@ -45,7 +45,7 @@ public class TradeOrderController {
 
     @PostMapping("/orders/preview")
     @Operation(summary = "Preview Order & Review Charges",
-            description = "Calculates exact 0.1% transaction fee, 18% GST, total amount payable/receivable, checks wallet sufficiency, and returns estimated post-order balance for Order Review screen")
+            description = "Calculates exact 0.1% transaction fee, 18% GST, and total amount payable/receivable for Order Review screen")
     public ResponseEntity<ApiResponse<OrderPreviewResponse>> previewOrder(
             @Valid @RequestBody OrderPreviewRequest request,
             @RequestHeader(value = "Authorization", required = false) String authHeader) {
@@ -198,17 +198,6 @@ public class TradeOrderController {
                         .build()
         );
         return ResponseEntity.ok().headers(headers).body(pdfBytes);
-    }
-
-    @GetMapping("/wallet")
-    @Operation(summary = "Get User Escrow Wallet", description = "Returns available and blocked escrow wallet balance in INR")
-    @SecurityRequirement(name = "BearerAuthentication")
-    public ResponseEntity<ApiResponse<UserWalletDto>> getWallet(
-            @RequestHeader(value = "Authorization", required = false) String authHeader) {
-
-        Long userId = extractUserId(authHeader);
-        UserWalletDto wallet = tradeOrderService.getUserWallet(userId);
-        return ResponseEntity.ok(ApiResponse.success(wallet, "User escrow wallet retrieved successfully"));
     }
 
     @GetMapping("/holdings")

@@ -25,10 +25,12 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Map;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -545,11 +547,152 @@ class AuthFlowIntegrationTest {
                         .content(objectMapper.writeValueAsString(adultKyc)))
                 .andExpect(status().isOk());
 
-        mockMvc.perform(post("/api/v1/trade/orders")
+        // Verify Web and Mobile wallet endpoints are completely removed
+        mockMvc.perform(get("/api/v1/trade/wallet")
+                        .header("Authorization", "Bearer " + adultToken))
+                .andExpect(status().isNotFound());
+
+        mockMvc.perform(get("/api/v1/trade/mobile/wallet")
+                        .header("Authorization", "Bearer " + adultToken))
+                .andExpect(status().isNotFound());
+
+        // Verify Web BUY preview, place, modify (quantity increase), and cancel work without wallet balance
+        mockMvc.perform(post("/api/v1/trade/orders/preview")
                         .header("Authorization", "Bearer " + adultToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(buyOrderReq)))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.canProceed").value(true))
+                .andExpect(jsonPath("$.data.isBalanceSufficient").value(true));
+
+        MvcResult webBuyRes = mockMvc.perform(post("/api/v1/trade/orders")
+                        .header("Authorization", "Bearer " + adultToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(buyOrderReq)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andReturn();
+        long webOrderId = objectMapper.readTree(webBuyRes.getResponse().getContentAsString())
+                .path("data").path("orderId").asLong();
+
+        Map<String, Object> webModReq = Map.of(
+                "symbol", "ATG-H",
+                "orderSide", "BUY",
+                "orderType", "LIMIT",
+                "quantity", 5,
+                "pricePerShare", new BigDecimal("242.00")
+        );
+        mockMvc.perform(put("/api/v1/trade/orders/" + webOrderId)
+                        .header("Authorization", "Bearer " + adultToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(webModReq)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.quantity").value(5));
+
+        mockMvc.perform(post("/api/v1/trade/orders/" + webOrderId + "/cancel")
+                        .header("Authorization", "Bearer " + adultToken))
+                .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true));
+
+        Map<String, Object> mobileBuyReq = Map.of(
+                "symbol", "ATG-H",
+                "side", "BUY",
+                "orderType", "LIMIT",
+                "quantity", 1,
+                "price", new BigDecimal("242.00")
+        );
+
+        mockMvc.perform(post("/api/v1/trade/mobile/preview")
+                        .header("Authorization", "Bearer " + adultToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(mobileBuyReq)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.isSufficient").value(true));
+
+        MvcResult mobileBuyRes = mockMvc.perform(post("/api/v1/trade/mobile/orders")
+                        .header("Authorization", "Bearer " + adultToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(mobileBuyReq)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andReturn();
+        long mobileOrderId = objectMapper.readTree(mobileBuyRes.getResponse().getContentAsString())
+                .path("data").path("orderId").asLong();
+
+        mockMvc.perform(post("/api/v1/trade/mobile/orders/" + mobileOrderId + "/cancel")
+                        .header("Authorization", "Bearer " + adultToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+    }
+
+    @Test
+    @DisplayName("Duplicate email or mobile registration is rejected across Web and Mobile APIs")
+    void testDuplicateEmailAndMobileRegistrationRejected() throws Exception {
+        String suffix = String.valueOf(System.currentTimeMillis() % 10000000L);
+        while (suffix.length() < 7) {
+            suffix = "0" + suffix;
+        }
+        String baseEmail = "dup.check." + suffix + "@atirath.com";
+        String baseMobile10 = "921" + suffix;
+
+        IndividualRegisterRequest initialReq = IndividualRegisterRequest.builder()
+                .fullName("Duplicate Check User")
+                .email(baseEmail)
+                .mobileNumber(baseMobile10)
+                .password("Password@123")
+                .build();
+
+        mockMvc.perform(post("/api/v1/auth/web/register/individual")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(initialReq)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+
+        // 1. Same email with different mobile (Web Individual) -> 409 Conflict
+        IndividualRegisterRequest dupEmailWeb = IndividualRegisterRequest.builder()
+                .fullName("Another User")
+                .email(baseEmail.toUpperCase())
+                .mobileNumber("931" + suffix)
+                .password("Password@123")
+                .build();
+
+        mockMvc.perform(post("/api/v1/auth/web/register/individual")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dupEmailWeb)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message", containsString("already exists")));
+
+        // 2. Same 10-digit mobile with different email (Mobile Individual) -> 409 Conflict
+        IndividualRegisterRequest dupMobileMobile = IndividualRegisterRequest.builder()
+                .fullName("Mobile Dup User")
+                .email("fresh." + suffix + "@atirath.com")
+                .mobileNumber(baseMobile10)
+                .password("Password@123")
+                .build();
+
+        mockMvc.perform(post("/api/v1/auth/mobile/register/individual")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dupMobileMobile)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message", containsString("already exists")));
+
+        // 3. Same mobile prefixed with 91 (Corporate Web) -> 409 Conflict
+        CorporateRegisterRequest dupPrefixedMobileCorp = CorporateRegisterRequest.builder()
+                .companyName("Dup Corp Pvt Ltd")
+                .registrationId("CIN" + suffix + "AB")
+                .contactPersonName("Auth Signatory")
+                .email("corp." + suffix + "@atirath.com")
+                .mobileNumber("91" + baseMobile10)
+                .password("Password@123")
+                .build();
+
+        mockMvc.perform(post("/api/v1/auth/web/register/corporate")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dupPrefixedMobileCorp)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message", containsString("already exists")));
     }
 }

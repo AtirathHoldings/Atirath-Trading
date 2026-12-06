@@ -14,6 +14,8 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Map;
+
 @Slf4j
 @RestController
 @RequestMapping("/api/v1/escrow")
@@ -152,6 +154,23 @@ public class EscrowController {
 
         EscrowPipelineDto pipeline = escrowService.transferShares(escrowId);
         return ResponseEntity.ok(ApiResponse.success(pipeline, "Share transfer completed. Escrow settlement finalized."));
+    }
+
+    @PostMapping("/{escrowId}/reject")
+    @Operation(summary = "Web: Reject Escrow Trade",
+            description = "Rejects the escrow trade (e.g., if buyer received shares but payment was not received by escrow), reverses share transfer if needed, and marks trade Rejected")
+    public ResponseEntity<ApiResponse<EscrowDetailDto>> rejectEscrow(
+            @PathVariable("escrowId") String escrowId,
+            @RequestParam(value = "reason", required = false) String reason,
+            @RequestBody(required = false) Map<String, String> payload,
+            @RequestHeader(value = "Authorization", required = false) String authHeader) {
+
+        Long userId = extractUserId(authHeader);
+        String effReason = (reason != null && !reason.isBlank())
+                ? reason
+                : (payload != null ? payload.get("reason") : null);
+        EscrowDetailDto detail = escrowService.rejectEscrow(escrowId, effReason, userId);
+        return ResponseEntity.ok(ApiResponse.success(detail, "Escrow trade rejected successfully"));
     }
 
     @PostMapping("/{escrowId}/set-stage")

@@ -18,6 +18,8 @@ import java.math.BigDecimal;
 public class MobileTradeAgreementDto {
     private String agreementNo;
     private String negotiationNo;
+    private String tradeId;
+    private String escrowId;
     private String status; // AGREEMENT_READY, CONFIRMED, IN_ESCROW, COMPLETED
     private String statusBannerTitle;
     private String statusBannerSubtitle;

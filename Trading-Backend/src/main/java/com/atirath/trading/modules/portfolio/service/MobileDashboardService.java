@@ -15,7 +15,10 @@ import com.atirath.trading.modules.market.repository.MarketCompanyRepository;
 import com.atirath.trading.modules.market.repository.MarketOrderRepository;
 import com.atirath.trading.modules.market.repository.MarketTradeRepository;
 import com.atirath.trading.modules.market.repository.UserShareHoldingRepository;
+import com.atirath.trading.modules.market.dto.mobile.MobileTransactionItemDto;
+import com.atirath.trading.modules.market.dto.mobile.MobileTransactionsPageDto;
 import com.atirath.trading.modules.market.service.MarketCompanyService;
+import com.atirath.trading.modules.market.service.MobileTransactionService;
 import com.atirath.trading.modules.portfolio.dto.mobile.*;
 import com.atirath.trading.modules.portfolio.service.PortfolioDataHelper.ComputedHolding;
 import com.atirath.trading.modules.portfolio.service.PortfolioDataHelper.HoldingSummary;
@@ -56,6 +59,7 @@ public class MobileDashboardService {
     private final AppNotificationRepository appNotificationRepository;
     private final IdentityKycDetailRepository identityKycDetailRepository;
     private final BankDetailRepository bankDetailRepository;
+    private final MobileTransactionService mobileTransactionService;
 
     @Transactional(readOnly = true)
     public MobileDashboardDto getMobileDashboard(Long userId) {
@@ -303,38 +307,27 @@ public class MobileDashboardService {
         List<MobileDashboardTransactionDto> result = new ArrayList<>();
 
         if (userId != null) {
-            List<MarketOrder> orders = orderRepository.findByUserAccount_UserIdOrderByPlacedAtDesc(userId);
-            for (MarketOrder o : orders) {
-                if (result.size() >= 3) break;
-                if (o.getCompany() == null) continue;
-                boolean isBuy = "BUY".equalsIgnoreCase(o.getOrderSide());
-                String sym = o.getCompany().getSymbol();
-                int shares = o.getQuantity() != null ? o.getQuantity().intValue() : 0;
-                double price = o.getPricePerShare() != null ? o.getPricePerShare().doubleValue() : 0.0;
-                BigDecimal total = o.getOrderValue() != null && o.getOrderValue().compareTo(BigDecimal.ZERO) > 0
-                        ? o.getOrderValue()
-                        : (o.getPricePerShare() != null && o.getQuantity() != null
-                            ? o.getPricePerShare().multiply(BigDecimal.valueOf(o.getQuantity()))
-                            : BigDecimal.ZERO);
-                String dateStr = o.getPlacedAt() != null
-                        ? o.getPlacedAt().format(TXN_DISPLAY_FMT)
-                        : "-";
-                String status = "FILLED".equalsIgnoreCase(o.getStatus()) ? "Settled"
-                        : ("OPEN".equalsIgnoreCase(o.getStatus()) ? "Pending" : o.getStatus());
-
-                result.add(MobileDashboardTransactionDto.builder()
-                        .id(o.getOrderId())
-                        .isBuy(isBuy)
-                        .type(isBuy ? "Buy" : "Sell")
-                        .company(sym)
-                        .companyName(o.getCompany().getCompanyName())
-                        .shares(shares)
-                        .price(price)
-                        .total(dataHelper.formatInr(total))
-                        .totalAmount(total)
-                        .date(dateStr)
-                        .status(status)
-                        .build());
+            MobileTransactionsPageDto txnsPage = mobileTransactionService.getMobileTransactions(userId, "all");
+            if (txnsPage != null && txnsPage.getTransactions() != null) {
+                long idx = 1L;
+                for (MobileTransactionItemDto t : txnsPage.getTransactions()) {
+                    if (result.size() >= 3) break;
+                    boolean isBuy = Boolean.TRUE.equals(t.getIsBuy());
+                    BigDecimal totalAmt = t.getTotal() != null ? BigDecimal.valueOf(t.getTotal()) : BigDecimal.ZERO;
+                    result.add(MobileDashboardTransactionDto.builder()
+                            .id(t.getOrderId() != null ? t.getOrderId() : idx++)
+                            .isBuy(isBuy)
+                            .type(isBuy ? "Buy" : "Sell")
+                            .company(t.getCompany())
+                            .companyName(t.getCompanyName())
+                            .shares(t.getShares() != null ? t.getShares() : 0)
+                            .price(t.getPrice() != null ? t.getPrice() : 0.0)
+                            .total(t.getFormattedTotal() != null ? t.getFormattedTotal() : dataHelper.formatInr(totalAmt))
+                            .totalAmount(totalAmt)
+                            .date(t.getDate())
+                            .status(t.getStatus())
+                            .build());
+                }
             }
         }
 

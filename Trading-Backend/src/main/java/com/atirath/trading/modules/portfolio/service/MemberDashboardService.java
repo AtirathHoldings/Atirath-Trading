@@ -431,17 +431,6 @@ public class MemberDashboardService {
                     .badgeColor("green")
                     .build());
         }
-        if (kycCompleted && tradingEligible && escrowAvailable.compareTo(BigDecimal.ZERO) <= 0) {
-            actions.add(PendingActionDto.builder()
-                    .id("fund-escrow")
-                    .title("Fund Escrow Account")
-                    .description("Add balance to place buy orders on Internal Market")
-                    .route("/escrow")
-                    .iconType("card")
-                    .badgeColor("green")
-                    .build());
-        }
-
         return actions.stream().limit(4).toList();
     }
 

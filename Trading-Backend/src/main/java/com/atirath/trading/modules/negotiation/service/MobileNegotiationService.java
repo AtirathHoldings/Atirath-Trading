@@ -107,7 +107,8 @@ public class MobileNegotiationService {
         long qty = item.getShares() != null ? item.getShares() : 0L;
         BigDecimal totalVal = (price != null && qty > 0) ? price.multiply(BigDecimal.valueOf(qty)).setScale(2, RoundingMode.HALF_UP) : BigDecimal.ZERO;
 
-        boolean canAction = "AWAITING_RESPONSE".equalsIgnoreCase(normalizedStatus)
+        boolean canAction = "OPEN".equalsIgnoreCase(normalizedStatus)
+                || "AWAITING_RESPONSE".equalsIgnoreCase(normalizedStatus)
                 || "ACTIVE".equalsIgnoreCase(normalizedStatus)
                 || "UNDER_NEGOTIATION".equalsIgnoreCase(normalizedStatus);
         boolean agreementReady = "ACCEPTED".equalsIgnoreCase(normalizedStatus) || "AGREEMENT_READY".equalsIgnoreCase(normalizedStatus);
@@ -430,6 +431,8 @@ public class MobileNegotiationService {
         return MobileTradeAgreementDto.builder()
                 .agreementNo(webAgreement.getAgreementNo() != null ? webAgreement.getAgreementNo() : "AGR-" + negotiationNo)
                 .negotiationNo(negotiationNo)
+                .tradeId(webAgreement.getTradeId())
+                .escrowId(webAgreement.getEscrowId())
                 .status(rawStatus)
                 .statusBannerTitle("Both parties agreed to terms")
                 .statusBannerSubtitle(isConfirmed ? "Agreement signed. Moving to Escrow." : "Review & Sign to proceed to Escrow.")
@@ -463,8 +466,28 @@ public class MobileNegotiationService {
                 .agreeToEscrowAndSettlement(true)
                 .build();
 
-        negotiationService.confirmAgreement(negotiationNo, req, userId);
-        return getMobileTradeAgreement(negotiationNo, userId);
+        TradeAgreementDto confirmed = negotiationService.confirmAgreement(negotiationNo, req, userId);
+        MobileTradeAgreementDto mobileDto = getMobileTradeAgreement(negotiationNo, userId);
+        if (confirmed != null) {
+            if (confirmed.getTradeId() != null) mobileDto.setTradeId(confirmed.getTradeId());
+            if (confirmed.getEscrowId() != null) mobileDto.setEscrowId(confirmed.getEscrowId());
+        }
+        return mobileDto;
+    }
+
+    public MobileNegotiationCardDto initiateMobileNegotiation(InitiateNegotiationRequestDto request, Long userId) {
+        NegotiationListItemDto item = negotiationService.initiateNegotiation(request, userId);
+        return mapToMobileCard(item);
+    }
+
+    public MobileNegotiationDetailDto acceptMobileOffer(String negotiationNo, Long userId) {
+        negotiationService.acceptOffer(negotiationNo, userId);
+        return getMobileNegotiationDetail(negotiationNo, userId);
+    }
+
+    public MobileNegotiationDetailDto rejectMobileOffer(String negotiationNo, String reason, Long userId) {
+        negotiationService.rejectOffer(negotiationNo, reason, userId);
+        return getMobileNegotiationDetail(negotiationNo, userId);
     }
 
     // =========================================================================
@@ -517,8 +540,11 @@ public class MobileNegotiationService {
     private String normalizeStatus(String status) {
         if (status == null) return "ACTIVE";
         String s = status.toUpperCase().trim();
+        if (s.equals("OPEN")) return "OPEN";
         if (s.contains("AWAITING")) return "AWAITING_RESPONSE";
         if (s.contains("ACCEPT")) return "ACCEPTED";
+        if (s.contains("IN_ESCROW") || s.contains("ESCROW")) return "IN_ESCROW";
+        if (s.contains("COMPLET")) return "COMPLETED";
         if (s.contains("REJECT") || s.contains("DECLIN")) return "REJECTED";
         if (s.contains("EXPIRE")) return "EXPIRED";
         if (s.contains("UNDER") || s.contains("ACTIVE")) return "ACTIVE";

@@ -549,7 +549,6 @@ com\atirath\trading\modules\admin\subsidiary\dto\CreateComplianceCaseRequestDto.
 com\atirath\trading\modules\escrow\dto\ShareLockItemDto$ShareLockDetailDto$ShareLockDetailDtoBuilder.class
 com\atirath\trading\modules\admin\subsidiary\dto\SubsidiaryCapTablePageDto$OwnershipShareClassSliceDto.class
 com\atirath\trading\modules\notification\controller\NotificationController.class
-com\atirath\trading\modules\market\dto\UserWalletDto.class
 com\atirath\trading\modules\negotiation\dto\NegotiationDashboardDto$PaginatedNegotiationsDto.class
 com\atirath\trading\modules\negotiation\dto\NegotiationDetailDto$AvailableActionsDto.class
 com\atirath\trading\modules\portfolio\service\PortfolioDataHelper.class
@@ -991,6 +990,7 @@ com\atirath\trading\modules\negotiation\controller\MobileNegotiationController.c
 com\atirath\trading\modules\negotiation\dto\TradeAgreementDto.class
 com\atirath\trading\modules\negotiation\dto\NegotiationNotificationSummaryDto$NegotiationNotificationSummaryDtoBuilder.class
 com\atirath\trading\modules\admin\subsidiary\dto\SuspiciousTransactionsPageDto$SuspiciousTransactionItemDto.class
+com\atirath\trading\modules\market\service\MobileTransactionService$TimedMobileTxn.class
 com\atirath\trading\modules\admin\subsidiary\operations\dto\SettlementDetailDto$SettlementStepDto.class
 com\atirath\trading\modules\admin\parent\dto\GroupReportsPageDto$MonthlyReportPointDto.class
 com\atirath\trading\modules\admin\system\dto\PermissionManagementPageDto.class
@@ -1213,9 +1213,7 @@ com\atirath\trading\modules\admin\subsidiary\dto\SubsidiaryShareClassesPageDto$I
 com\atirath\trading\modules\negotiation\dto\mobile\MobileNegotiationDashboardDto.class
 com\atirath\trading\modules\negotiation\model\Negotiation$NegotiationBuilder.class
 com\atirath\trading\modules\auth\dto\mobile\MobileProfileDto.class
-com\atirath\trading\modules\market\dto\mobile\MobileWalletSummaryDto.class
 com\atirath\trading\modules\auth\dto\LoginRequest$LoginRequestBuilder.class
-com\atirath\trading\modules\market\dto\UserWalletDto$UserWalletDtoBuilder.class
 com\atirath\trading\modules\externalrequest\dto\ExternalRequestListItemDto.class
 com\atirath\trading\modules\admin\subsidiary\operations\dto\EscrowDetailDto$EscrowDetailDtoBuilder.class
 com\atirath\trading\modules\admin\parent\dto\GroupHoldingsPageDto$HoldingActivityItemDto$HoldingActivityItemDtoBuilder.class
@@ -1791,7 +1789,6 @@ com\atirath\trading\modules\admin\parent\dto\ApprovalsPageDto$ApprovalTrendChart
 com\atirath\trading\common\ResourceNotFoundException.class
 com\atirath\trading\modules\profile\controller\ProfileSettingsController.class
 com\atirath\trading\modules\admin\repository\AdminAuditLogRepository.class
-com\atirath\trading\modules\market\dto\mobile\MobileWalletSummaryDto$MobileWalletSummaryDtoBuilder.class
 com\atirath\trading\modules\market\model\TradeOrderDocument$TradeOrderDocumentBuilder.class
 com\atirath\trading\modules\profile\dto\VerificationHistoryLogDto.class
 com\atirath\trading\modules\admin\subsidiary\dto\SuspiciousTransactionDetailDto$SuspiciousTransactionDetailDtoBuilder.class
