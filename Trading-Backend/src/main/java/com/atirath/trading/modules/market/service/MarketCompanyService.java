@@ -204,12 +204,12 @@ public class MarketCompanyService {
             closePrice = currentPrice;
             priceChange = liveTick.getPriceChange() != null ? liveTick.getPriceChange() : currentPrice.subtract(previousClose);
             priceChangePercentage = liveTick.getPriceChangePercentage() != null
-                    ? liveTick.getPriceChangePercentage().setScale(2, RoundingMode.HALF_UP)
+                    ? liveTick.getPriceChangePercentage().setScale(4, RoundingMode.HALF_UP)
                     : BigDecimal.ZERO;
             volumeShares = liveTick.getVolumeShares() != null ? liveTick.getVolumeShares() : 0L;
             turnoverValue = liveTick.getTurnoverValue() != null
                     ? liveTick.getTurnoverValue()
-                    : currentPrice.multiply(BigDecimal.valueOf(volumeShares)).setScale(2, RoundingMode.HALF_UP);
+                    : currentPrice.multiply(BigDecimal.valueOf(volumeShares)).setScale(4, RoundingMode.HALF_UP);
             lastPriceTime = liveTick.getTimestamp();
         } else if (!latestPrices.isEmpty()) {
             MarketPriceHistory latest = latestPrices.get(0);
@@ -230,9 +230,8 @@ public class MarketCompanyService {
 
             if (previousClose != null && previousClose.compareTo(BigDecimal.ZERO) > 0 && currentPrice != null) {
                 priceChange = currentPrice.subtract(previousClose);
-                priceChangePercentage = priceChange.divide(previousClose, 4, RoundingMode.HALF_UP)
-                        .multiply(BigDecimal.valueOf(100))
-                        .setScale(2, RoundingMode.HALF_UP);
+                priceChangePercentage = priceChange.multiply(BigDecimal.valueOf(100))
+                        .divide(previousClose, 4, RoundingMode.HALF_UP);
             }
         }
 
@@ -245,11 +244,11 @@ public class MarketCompanyService {
                     : new BigDecimal("120.00");
         } else if (currentPrice != null) {
             high52Week = (highPrice != null && highPrice.compareTo(currentPrice) >= 0)
-                    ? highPrice.multiply(new BigDecimal("1.06")).setScale(2, RoundingMode.HALF_UP)
-                    : currentPrice.multiply(new BigDecimal("1.12")).setScale(2, RoundingMode.HALF_UP);
+                    ? highPrice.multiply(new BigDecimal("1.06")).setScale(4, RoundingMode.HALF_UP)
+                    : currentPrice.multiply(new BigDecimal("1.12")).setScale(4, RoundingMode.HALF_UP);
             low52Week = (lowPrice != null && lowPrice.compareTo(BigDecimal.ZERO) > 0)
-                    ? lowPrice.multiply(new BigDecimal("0.94")).setScale(2, RoundingMode.HALF_UP)
-                    : currentPrice.multiply(new BigDecimal("0.88")).setScale(2, RoundingMode.HALF_UP);
+                    ? lowPrice.multiply(new BigDecimal("0.94")).setScale(4, RoundingMode.HALF_UP)
+                    : currentPrice.multiply(new BigDecimal("0.88")).setScale(4, RoundingMode.HALF_UP);
         }
 
         boolean isWatchlisted = false;
@@ -447,9 +446,8 @@ public class MarketCompanyService {
 
                 if (prevClose != null && prevClose.compareTo(BigDecimal.ZERO) > 0 && currentPrice != null) {
                     priceChange = currentPrice.subtract(prevClose);
-                    priceChangePercentage = priceChange.divide(prevClose, 4, RoundingMode.HALF_UP)
-                            .multiply(BigDecimal.valueOf(100))
-                            .setScale(2, RoundingMode.HALF_UP);
+                    priceChangePercentage = priceChange.multiply(BigDecimal.valueOf(100))
+                            .divide(prevClose, 4, RoundingMode.HALF_UP);
                 }
             }
         }
@@ -470,12 +468,12 @@ public class MarketCompanyService {
 
         // 2. 52-Week High & Low from DB price history
         BigDecimal high52 = (highPrice != null && highPrice.compareTo(currentPrice) >= 0)
-                ? highPrice.multiply(new BigDecimal("1.06")).setScale(2, RoundingMode.HALF_UP)
-                : currentPrice.multiply(new BigDecimal("1.12")).setScale(2, RoundingMode.HALF_UP);
+                ? highPrice.multiply(new BigDecimal("1.06")).setScale(4, RoundingMode.HALF_UP)
+                : currentPrice.multiply(new BigDecimal("1.12")).setScale(4, RoundingMode.HALF_UP);
 
         BigDecimal low52 = (lowPrice != null && lowPrice.compareTo(BigDecimal.ZERO) > 0)
-                ? lowPrice.multiply(new BigDecimal("0.94")).setScale(2, RoundingMode.HALF_UP)
-                : currentPrice.multiply(new BigDecimal("0.88")).setScale(2, RoundingMode.HALF_UP);
+                ? lowPrice.multiply(new BigDecimal("0.94")).setScale(4, RoundingMode.HALF_UP)
+                : currentPrice.multiply(new BigDecimal("0.88")).setScale(4, RoundingMode.HALF_UP);
 
         // 3. Market Cap in Crores = (issuedShares * currentPrice) / 10,000,000
         long issuedShares = company.getIssuedShares() != null && company.getIssuedShares() > 0
@@ -483,7 +481,7 @@ public class MarketCompanyService {
                 : 10000000L;
         BigDecimal marketCapCr = BigDecimal.valueOf(issuedShares)
                 .multiply(currentPrice)
-                .divide(new BigDecimal("10000000"), 2, RoundingMode.HALF_UP);
+                .divide(new BigDecimal("10000000"), 4, RoundingMode.HALF_UP);
 
         // 4. Financial Ratios from DB
         CompanyFinancialRatio ratio = financialRatioRepository
@@ -504,7 +502,7 @@ public class MarketCompanyService {
                 : (latestAnnual != null && latestAnnual.getRoe() != null ? latestAnnual.getRoe() : BigDecimal.valueOf(18.0));
         BigDecimal bookValue = ratio != null && ratio.getBookValue() != null ? ratio.getBookValue()
                 : (latestAnnual != null && latestAnnual.getBookValue() != null ? latestAnnual.getBookValue()
-                : currentPrice.divide(new BigDecimal("2.5"), 2, RoundingMode.HALF_UP));
+                : currentPrice.divide(new BigDecimal("2.5"), 4, RoundingMode.HALF_UP));
         BigDecimal debtToEquity = ratio != null && ratio.getDebtToEquity() != null ? ratio.getDebtToEquity()
                 : (latestAnnual != null && latestAnnual.getDebtToEquity() != null ? latestAnnual.getDebtToEquity() : BigDecimal.valueOf(0.45));
         BigDecimal faceValue = new BigDecimal("10.00");
@@ -562,17 +560,17 @@ public class MarketCompanyService {
                     asks.add(new MobileStockDto.OrderBookLevelDto(e.getKey(), e.getValue(), sellCount.getOrDefault(e.getKey(), 1))));
 
             if (bids.isEmpty()) {
-                BigDecimal bPrice = currentPrice.subtract(new BigDecimal("0.25")).setScale(2, RoundingMode.HALF_UP);
+                BigDecimal bPrice = currentPrice.subtract(new BigDecimal("0.25")).setScale(4, RoundingMode.HALF_UP);
                 for (int i = 0; i < 5; i++) {
                     bids.add(new MobileStockDto.OrderBookLevelDto(bPrice, 100L + (i * 50L), 1 + i));
-                    bPrice = bPrice.subtract(new BigDecimal("0.35")).setScale(2, RoundingMode.HALF_UP);
+                    bPrice = bPrice.subtract(new BigDecimal("0.35")).setScale(4, RoundingMode.HALF_UP);
                 }
             }
             if (asks.isEmpty()) {
-                BigDecimal aPrice = currentPrice.add(new BigDecimal("0.35")).setScale(2, RoundingMode.HALF_UP);
+                BigDecimal aPrice = currentPrice.add(new BigDecimal("0.35")).setScale(4, RoundingMode.HALF_UP);
                 for (int i = 0; i < 5; i++) {
                     asks.add(new MobileStockDto.OrderBookLevelDto(aPrice, 80L + (i * 60L), 1 + i));
-                    aPrice = aPrice.add(new BigDecimal("0.35")).setScale(2, RoundingMode.HALF_UP);
+                    aPrice = aPrice.add(new BigDecimal("0.35")).setScale(4, RoundingMode.HALF_UP);
                 }
             }
         }
@@ -670,15 +668,15 @@ public class MarketCompanyService {
                 .change(priceChange)
                 .changePercent(priceChangePercentage)
                 .isGainer(priceChange.compareTo(BigDecimal.ZERO) >= 0)
-                .openPrice(currentPrice.subtract(priceChange).setScale(2, RoundingMode.HALF_UP))
-                .prevClose(currentPrice.subtract(priceChange).setScale(2, RoundingMode.HALF_UP))
-                .dayHigh(highPrice != null ? highPrice : currentPrice.multiply(new BigDecimal("1.02")).setScale(2, RoundingMode.HALF_UP))
-                .dayLow(lowPrice != null ? lowPrice : currentPrice.multiply(new BigDecimal("0.98")).setScale(2, RoundingMode.HALF_UP))
+                .openPrice(currentPrice.subtract(priceChange).setScale(4, RoundingMode.HALF_UP))
+                .prevClose(currentPrice.subtract(priceChange).setScale(4, RoundingMode.HALF_UP))
+                .dayHigh(highPrice != null ? highPrice : currentPrice.multiply(new BigDecimal("1.02")).setScale(4, RoundingMode.HALF_UP))
+                .dayLow(lowPrice != null ? lowPrice : currentPrice.multiply(new BigDecimal("0.98")).setScale(4, RoundingMode.HALF_UP))
                 .high52(high52)
                 .low52(low52)
                 .marketCapCr(marketCapCr)
                 .turnoverCr(currentPrice.multiply(BigDecimal.valueOf(volumeShares != null && volumeShares > 0 ? volumeShares : 35000L))
-                        .divide(new BigDecimal("10000000"), 2, RoundingMode.HALF_UP))
+                        .divide(new BigDecimal("10000000"), 4, RoundingMode.HALF_UP))
                 .status(company.getStatus() != null ? company.getStatus() : "ACTIVE")
                 .logoUrl(company.getLogoUrl())
                 .peRatio(peRatio)
@@ -766,7 +764,7 @@ public class MarketCompanyService {
         String sentiment = String.format("%d/%d ↑", advances, Math.max(1, stockDtos.size()));
 
         return MobileMarketOverviewDto.builder()
-                .totalMarketCapCr(totalMarketCapCr.setScale(0, RoundingMode.HALF_UP))
+                .totalMarketCapCr(totalMarketCapCr.setScale(4, RoundingMode.HALF_UP))
                 .formattedTotalMarketCap("₹" + formatIndianNumber(totalMarketCapCr.setScale(0, RoundingMode.HALF_UP).longValue()) + " Cr")
                 .todayVolumeShares(todayVol)
                 .formattedTodayVolume(String.format("%,d", todayVol))
@@ -831,7 +829,7 @@ public class MarketCompanyService {
             if (lowestAsk != null && highestBid != null) {
                 spread = lowestAsk.subtract(highestBid).abs();
                 if (stock.getPrice() != null && stock.getPrice().compareTo(BigDecimal.ZERO) > 0) {
-                    spreadPct = spread.divide(stock.getPrice(), 4, RoundingMode.HALF_UP).multiply(BigDecimal.valueOf(100)).setScale(2, RoundingMode.HALF_UP);
+                    spreadPct = spread.multiply(BigDecimal.valueOf(100)).divide(stock.getPrice(), 4, RoundingMode.HALF_UP);
                 }
             }
         }
@@ -946,7 +944,7 @@ public class MarketCompanyService {
             } else if (i == count - 1) {
                 pt = currentPrice;
             } else {
-                pt = startPrice.add(step.multiply(BigDecimal.valueOf(i))).setScale(2, RoundingMode.HALF_UP);
+                pt = startPrice.add(step.multiply(BigDecimal.valueOf(i))).setScale(4, RoundingMode.HALF_UP);
             }
             points.add(pt);
         }

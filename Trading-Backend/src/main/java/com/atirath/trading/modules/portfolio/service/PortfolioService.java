@@ -71,7 +71,7 @@ public class PortfolioService {
         PortfolioDataHelper.HoldingSummary summary = dataHelper.aggregateHoldings(rawHoldings);
         BigDecimal totalValue = summary.totalValue();
         BigDecimal investedAmount = summary.investedAmount();
-        BigDecimal unrealizedPnl = totalValue.subtract(investedAmount).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal unrealizedPnl = totalValue.subtract(investedAmount).setScale(4, RoundingMode.HALF_UP);
 
         BigDecimal dayChange = totalValue.subtract(summary.prevTotalValue());
         BigDecimal valueChangePct = dataHelper.computePercent(dayChange, summary.prevTotalValue());
@@ -89,7 +89,7 @@ public class PortfolioService {
             avgCostByCompany.put(ch.company().getCompanyId(), ch.avgPrice());
         }
 
-        BigDecimal realizedPnl = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+        BigDecimal realizedPnl = BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP);
         for (MarketTrade t : userTrades) {
             if (t.getSellerUser() != null && userId.equals(t.getSellerUser().getUserId())
                     && t.getCompany() != null && t.getTradePrice() != null && t.getQuantity() != null) {
@@ -101,7 +101,7 @@ public class PortfolioService {
                 }
             }
         }
-        realizedPnl = realizedPnl.setScale(2, RoundingMode.HALF_UP);
+        realizedPnl = realizedPnl.setScale(4, RoundingMode.HALF_UP);
         BigDecimal realizedPct = dataHelper.computePercent(realizedPnl, investedAmount);
 
         List<PortfolioSummaryKpiDto> summaryKpis = List.of(
@@ -188,8 +188,8 @@ public class PortfolioService {
             PortfolioDataHelper.ComputedHolding ch = summary.holdings().get(i);
             String color = PortfolioDataHelper.CHART_COLORS.get(i % PortfolioDataHelper.CHART_COLORS.size());
             BigDecimal allocPct = totalValue.compareTo(BigDecimal.ZERO) > 0
-                    ? ch.currentValue().multiply(new BigDecimal("100")).divide(totalValue, 1, RoundingMode.HALF_UP)
-                    : BigDecimal.ZERO.setScale(1, RoundingMode.HALF_UP);
+                    ? ch.currentValue().multiply(new BigDecimal("100")).divide(totalValue, 4, RoundingMode.HALF_UP)
+                    : BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP);
 
             allocation.add(PortfolioAllocationSliceDto.builder()
                     .companyId(ch.company().getCompanyId())
@@ -385,7 +385,7 @@ public class PortfolioService {
         PortfolioDataHelper.HoldingSummary summary = dataHelper.aggregateHoldings(rawHoldings);
         BigDecimal totalValue = summary.totalValue();
         BigDecimal investedAmount = summary.investedAmount();
-        BigDecimal unrealizedPnl = totalValue.subtract(investedAmount).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal unrealizedPnl = totalValue.subtract(investedAmount).setScale(4, RoundingMode.HALF_UP);
         BigDecimal dayChange = totalValue.subtract(summary.prevTotalValue());
         BigDecimal valueChangePct = dataHelper.computePercent(dayChange, summary.prevTotalValue());
         BigDecimal unrealizedPct = dataHelper.computePercent(unrealizedPnl, investedAmount);
@@ -394,11 +394,11 @@ public class PortfolioService {
         long lockedShares = summary.totalLockedShares();
         long availableShares = Math.max(0L, totalShares - lockedShares);
         BigDecimal lockedPct = totalShares > 0
-                ? BigDecimal.valueOf(lockedShares).multiply(new BigDecimal("100")).divide(BigDecimal.valueOf(totalShares), 1, RoundingMode.HALF_UP)
-                : BigDecimal.ZERO.setScale(1, RoundingMode.HALF_UP);
+                ? BigDecimal.valueOf(lockedShares).multiply(new BigDecimal("100")).divide(BigDecimal.valueOf(totalShares), 4, RoundingMode.HALF_UP)
+                : BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP);
         BigDecimal availablePct = totalShares > 0
-                ? BigDecimal.valueOf(availableShares).multiply(new BigDecimal("100")).divide(BigDecimal.valueOf(totalShares), 1, RoundingMode.HALF_UP)
-                : BigDecimal.ZERO.setScale(1, RoundingMode.HALF_UP);
+                ? BigDecimal.valueOf(availableShares).multiply(new BigDecimal("100")).divide(BigDecimal.valueOf(totalShares), 4, RoundingMode.HALF_UP)
+                : BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP);
 
         List<PortfolioSummaryKpiDto> summaryKpis = List.of(
                 PortfolioSummaryKpiDto.builder()
@@ -466,8 +466,8 @@ public class PortfolioService {
             PortfolioDataHelper.ComputedHolding ch = summary.holdings().get(i);
             String color = PortfolioDataHelper.CHART_COLORS.get(i % PortfolioDataHelper.CHART_COLORS.size());
             BigDecimal allocPct = totalValue.compareTo(BigDecimal.ZERO) > 0
-                    ? ch.currentValue().multiply(new BigDecimal("100")).divide(totalValue, 1, RoundingMode.HALF_UP)
-                    : BigDecimal.ZERO.setScale(1, RoundingMode.HALF_UP);
+                    ? ch.currentValue().multiply(new BigDecimal("100")).divide(totalValue, 4, RoundingMode.HALF_UP)
+                    : BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP);
 
             allocation.add(PortfolioAllocationSliceDto.builder()
                     .companyId(ch.company().getCompanyId())
@@ -556,7 +556,7 @@ public class PortfolioService {
                 .max(Comparator.comparing(PortfolioDataHelper.ComputedHolding::lockedShares));
 
         String topAllocPct = mostAllocated.isPresent() && totalValue.compareTo(BigDecimal.ZERO) > 0
-                ? mostAllocated.get().currentValue().multiply(new BigDecimal("100")).divide(totalValue, 1, RoundingMode.HALF_UP).toPlainString() + "%"
+                ? mostAllocated.get().currentValue().multiply(new BigDecimal("100")).divide(totalValue, 4, RoundingMode.HALF_UP).toPlainString() + "%"
                 : "0%";
 
         List<PortfolioQuickInsightDto> quickInsights = List.of(
@@ -625,65 +625,89 @@ public class PortfolioService {
     }
 
     // =========================================================================
-    // 3. PORTFOLIO ORDERS (Image 3)
+    // 3. PORTFOLIO ORDERS (Real Per-User DB Aggregation)
     // =========================================================================
     @Transactional(readOnly = true)
     public PortfolioOrdersResponseDto getOrders(Long userId, String tab, String company, String orderType, String status, String startDate, String endDate, Long selectedOrderId, int page, int size) {
+        if (userId == null) {
+            throw new ApiException("Authentication required to load portfolio orders", HttpStatus.UNAUTHORIZED);
+        }
+
         String activeTab = (tab != null && !tab.isBlank()) ? tab.toUpperCase() : "ALL";
+        List<MarketOrder> userOrders = orderRepository.findByUserAccount_UserIdOrderByPlacedAtDesc(userId);
+
+        long totalCount = userOrders.size();
+        long openCount = userOrders.stream().filter(o -> isOpenOrderStatus(o.getStatus())).count();
+        long executedCount = userOrders.stream().filter(o -> isExecutedOrderStatus(o.getStatus())).count();
+        long cancelledCount = userOrders.stream().filter(o -> "CANCELLED".equalsIgnoreCase(o.getStatus())).count();
+        long rejectedCount = userOrders.stream().filter(o -> "REJECTED".equalsIgnoreCase(o.getStatus())).count();
 
         List<PortfolioSummaryKpiDto> summaryKpis = List.of(
                 PortfolioSummaryKpiDto.builder()
                         .id("total_orders")
                         .title("Total Orders")
-                        .count(28L)
-                        .formattedCount("28")
+                        .count(totalCount)
+                        .formattedCount(dataHelper.formatCount(totalCount))
                         .comparisonLabel("All time")
                         .icon("file-text")
                         .build(),
                 PortfolioSummaryKpiDto.builder()
                         .id("open_orders")
                         .title("Open Orders")
-                        .count(6L)
-                        .formattedCount("6")
-                        .comparisonLabel("21.4%")
+                        .count(openCount)
+                        .formattedCount(dataHelper.formatCount(openCount))
+                        .comparisonLabel(formatSharePct(openCount, totalCount))
                         .icon("clock")
                         .build(),
                 PortfolioSummaryKpiDto.builder()
                         .id("executed_orders")
                         .title("Executed Orders")
-                        .count(18L)
-                        .formattedCount("18")
-                        .comparisonLabel("64.3%")
+                        .count(executedCount)
+                        .formattedCount(dataHelper.formatCount(executedCount))
+                        .comparisonLabel(formatSharePct(executedCount, totalCount))
                         .icon("check-circle")
                         .build(),
                 PortfolioSummaryKpiDto.builder()
                         .id("cancelled_orders")
                         .title("Cancelled Orders")
-                        .count(3L)
-                        .formattedCount("3")
-                        .comparisonLabel("10.7%")
+                        .count(cancelledCount)
+                        .formattedCount(dataHelper.formatCount(cancelledCount))
+                        .comparisonLabel(formatSharePct(cancelledCount, totalCount))
                         .icon("x-circle")
                         .build(),
                 PortfolioSummaryKpiDto.builder()
                         .id("rejected_orders")
                         .title("Rejected Orders")
-                        .count(1L)
-                        .formattedCount("1")
-                        .comparisonLabel("3.6%")
+                        .count(rejectedCount)
+                        .formattedCount(dataHelper.formatCount(rejectedCount))
+                        .comparisonLabel(formatSharePct(rejectedCount, totalCount))
                         .icon("alert-triangle")
                         .build()
         );
 
-        List<PortfolioOrderItemDto> allOrders = getOrdersList();
+        LocalDate startFilter = parseIsoDate(startDate);
+        LocalDate endFilter = parseIsoDate(endDate);
 
-        // Apply Tab Filter
+        List<PortfolioOrderItemDto> allOrders = userOrders.stream()
+                .filter(o -> {
+                    if (startFilter != null && (o.getPlacedAt() == null || o.getPlacedAt().toLocalDate().isBefore(startFilter))) {
+                        return false;
+                    }
+                    if (endFilter != null && (o.getPlacedAt() == null || o.getPlacedAt().toLocalDate().isAfter(endFilter))) {
+                        return false;
+                    }
+                    return true;
+                })
+                .map(this::toOrderItemDto)
+                .collect(Collectors.toList());
+
         List<PortfolioOrderItemDto> filtered = allOrders.stream()
                 .filter(o -> {
                     if ("BUY".equalsIgnoreCase(activeTab) || "BUY_ORDERS".equalsIgnoreCase(activeTab)) {
-                        return "BUY".equalsIgnoreCase(o.getOrderSide());
+                        return "Buy".equalsIgnoreCase(o.getOrderSide());
                     }
                     if ("SELL".equalsIgnoreCase(activeTab) || "SELL_ORDERS".equalsIgnoreCase(activeTab)) {
-                        return "SELL".equalsIgnoreCase(o.getOrderSide());
+                        return "Sell".equalsIgnoreCase(o.getOrderSide());
                     }
                     if ("OPEN".equalsIgnoreCase(activeTab) || "OPEN_ORDERS".equalsIgnoreCase(activeTab)) {
                         return "Open".equalsIgnoreCase(o.getStatus());
@@ -701,17 +725,24 @@ public class PortfolioService {
                 })
                 .filter(o -> {
                     if (company != null && !company.isBlank() && !"ALL".equalsIgnoreCase(company)) {
-                        boolean match = o.getCompanyName().equalsIgnoreCase(company) ||
-                                        o.getCompanyCode().equalsIgnoreCase(company) ||
-                                        (o.getSymbol() != null && o.getSymbol().equalsIgnoreCase(company));
-                        if (!match) return false;
+                        return (o.getCompanyName() != null && o.getCompanyName().equalsIgnoreCase(company))
+                                || (o.getCompanyCode() != null && o.getCompanyCode().equalsIgnoreCase(company))
+                                || (o.getSymbol() != null && o.getSymbol().equalsIgnoreCase(company));
                     }
                     return true;
                 })
+                .filter(o -> orderType == null || orderType.isBlank() || "ALL".equalsIgnoreCase(orderType)
+                        || orderType.equalsIgnoreCase(o.getOrderSide()))
+                .filter(o -> status == null || status.isBlank() || "ALL".equalsIgnoreCase(status)
+                        || status.equalsIgnoreCase(o.getStatus()))
                 .collect(Collectors.toList());
 
-        // Default selected order detail
-        PortfolioOrderDetailDto selectedDetail = getOrderDetail(selectedOrderId != null ? selectedOrderId : 1L, null, userId);
+        PortfolioOrderDetailDto selectedDetail = null;
+        if (selectedOrderId != null) {
+            selectedDetail = buildOrderDetailSafe(selectedOrderId, userId);
+        } else if (!filtered.isEmpty()) {
+            selectedDetail = buildOrderDetailSafe(filtered.get(0).getOrderId(), userId);
+        }
 
         int pageSize = size > 0 ? size : 10;
         int currentPage = Math.max(page, 1);
@@ -727,7 +758,7 @@ public class PortfolioService {
                 .activeTab(activeTab)
                 .orders(pagedOrders)
                 .selectedOrderDetail(selectedDetail)
-                .totalOrdersCount(28)
+                .totalOrdersCount(totalItems)
                 .currentPage(currentPage)
                 .totalPages(totalPages)
                 .pageSize(pageSize)
@@ -736,64 +767,130 @@ public class PortfolioService {
 
     @Transactional(readOnly = true)
     public PortfolioOrderDetailDto getOrderDetail(Long orderId, String orderNo, Long userId) {
-        // Image 3 right side panel exact data: ORD250918001
-        List<PortfolioTimelineStepDto> timeline = List.of(
-                PortfolioTimelineStepDto.builder().stepNumber(1).stepName("Order Placed").timestamp("18 Sep 2025, 10:15 AM").status("COMPLETED").isCurrent(false).build(),
-                PortfolioTimelineStepDto.builder().stepNumber(2).stepName("Order Validated").timestamp("18 Sep 2025, 10:15 AM").status("COMPLETED").isCurrent(false).build(),
-                PortfolioTimelineStepDto.builder().stepNumber(3).stepName("Matched with Seller").timestamp("18 Sep 2025, 10:16 AM").status("COMPLETED").isCurrent(false).build(),
-                PortfolioTimelineStepDto.builder().stepNumber(4).stepName("Trade Executed").timestamp("18 Sep 2025, 10:16 AM").status("COMPLETED").isCurrent(false).build(),
-                PortfolioTimelineStepDto.builder().stepNumber(5).stepName("Sent to Escrow").timestamp("18 Sep 2025, 10:17 AM").status("COMPLETED").isCurrent(true).build()
-        );
-
-        if (orderNo != null && !orderNo.isBlank()) {
-            Optional<PortfolioOrderItemDto> match = getOrdersList().stream().filter(o -> o.getOrderNo().equalsIgnoreCase(orderNo)).findFirst();
-            if (match.isPresent()) {
-                PortfolioOrderItemDto m = match.get();
-                return PortfolioOrderDetailDto.builder()
-                        .orderId(m.getOrderId())
-                        .orderNo(m.getOrderNo())
-                        .companyName(m.getCompanyName())
-                        .symbol(m.getSymbol())
-                        .orderSide(m.getOrderSide())
-                        .quantity(m.getQuantity())
-                        .formattedQuantity(m.getFormattedQuantity())
-                        .pricePerShare(m.getPrice())
-                        .formattedPricePerShare(m.getFormattedPrice())
-                        .orderValue(m.getOrderValue())
-                        .formattedOrderValue(m.getFormattedOrderValue())
-                        .orderDateTime(m.getOrderDateTime())
-                        .validity("Day Order")
-                        .executedQuantity("Executed".equalsIgnoreCase(m.getStatus()) ? m.getQuantity() : 0L)
-                        .formattedExecutedQuantity("Executed".equalsIgnoreCase(m.getStatus()) ? m.getFormattedQuantity() : "0")
-                        .averageExecutedPrice(m.getPrice())
-                        .formattedAverageExecutedPrice(m.getFormattedPrice())
-                        .status(m.getStatus())
-                        .settlementRef("SET" + m.getOrderNo().replace("ORD", ""))
-                        .timeline(timeline)
-                        .build();
-            }
+        if (userId == null) {
+            throw new ApiException("Authentication required to load order detail", HttpStatus.UNAUTHORIZED);
         }
 
+        MarketOrder order = null;
+        if (orderId != null) {
+            order = orderRepository.findById(orderId).orElse(null);
+        } else if (orderNo != null && !orderNo.isBlank()) {
+            order = orderRepository.findByOrderNo(orderNo).orElse(null);
+        }
+        if (order == null) {
+            throw new ResourceNotFoundException("Order not found");
+        }
+        if (order.getUserAccount() == null || !userId.equals(order.getUserAccount().getUserId())) {
+            throw new ApiException("You are not authorized to view this order", HttpStatus.FORBIDDEN);
+        }
+        return toOrderDetailDto(order);
+    }
+
+    private PortfolioOrderDetailDto buildOrderDetailSafe(Long orderId, Long userId) {
+        return orderRepository.findById(orderId)
+                .filter(o -> o.getUserAccount() != null && userId.equals(o.getUserAccount().getUserId()))
+                .map(this::toOrderDetailDto)
+                .orElse(null);
+    }
+
+    private boolean isOpenOrderStatus(String rawStatus) {
+        if (rawStatus == null) return false;
+        String s = rawStatus.toUpperCase(Locale.ROOT);
+        return "OPEN".equals(s) || "PENDING".equals(s) || "PARTIAL".equals(s) || "ACTIVE".equals(s);
+    }
+
+    private boolean isExecutedOrderStatus(String rawStatus) {
+        if (rawStatus == null) return false;
+        String s = rawStatus.toUpperCase(Locale.ROOT);
+        return "EXECUTED".equals(s) || "FILLED".equals(s) || "SETTLED".equals(s);
+    }
+
+    private String formatOrderStatusLabel(String rawStatus) {
+        if (rawStatus == null) return "Open";
+        String s = rawStatus.toUpperCase(Locale.ROOT);
+        if (isExecutedOrderStatus(s)) return "Executed";
+        if ("CANCELLED".equals(s)) return "Cancelled";
+        if ("REJECTED".equals(s)) return "Rejected";
+        return "Open";
+    }
+
+    private String formatSharePct(long part, long total) {
+        if (total <= 0) return "0.0000%";
+        return String.format(Locale.ENGLISH, "%.4f%%", (part * 100.0) / total);
+    }
+
+    private PortfolioOrderItemDto toOrderItemDto(MarketOrder o) {
+        long qty = o.getQuantity() != null ? o.getQuantity() : 0L;
+        BigDecimal price = o.getPricePerShare() != null ? o.getPricePerShare().setScale(4, RoundingMode.HALF_UP) : BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP);
+        BigDecimal val = o.getOrderValue() != null ? o.getOrderValue().setScale(4, RoundingMode.HALF_UP) : price.multiply(BigDecimal.valueOf(qty)).setScale(4, RoundingMode.HALF_UP);
+        String sideLabel = "SELL".equalsIgnoreCase(o.getOrderSide()) ? "Sell" : "Buy";
+        String dateTimeLabel = o.getPlacedAt() != null
+                ? o.getPlacedAt().format(DATE_ONLY_FORMATTER) + "\n" + o.getPlacedAt().format(DateTimeFormatter.ofPattern("hh:mm a", Locale.ENGLISH))
+                : "-";
+
+        return PortfolioOrderItemDto.builder()
+                .orderId(o.getOrderId())
+                .orderNo(o.getOrderNo())
+                .companyId(o.getCompany() != null ? o.getCompany().getCompanyId() : null)
+                .companyName(o.getCompany() != null ? o.getCompany().getCompanyName() : "-")
+                .companyCode(o.getCompany() != null ? o.getCompany().getCompanyCode() : "-")
+                .symbol(o.getCompany() != null ? o.getCompany().getSymbol() : "-")
+                .orderSide(sideLabel)
+                .quantity(qty)
+                .formattedQuantity(dataHelper.formatCount(qty))
+                .price(price)
+                .formattedPrice(dataHelper.formatInr(price))
+                .orderValue(val)
+                .formattedOrderValue(dataHelper.formatInr(val))
+                .orderDateTime(dateTimeLabel)
+                .status(formatOrderStatusLabel(o.getStatus()))
+                .build();
+    }
+
+    private PortfolioOrderDetailDto toOrderDetailDto(MarketOrder o) {
+        long qty = o.getQuantity() != null ? o.getQuantity() : 0L;
+        BigDecimal price = o.getPricePerShare() != null ? o.getPricePerShare().setScale(4, RoundingMode.HALF_UP) : BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP);
+        BigDecimal val = o.getOrderValue() != null ? o.getOrderValue().setScale(4, RoundingMode.HALF_UP) : price.multiply(BigDecimal.valueOf(qty)).setScale(4, RoundingMode.HALF_UP);
+        String statusLabel = formatOrderStatusLabel(o.getStatus());
+        boolean executed = "Executed".equalsIgnoreCase(statusLabel);
+        boolean cancelledOrRejected = "Cancelled".equalsIgnoreCase(statusLabel) || "Rejected".equalsIgnoreCase(statusLabel);
+
+        String placedTime = o.getPlacedAt() != null ? o.getPlacedAt().format(DISPLAY_DT_FORMATTER) : "-";
+        String updatedTime = o.getUpdatedAt() != null ? o.getUpdatedAt().format(DISPLAY_DT_FORMATTER) : placedTime;
+        String matchLabel = "SELL".equalsIgnoreCase(o.getOrderSide()) ? "Matched with Buyer" : "Matched with Seller";
+
+        List<PortfolioTimelineStepDto> timeline = List.of(
+                PortfolioTimelineStepDto.builder().stepNumber(1).stepName("Order Placed").timestamp(placedTime).status("COMPLETED").isCurrent(!executed && !cancelledOrRejected).build(),
+                PortfolioTimelineStepDto.builder().stepNumber(2).stepName("Order Validated").timestamp(placedTime).status(cancelledOrRejected ? statusLabel.toUpperCase(Locale.ROOT) : "COMPLETED").isCurrent(false).build(),
+                PortfolioTimelineStepDto.builder().stepNumber(3).stepName(matchLabel).timestamp(executed ? updatedTime : "-").status(executed ? "COMPLETED" : "PENDING").isCurrent(false).build(),
+                PortfolioTimelineStepDto.builder().stepNumber(4).stepName("Trade Executed").timestamp(executed ? updatedTime : "-").status(executed ? "COMPLETED" : "PENDING").isCurrent(false).build(),
+                PortfolioTimelineStepDto.builder().stepNumber(5).stepName("Sent to Escrow").timestamp(executed ? updatedTime : "-").status(executed ? "COMPLETED" : "PENDING").isCurrent(executed).build()
+        );
+
+        String sideLabel = "SELL".equalsIgnoreCase(o.getOrderSide()) ? "Sell" : "Buy";
+        String validityLabel = "GTC".equalsIgnoreCase(o.getValidity()) ? "Good Till Cancelled" : "Day Order";
+        String settlementRef = executed && o.getOrderNo() != null ? "SET" + o.getOrderNo().replace("ORD", "") : "-";
+
         return PortfolioOrderDetailDto.builder()
-                .orderId(1L)
-                .orderNo("ORD250918001")
-                .companyName("Atirath Holdings India Limited")
-                .symbol("ATG-H")
-                .orderSide("Buy")
-                .quantity(1000L)
-                .formattedQuantity("1,000")
-                .pricePerShare(new BigDecimal("230.00"))
-                .formattedPricePerShare("₹ 230.00")
-                .orderValue(new BigDecimal("230000.00"))
-                .formattedOrderValue("₹ 2,30,000")
-                .orderDateTime("18 Sep 2025, 10:15 AM")
-                .validity("Day Order")
-                .executedQuantity(1000L)
-                .formattedExecutedQuantity("1,000")
-                .averageExecutedPrice(new BigDecimal("230.00"))
-                .formattedAverageExecutedPrice("₹ 230.00")
-                .status("Executed")
-                .settlementRef("SET250918001")
+                .orderId(o.getOrderId())
+                .orderNo(o.getOrderNo())
+                .companyName(o.getCompany() != null ? o.getCompany().getCompanyName() : "-")
+                .symbol(o.getCompany() != null ? o.getCompany().getSymbol() : "-")
+                .orderSide(sideLabel)
+                .quantity(qty)
+                .formattedQuantity(dataHelper.formatCount(qty))
+                .pricePerShare(price)
+                .formattedPricePerShare(dataHelper.formatInr(price))
+                .orderValue(val)
+                .formattedOrderValue(dataHelper.formatInr(val))
+                .orderDateTime(placedTime)
+                .validity(validityLabel)
+                .executedQuantity(executed ? qty : 0L)
+                .formattedExecutedQuantity(executed ? dataHelper.formatCount(qty) : "0")
+                .averageExecutedPrice(executed ? price : BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP))
+                .formattedAverageExecutedPrice(executed ? dataHelper.formatInr(price) : "₹ 0")
+                .status(statusLabel)
+                .settlementRef(settlementRef)
                 .timeline(timeline)
                 .build();
     }
@@ -825,9 +922,9 @@ public class PortfolioService {
         PortfolioDataHelper.HoldingSummary summary = dataHelper.aggregateHoldings(rawHoldings);
         BigDecimal totalValue = summary.totalValue();
         BigDecimal investedAmount = summary.investedAmount();
-        BigDecimal unrealizedPnl = totalValue.subtract(investedAmount).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal unrealizedPnl = totalValue.subtract(investedAmount).setScale(4, RoundingMode.HALF_UP);
         BigDecimal unrealizedPct = dataHelper.computePercent(unrealizedPnl, investedAmount);
-        BigDecimal dayPnl = totalValue.subtract(summary.prevTotalValue()).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal dayPnl = totalValue.subtract(summary.prevTotalValue()).setScale(4, RoundingMode.HALF_UP);
         BigDecimal dayPnlPct = dataHelper.computePercent(dayPnl, summary.prevTotalValue());
 
         List<PortfolioSummaryKpiDto> summaryKpis = List.of(
@@ -914,8 +1011,8 @@ public class PortfolioService {
                     .build());
 
             BigDecimal distPct = totalValue.compareTo(BigDecimal.ZERO) > 0
-                    ? ch.currentValue().multiply(new BigDecimal("100")).divide(totalValue, 1, RoundingMode.HALF_UP)
-                    : BigDecimal.ZERO.setScale(1, RoundingMode.HALF_UP);
+                    ? ch.currentValue().multiply(new BigDecimal("100")).divide(totalValue, 4, RoundingMode.HALF_UP)
+                    : BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP);
             valueDistribution.add(PortfolioAllocationSliceDto.builder()
                     .companyId(ch.company().getCompanyId())
                     .companyName(ch.company().getCompanyName())
@@ -927,7 +1024,7 @@ public class PortfolioService {
                     .color(color)
                     .build());
 
-            BigDecimal priceDelta = ch.currentPrice().subtract(ch.previousClose()).setScale(2, RoundingMode.HALF_UP);
+            BigDecimal priceDelta = ch.currentPrice().subtract(ch.previousClose()).setScale(4, RoundingMode.HALF_UP);
             BigDecimal priceDeltaPct = dataHelper.computePercent(priceDelta, ch.previousClose());
             boolean movePositive = priceDelta.compareTo(BigDecimal.ZERO) >= 0;
             daysMovement.add(PortfolioDayMovementDto.builder()
@@ -1058,8 +1155,8 @@ public class PortfolioService {
         for (MarketTrade t : userTrades) {
             boolean isBuy = t.getBuyerUser() != null && userId.equals(t.getBuyerUser().getUserId());
             String typeLabel = isBuy ? "Buy" : "Sell";
-            BigDecimal val = t.getTradeValue() != null ? t.getTradeValue().setScale(2, RoundingMode.HALF_UP) : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
-            BigDecimal price = t.getTradePrice() != null ? t.getTradePrice().setScale(2, RoundingMode.HALF_UP) : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+            BigDecimal val = t.getTradeValue() != null ? t.getTradeValue().setScale(4, RoundingMode.HALF_UP) : BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP);
+            BigDecimal price = t.getTradePrice() != null ? t.getTradePrice().setScale(4, RoundingMode.HALF_UP) : BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP);
             long qty = t.getQuantity() != null ? t.getQuantity() : 0L;
             String rawStatus = t.getStatus() != null ? t.getStatus().toUpperCase(Locale.ROOT) : "EXECUTED";
             boolean cancelled = "REVERSED".equals(rawStatus) || "CANCELLED".equals(rawStatus);
@@ -1112,11 +1209,11 @@ public class PortfolioService {
                     .build());
         }
 
-        totalBuyValue = totalBuyValue.setScale(2, RoundingMode.HALF_UP);
-        totalSellValue = totalSellValue.setScale(2, RoundingMode.HALF_UP);
-        realizedPnl = realizedPnl.setScale(2, RoundingMode.HALF_UP);
+        totalBuyValue = totalBuyValue.setScale(4, RoundingMode.HALF_UP);
+        totalSellValue = totalSellValue.setScale(4, RoundingMode.HALF_UP);
+        realizedPnl = realizedPnl.setScale(4, RoundingMode.HALF_UP);
         BigDecimal realizedPct = dataHelper.computePercent(realizedPnl, totalSellValue.compareTo(BigDecimal.ZERO) > 0 ? totalSellValue : totalBuyValue);
-        int winRatePct = userTrades.isEmpty() ? 0 : (int) Math.round((profitableCount * 100.0) / userTrades.size());
+        double winRatePct = userTrades.isEmpty() ? 0.0 : Math.round((profitableCount * 1000000.0) / userTrades.size()) / 10000.0;
 
         List<PortfolioSummaryKpiDto> summaryKpis = List.of(
                 PortfolioSummaryKpiDto.builder()
@@ -1300,8 +1397,8 @@ public class PortfolioService {
         );
 
         long qty = t.getQuantity() != null ? t.getQuantity() : 0L;
-        BigDecimal price = t.getTradePrice() != null ? t.getTradePrice().setScale(2, RoundingMode.HALF_UP) : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
-        BigDecimal val = t.getTradeValue() != null ? t.getTradeValue().setScale(2, RoundingMode.HALF_UP) : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+        BigDecimal price = t.getTradePrice() != null ? t.getTradePrice().setScale(4, RoundingMode.HALF_UP) : BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP);
+        BigDecimal val = t.getTradeValue() != null ? t.getTradeValue().setScale(4, RoundingMode.HALF_UP) : BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP);
 
         return PortfolioTradeDetailDto.builder()
                 .tradeId(t.getTradeId())
@@ -1337,233 +1434,6 @@ public class PortfolioService {
     }
 
     // =========================================================================
-    // STATIC / SEED DATA PROVIDERS (Match images pixel-perfectly)
-    // =========================================================================
-    private List<PortfolioHoldingItemDto> getHoldingsList() {
-        return List.of(
-                PortfolioHoldingItemDto.builder()
-                        .companyId(1L)
-                        .companyName("Atirath Holdings India Limited")
-                        .companyCode("ATG")
-                        .symbol("ATG-H")
-                        .sharesHeld(3500L)
-                        .formattedSharesHeld("3,500")
-                        .averageAcquisitionPrice(new BigDecimal("150.00"))
-                        .formattedAverageAcquisitionPrice("₹ 150.00")
-                        .currentPrice(new BigDecimal("230.00"))
-                        .formattedCurrentPrice("₹ 230.00")
-                        .currentValue(new BigDecimal("805000.00"))
-                        .formattedCurrentValue("₹ 8,05,000")
-                        .investedValue(new BigDecimal("525000.00"))
-                        .formattedInvestedValue("₹ 5,25,000")
-                        .unrealizedPnl(new BigDecimal("280000.00"))
-                        .formattedUnrealizedPnl("+₹ 2,80,000")
-                        .unrealizedPnlPercentage(new BigDecimal("53.8"))
-                        .formattedUnrealizedPnlPercentage("+53.8%")
-                        .isProfit(true)
-                        .lockedShares(500L)
-                        .formattedLockedShares("500")
-                        .availableShares(3000L)
-                        .formattedAvailableShares("3,000")
-                        .allocationPercentage(new BigDecimal("35.5"))
-                        .formattedAllocationPercentage("35.5%")
-                        .progressBarColor("#10B981")
-                        .build(),
-                PortfolioHoldingItemDto.builder()
-                        .companyId(2L)
-                        .companyName("Atirath Technologies Private Limited")
-                        .companyCode("ATT")
-                        .symbol("ATG-T")
-                        .sharesHeld(2000L)
-                        .formattedSharesHeld("2,000")
-                        .averageAcquisitionPrice(new BigDecimal("120.00"))
-                        .formattedAverageAcquisitionPrice("₹ 120.00")
-                        .currentPrice(new BigDecimal("180.00"))
-                        .formattedCurrentPrice("₹ 180.00")
-                        .currentValue(new BigDecimal("360000.00"))
-                        .formattedCurrentValue("₹ 3,60,000")
-                        .investedValue(new BigDecimal("240000.00"))
-                        .formattedInvestedValue("₹ 2,40,000")
-                        .unrealizedPnl(new BigDecimal("120000.00"))
-                        .formattedUnrealizedPnl("+₹ 1,20,000")
-                        .unrealizedPnlPercentage(new BigDecimal("50.0"))
-                        .formattedUnrealizedPnlPercentage("+50.0%")
-                        .isProfit(true)
-                        .lockedShares(400L)
-                        .formattedLockedShares("400")
-                        .availableShares(1600L)
-                        .formattedAvailableShares("1,600")
-                        .allocationPercentage(new BigDecimal("20.6"))
-                        .formattedAllocationPercentage("20.6%")
-                        .progressBarColor("#3B82F6")
-                        .build(),
-                PortfolioHoldingItemDto.builder()
-                        .companyId(3L)
-                        .companyName("Farm Vantara Private Limited")
-                        .companyCode("FVPL")
-                        .symbol("ATG-FV")
-                        .sharesHeld(1800L)
-                        .formattedSharesHeld("1,800")
-                        .averageAcquisitionPrice(new BigDecimal("100.00"))
-                        .formattedAverageAcquisitionPrice("₹ 100.00")
-                        .currentPrice(new BigDecimal("135.00"))
-                        .formattedCurrentPrice("₹ 135.00")
-                        .currentValue(new BigDecimal("243000.00"))
-                        .formattedCurrentValue("₹ 2,43,000")
-                        .investedValue(new BigDecimal("180000.00"))
-                        .formattedInvestedValue("₹ 1,80,000")
-                        .unrealizedPnl(new BigDecimal("63000.00"))
-                        .formattedUnrealizedPnl("+₹ 63,000")
-                        .unrealizedPnlPercentage(new BigDecimal("35.0"))
-                        .formattedUnrealizedPnlPercentage("+35.0%")
-                        .isProfit(true)
-                        .lockedShares(300L)
-                        .formattedLockedShares("300")
-                        .availableShares(1500L)
-                        .formattedAvailableShares("1,500")
-                        .allocationPercentage(new BigDecimal("15.7"))
-                        .formattedAllocationPercentage("15.7%")
-                        .progressBarColor("#F59E0B")
-                        .build(),
-                PortfolioHoldingItemDto.builder()
-                        .companyId(4L)
-                        .companyName("Tri Energy Battery Private Limited")
-                        .companyCode("TEB")
-                        .symbol("ATG-TEB")
-                        .sharesHeld(1200L)
-                        .formattedSharesHeld("1,200")
-                        .averageAcquisitionPrice(new BigDecimal("200.00"))
-                        .formattedAverageAcquisitionPrice("₹ 200.00")
-                        .currentPrice(new BigDecimal("225.00"))
-                        .formattedCurrentPrice("₹ 225.00")
-                        .currentValue(new BigDecimal("270000.00"))
-                        .formattedCurrentValue("₹ 2,70,000")
-                        .investedValue(new BigDecimal("240000.00"))
-                        .formattedInvestedValue("₹ 2,40,000")
-                        .unrealizedPnl(new BigDecimal("30000.00"))
-                        .formattedUnrealizedPnl("+₹ 30,000")
-                        .unrealizedPnlPercentage(new BigDecimal("12.5"))
-                        .formattedUnrealizedPnlPercentage("+12.5%")
-                        .isProfit(true)
-                        .lockedShares(200L)
-                        .formattedLockedShares("200")
-                        .availableShares(1000L)
-                        .formattedAvailableShares("1,000")
-                        .allocationPercentage(new BigDecimal("10.9"))
-                        .formattedAllocationPercentage("10.9%")
-                        .progressBarColor("#8B5CF6")
-                        .build(),
-                PortfolioHoldingItemDto.builder()
-                        .companyId(5L)
-                        .companyName("Royal One Heating Equipments Pvt Ltd")
-                        .companyCode("ROHE")
-                        .symbol("ATG-ROHE")
-                        .sharesHeld(900L)
-                        .formattedSharesHeld("900")
-                        .averageAcquisitionPrice(new BigDecimal("180.00"))
-                        .formattedAverageAcquisitionPrice("₹ 180.00")
-                        .currentPrice(new BigDecimal("235.00"))
-                        .formattedCurrentPrice("₹ 235.00")
-                        .currentValue(new BigDecimal("211500.00"))
-                        .formattedCurrentValue("₹ 2,11,500")
-                        .investedValue(new BigDecimal("162000.00"))
-                        .formattedInvestedValue("₹ 1,62,000")
-                        .unrealizedPnl(new BigDecimal("49500.00"))
-                        .formattedUnrealizedPnl("+₹ 49,500")
-                        .unrealizedPnlPercentage(new BigDecimal("30.4"))
-                        .formattedUnrealizedPnlPercentage("+30.4%")
-                        .isProfit(true)
-                        .lockedShares(200L)
-                        .formattedLockedShares("200")
-                        .availableShares(700L)
-                        .formattedAvailableShares("700")
-                        .allocationPercentage(new BigDecimal("8.5"))
-                        .formattedAllocationPercentage("8.5%")
-                        .progressBarColor("#EF4444")
-                        .build(),
-                PortfolioHoldingItemDto.builder()
-                        .companyId(6L)
-                        .companyName("CS Interio Private Limited")
-                        .companyCode("CSI")
-                        .symbol("ATG-CSI")
-                        .sharesHeld(600L)
-                        .formattedSharesHeld("600")
-                        .averageAcquisitionPrice(new BigDecimal("160.00"))
-                        .formattedAverageAcquisitionPrice("₹ 160.00")
-                        .currentPrice(new BigDecimal("145.00"))
-                        .formattedCurrentPrice("₹ 145.00")
-                        .currentValue(new BigDecimal("87000.00"))
-                        .formattedCurrentValue("₹ 87,000")
-                        .investedValue(new BigDecimal("96000.00"))
-                        .formattedInvestedValue("₹ 96,000")
-                        .unrealizedPnl(new BigDecimal("-9000.00"))
-                        .formattedUnrealizedPnl("-₹ 9,000")
-                        .unrealizedPnlPercentage(new BigDecimal("-9.4"))
-                        .formattedUnrealizedPnlPercentage("-9.4%")
-                        .isProfit(false)
-                        .lockedShares(150L)
-                        .formattedLockedShares("150")
-                        .availableShares(450L)
-                        .formattedAvailableShares("450")
-                        .allocationPercentage(new BigDecimal("5.8"))
-                        .formattedAllocationPercentage("5.8%")
-                        .progressBarColor("#06B6D4")
-                        .build()
-        );
-    }
-
-    private List<PortfolioAllocationSliceDto> getAllocationData() {
-        return List.of(
-                PortfolioAllocationSliceDto.builder().companyName("Atirath Holdings").percentage(new BigDecimal("35.5")).formattedPercentage("35.5%").value(new BigDecimal("805000.00")).formattedValue("₹ 8,05,000").color("#1E40AF").build(),
-                PortfolioAllocationSliceDto.builder().companyName("Atirath Technologies").percentage(new BigDecimal("20.6")).formattedPercentage("20.6%").value(new BigDecimal("360000.00")).formattedValue("₹ 3,60,000").color("#3B82F6").build(),
-                PortfolioAllocationSliceDto.builder().companyName("Farm Vantara").percentage(new BigDecimal("15.7")).formattedPercentage("15.7%").value(new BigDecimal("243000.00")).formattedValue("₹ 2,43,000").color("#F59E0B").build(),
-                PortfolioAllocationSliceDto.builder().companyName("Tri Energy Battery").percentage(new BigDecimal("10.9")).formattedPercentage("10.9%").value(new BigDecimal("270000.00")).formattedValue("₹ 2,70,000").color("#8B5CF6").build(),
-                PortfolioAllocationSliceDto.builder().companyName("Royal One Heating").percentage(new BigDecimal("8.5")).formattedPercentage("8.5%").value(new BigDecimal("211500.00")).formattedValue("₹ 2,11,500").color("#EF4444").build(),
-                PortfolioAllocationSliceDto.builder().companyName("CS Interio").percentage(new BigDecimal("5.8")).formattedPercentage("5.8%").value(new BigDecimal("87000.00")).formattedValue("₹ 87,000").color("#10B981").build(),
-                PortfolioAllocationSliceDto.builder().companyName("Others").percentage(new BigDecimal("3.0")).formattedPercentage("3.0%").value(new BigDecimal("74400.00")).formattedValue("₹ 74,400").color("#64748B").build()
-        );
-    }
-
-    private List<PortfolioTrendPointDto> getTrendData(String period) {
-        return List.of(
-                PortfolioTrendPointDto.builder().period("Mar 2025").date("2025-03-31").value(new BigDecimal("1120000.00")).formattedValue("₹ 11.2L").isCurrent(false).build(),
-                PortfolioTrendPointDto.builder().period("Apr 2025").date("2025-04-30").value(new BigDecimal("1350000.00")).formattedValue("₹ 13.5L").isCurrent(false).build(),
-                PortfolioTrendPointDto.builder().period("May 2025").date("2025-05-31").value(new BigDecimal("1510000.00")).formattedValue("₹ 15.1L").isCurrent(false).build(),
-                PortfolioTrendPointDto.builder().period("Jun 2025").date("2025-06-30").value(new BigDecimal("1680000.00")).formattedValue("₹ 16.8L").isCurrent(false).build(),
-                PortfolioTrendPointDto.builder().period("Jul 2025").date("2025-07-31").value(new BigDecimal("1920000.00")).formattedValue("₹ 19.2L").isCurrent(false).build(),
-                PortfolioTrendPointDto.builder().period("Aug 2025").date("2025-08-31").value(new BigDecimal("2240000.00")).formattedValue("₹ 22.4L").isCurrent(false).build(),
-                PortfolioTrendPointDto.builder().period("18 Sep 2025").date("2025-09-18").value(new BigDecimal("2480000.00")).formattedValue("₹ 24,80,000").isCurrent(true).build()
-        );
-    }
-
-    private List<PortfolioTrendPointDto> getPositionTrendData() {
-        return List.of(
-                PortfolioTrendPointDto.builder().period("Mar 2025").date("2025-03-31").value(new BigDecimal("210000.00")).formattedValue("₹ 2.1L").isCurrent(false).build(),
-                PortfolioTrendPointDto.builder().period("Apr 2025").date("2025-04-30").value(new BigDecimal("350000.00")).formattedValue("₹ 3.5L").isCurrent(false).build(),
-                PortfolioTrendPointDto.builder().period("May 2025").date("2025-05-31").value(new BigDecimal("480000.00")).formattedValue("₹ 4.8L").isCurrent(false).build(),
-                PortfolioTrendPointDto.builder().period("Jun 2025").date("2025-06-30").value(new BigDecimal("520000.00")).formattedValue("₹ 5.2L").isCurrent(false).build(),
-                PortfolioTrendPointDto.builder().period("Jul 2025").date("2025-07-31").value(new BigDecimal("690000.00")).formattedValue("₹ 6.9L").isCurrent(false).build(),
-                PortfolioTrendPointDto.builder().period("Aug 2025").date("2025-08-31").value(new BigDecimal("780000.00")).formattedValue("₹ 7.8L").isCurrent(false).build(),
-                PortfolioTrendPointDto.builder().period("18 Sep 2025").date("2025-09-18").value(new BigDecimal("867500.00")).formattedValue("₹ 8,67,500").isCurrent(true).build()
-        );
-    }
-
-    private List<PortfolioOrderItemDto> getOrdersList() {
-        return List.of(
-                PortfolioOrderItemDto.builder().orderId(1L).orderNo("ORD250918001").companyId(1L).companyName("Atirath Holdings India Limited").companyCode("ATG").symbol("ATG-H").orderSide("Buy").quantity(1000L).formattedQuantity("1,000").price(new BigDecimal("230.00")).formattedPrice("230.00").orderValue(new BigDecimal("230000.00")).formattedOrderValue("2,30,000").orderDateTime("18 Sep 2025\n10:15 AM").status("Executed").build(),
-                PortfolioOrderItemDto.builder().orderId(2L).orderNo("ORD250917006").companyId(6L).companyName("CS Interio Private Limited").companyCode("CSI").symbol("ATG-CSI").orderSide("Sell").quantity(500L).formattedQuantity("500").price(new BigDecimal("145.00")).formattedPrice("145.00").orderValue(new BigDecimal("72500.00")).formattedOrderValue("72,500").orderDateTime("17 Sep 2025\n04:32 PM").status("Open").build(),
-                PortfolioOrderItemDto.builder().orderId(3L).orderNo("ORD250917005").companyId(3L).companyName("Farm Vantara Private Limited").companyCode("FVPL").symbol("ATG-FV").orderSide("Buy").quantity(750L).formattedQuantity("750").price(new BigDecimal("135.00")).formattedPrice("135.00").orderValue(new BigDecimal("101250.00")).formattedOrderValue("1,01,250").orderDateTime("17 Sep 2025\n11:20 AM").status("Executed").build(),
-                PortfolioOrderItemDto.builder().orderId(4L).orderNo("ORD250916004").companyId(2L).companyName("Atirath Technologies Private Limited").companyCode("ATT").symbol("ATG-T").orderSide("Sell").quantity(1200L).formattedQuantity("1,200").price(new BigDecimal("180.00")).formattedPrice("180.00").orderValue(new BigDecimal("216000.00")).formattedOrderValue("2,16,000").orderDateTime("16 Sep 2025\n02:45 PM").status("Cancelled").build(),
-                PortfolioOrderItemDto.builder().orderId(5L).orderNo("ORD250915003").companyId(4L).companyName("Tri Energy Battery Private Limited").companyCode("TEB").symbol("ATG-TEB").orderSide("Buy").quantity(600L).formattedQuantity("600").price(new BigDecimal("225.00")).formattedPrice("225.00").orderValue(new BigDecimal("135000.00")).formattedOrderValue("1,35,000").orderDateTime("15 Sep 2025\n12:10 PM").status("Executed").build(),
-                PortfolioOrderItemDto.builder().orderId(6L).orderNo("ORD250915002").companyId(5L).companyName("Royal One Heating Equipments Pvt Ltd").companyCode("ROHE").symbol("ATG-ROHE").orderSide("Buy").quantity(400L).formattedQuantity("400").price(new BigDecimal("235.00")).formattedPrice("235.00").orderValue(new BigDecimal("94000.00")).formattedOrderValue("94,000").orderDateTime("15 Sep 2025\n11:35 AM").status("Rejected").build(),
-                PortfolioOrderItemDto.builder().orderId(7L).orderNo("ORD250914001").companyId(1L).companyName("Atirath Holdings India Limited").companyCode("ATG").symbol("ATG-H").orderSide("Sell").quantity(800L).formattedQuantity("800").price(new BigDecimal("240.00")).formattedPrice("240.00").orderValue(new BigDecimal("192000.00")).formattedOrderValue("1,92,000").orderDateTime("14 Sep 2025\n03:20 PM").status("Executed").build(),
-                PortfolioOrderItemDto.builder().orderId(8L).orderNo("ORD250913008").companyId(6L).companyName("CS Interio Private Limited").companyCode("CSI").symbol("ATG-CSI").orderSide("Buy").quantity(1000L).formattedQuantity("1,000").price(new BigDecimal("160.00")).formattedPrice("160.00").orderValue(new BigDecimal("160000.00")).formattedOrderValue("1,60,000").orderDateTime("13 Sep 2025\n10:05 AM").status("Open").build(),
-                PortfolioOrderItemDto.builder().orderId(9L).orderNo("ORD250912007").companyId(3L).companyName("Farm Vantara Private Limited").companyCode("FVPL").symbol("ATG-FV").orderSide("Sell").quantity(300L).formattedQuantity("300").price(new BigDecimal("140.00")).formattedPrice("140.00").orderValue(new BigDecimal("42000.00")).formattedOrderValue("42,000").orderDateTime("12 Sep 2025\n04:18 PM").status("Executed").build(),
-                PortfolioOrderItemDto.builder().orderId(10L).orderNo("ORD250911006").companyId(2L).companyName("Atirath Technologies Private Limited").companyCode("ATT").symbol("ATG-T").orderSide("Buy").quantity(500L).formattedQuantity("500").price(new BigDecimal("175.00")).formattedPrice("175.00").orderValue(new BigDecimal("87500.00")).formattedOrderValue("87,500").orderDateTime("11 Sep 2025\n01:25 PM").status("Executed").build()
-        );
-    }
-
-    // =========================================================================
     // 6. PORTFOLIO ANALYTICS (Real Per-User DB Aggregation)
     // =========================================================================
     @Transactional(readOnly = true)
@@ -1586,7 +1456,7 @@ public class PortfolioService {
 
         BigDecimal totalValue = summary.totalValue();
         BigDecimal investedAmount = summary.investedAmount();
-        BigDecimal unrealizedPnl = totalValue.subtract(investedAmount).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal unrealizedPnl = totalValue.subtract(investedAmount).setScale(4, RoundingMode.HALF_UP);
         BigDecimal dayChange = totalValue.subtract(summary.prevTotalValue());
         BigDecimal dayChangePct = dataHelper.computePercent(dayChange, summary.prevTotalValue());
         BigDecimal unrealizedPct = dataHelper.computePercent(unrealizedPnl, investedAmount);
@@ -1606,9 +1476,9 @@ public class PortfolioService {
                 realizedPnl = realizedPnl.add(t.getTradePrice().subtract(cost).multiply(BigDecimal.valueOf(t.getQuantity())));
             }
         }
-        realizedPnl = realizedPnl.setScale(2, RoundingMode.HALF_UP);
+        realizedPnl = realizedPnl.setScale(4, RoundingMode.HALF_UP);
         BigDecimal realizedPct = dataHelper.computePercent(realizedPnl, investedAmount);
-        BigDecimal totalCombinedPnl = unrealizedPnl.add(realizedPnl).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal totalCombinedPnl = unrealizedPnl.add(realizedPnl).setScale(4, RoundingMode.HALF_UP);
         BigDecimal totalReturnPct = dataHelper.computePercent(totalCombinedPnl, investedAmount);
 
         List<PortfolioSummaryKpiDto> summaryKpis = List.of(
@@ -1652,8 +1522,8 @@ public class PortfolioService {
             PortfolioDataHelper.ComputedHolding ch = summary.holdings().get(i);
             String color = PortfolioDataHelper.CHART_COLORS.get(i % PortfolioDataHelper.CHART_COLORS.size());
             BigDecimal pct = totalValue.compareTo(BigDecimal.ZERO) > 0
-                    ? ch.currentValue().multiply(new BigDecimal("100")).divide(totalValue, 1, RoundingMode.HALF_UP)
-                    : BigDecimal.ZERO.setScale(1, RoundingMode.HALF_UP);
+                    ? ch.currentValue().multiply(new BigDecimal("100")).divide(totalValue, 4, RoundingMode.HALF_UP)
+                    : BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP);
 
             byCompany.add(PortfolioAllocationSliceDto.builder()
                     .companyId(ch.company().getCompanyId())
@@ -1692,8 +1562,8 @@ public class PortfolioService {
         int sIdx = 0;
         for (Map.Entry<String, BigDecimal> e : sectorTotals.entrySet()) {
             BigDecimal pct = totalValue.compareTo(BigDecimal.ZERO) > 0
-                    ? e.getValue().multiply(new BigDecimal("100")).divide(totalValue, 1, RoundingMode.HALF_UP)
-                    : BigDecimal.ZERO.setScale(1, RoundingMode.HALF_UP);
+                    ? e.getValue().multiply(new BigDecimal("100")).divide(totalValue, 4, RoundingMode.HALF_UP)
+                    : BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP);
             bySector.add(PortfolioAllocationSliceDto.builder()
                     .companyName(e.getKey())
                     .percentage(pct).formattedPercentage(pct.toPlainString() + "%")
@@ -1707,15 +1577,15 @@ public class PortfolioService {
         BigDecimal escrowAvail = escrowAcc != null && escrowAcc.getAvailableBalance() != null ? escrowAcc.getAvailableBalance() : BigDecimal.ZERO;
         BigDecimal escrowBlocked = escrowAcc != null && escrowAcc.getBlockedBalance() != null ? escrowAcc.getBlockedBalance() : BigDecimal.ZERO;
 
-        availableEquityVal = availableEquityVal.setScale(2, RoundingMode.HALF_UP);
-        lockedEquityVal = lockedEquityVal.setScale(2, RoundingMode.HALF_UP);
+        availableEquityVal = availableEquityVal.setScale(4, RoundingMode.HALF_UP);
+        lockedEquityVal = lockedEquityVal.setScale(4, RoundingMode.HALF_UP);
 
         List<PortfolioAllocationSliceDto> byType = new ArrayList<>();
         if (totalValue.compareTo(BigDecimal.ZERO) > 0) {
-            BigDecimal availPct = availableEquityVal.multiply(new BigDecimal("100")).divide(totalValue, 1, RoundingMode.HALF_UP);
+            BigDecimal availPct = availableEquityVal.multiply(new BigDecimal("100")).divide(totalValue, 4, RoundingMode.HALF_UP);
             byType.add(PortfolioAllocationSliceDto.builder().companyName("Direct Equity (Available)").percentage(availPct).formattedPercentage(availPct.toPlainString() + "%").value(availableEquityVal).formattedValue(dataHelper.formatInr(availableEquityVal)).color("#1E40AF").build());
             if (lockedEquityVal.compareTo(BigDecimal.ZERO) > 0) {
-                BigDecimal lockPct = lockedEquityVal.multiply(new BigDecimal("100")).divide(totalValue, 1, RoundingMode.HALF_UP);
+                BigDecimal lockPct = lockedEquityVal.multiply(new BigDecimal("100")).divide(totalValue, 4, RoundingMode.HALF_UP);
                 byType.add(PortfolioAllocationSliceDto.builder().companyName("Escrow Locked Equity").percentage(lockPct).formattedPercentage(lockPct.toPlainString() + "%").value(lockedEquityVal).formattedValue(dataHelper.formatInr(lockedEquityVal)).color("#F59E0B").build());
             }
         }
@@ -1723,10 +1593,10 @@ public class PortfolioService {
         BigDecimal totalAllAssets = availableEquityVal.add(lockedEquityVal).add(escrowBlocked).add(escrowAvail);
         List<PortfolioAllocationSliceDto> assetTypeAlloc = new ArrayList<>();
         if (totalAllAssets.compareTo(BigDecimal.ZERO) > 0) {
-            BigDecimal eqPct = availableEquityVal.multiply(new BigDecimal("100")).divide(totalAllAssets, 1, RoundingMode.HALF_UP);
-            BigDecimal lkPct = lockedEquityVal.multiply(new BigDecimal("100")).divide(totalAllAssets, 1, RoundingMode.HALF_UP);
-            BigDecimal blPct = escrowBlocked.multiply(new BigDecimal("100")).divide(totalAllAssets, 1, RoundingMode.HALF_UP);
-            BigDecimal avPct = escrowAvail.multiply(new BigDecimal("100")).divide(totalAllAssets, 1, RoundingMode.HALF_UP);
+            BigDecimal eqPct = availableEquityVal.multiply(new BigDecimal("100")).divide(totalAllAssets, 4, RoundingMode.HALF_UP);
+            BigDecimal lkPct = lockedEquityVal.multiply(new BigDecimal("100")).divide(totalAllAssets, 4, RoundingMode.HALF_UP);
+            BigDecimal blPct = escrowBlocked.multiply(new BigDecimal("100")).divide(totalAllAssets, 4, RoundingMode.HALF_UP);
+            BigDecimal avPct = escrowAvail.multiply(new BigDecimal("100")).divide(totalAllAssets, 4, RoundingMode.HALF_UP);
             assetTypeAlloc.add(PortfolioAllocationSliceDto.builder().companyName("Available Equity").percentage(eqPct).formattedPercentage(eqPct.toPlainString() + "%").value(availableEquityVal).formattedValue(dataHelper.formatInr(availableEquityVal)).color("#1E40AF").build());
             assetTypeAlloc.add(PortfolioAllocationSliceDto.builder().companyName("Locked Shares").percentage(lkPct).formattedPercentage(lkPct.toPlainString() + "%").value(lockedEquityVal).formattedValue(dataHelper.formatInr(lockedEquityVal)).color("#10B981").build());
             assetTypeAlloc.add(PortfolioAllocationSliceDto.builder().companyName("Escrow Blocked").percentage(blPct).formattedPercentage(blPct.toPlainString() + "%").value(escrowBlocked).formattedValue(dataHelper.formatInr(escrowBlocked)).color("#8B5CF6").build());
@@ -1763,14 +1633,14 @@ public class PortfolioService {
                 .totalReturn(totalReturnPct).formattedTotalReturn(totalReturnPct.toPlainString() + "%")
                 .annualizedReturn(annualizedReturn).formattedAnnualizedReturn(annualizedReturn.toPlainString() + "%")
                 .priceAppreciation(unrealizedPct).formattedPriceAppreciation(unrealizedPct.toPlainString() + "%")
-                .dividendReturn(BigDecimal.ZERO.setScale(1, RoundingMode.HALF_UP)).formattedDividendReturn("0.0%")
+                .dividendReturn(BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP)).formattedDividendReturn("0.0000%")
                 .build();
 
         List<PortfolioPriceMoverDto> allMovers = new ArrayList<>();
         for (MarketCompany comp : companyRepository.findByStatusOrderByCompanyNameAsc("ACTIVE")) {
             PortfolioDataHelper.PriceQuote q = dataHelper.resolvePriceQuote(comp, BigDecimal.ZERO);
             if (q.currentPrice().compareTo(BigDecimal.ZERO) <= 0) continue;
-            BigDecimal chg = q.currentPrice().subtract(q.previousClose()).setScale(2, RoundingMode.HALF_UP);
+            BigDecimal chg = q.currentPrice().subtract(q.previousClose()).setScale(4, RoundingMode.HALF_UP);
             BigDecimal chgPct = dataHelper.computePercent(chg, q.previousClose());
             boolean isGainer = chg.compareTo(BigDecimal.ZERO) >= 0;
             allMovers.add(PortfolioPriceMoverDto.builder()
@@ -1805,7 +1675,7 @@ public class PortfolioService {
             best.ifPresent(b -> keyInsights.add(b.company().getCompanyName() + " is your best performing investment (" + dataHelper.formatSignedPercent(b.pnlPercentage()) + ")."));
             if (summary.holdings().size() >= 2 && totalValue.compareTo(BigDecimal.ZERO) > 0) {
                 BigDecimal topTwo = summary.holdings().get(0).currentValue().add(summary.holdings().get(1).currentValue());
-                BigDecimal concPct = topTwo.multiply(new BigDecimal("100")).divide(totalValue, 1, RoundingMode.HALF_UP);
+                BigDecimal concPct = topTwo.multiply(new BigDecimal("100")).divide(totalValue, 4, RoundingMode.HALF_UP);
                 keyInsights.add("Top 2 holdings account for " + concPct.toPlainString() + "% of your portfolio value.");
             }
             Optional<PortfolioDataHelper.ComputedHolding> worst = summary.holdings().stream().min(Comparator.comparing(PortfolioDataHelper.ComputedHolding::pnlPercentage));
@@ -1929,9 +1799,9 @@ public class PortfolioService {
 
         for (PortfolioDataHelper.ComputedHolding ch : filteredHoldings) {
             Long cid = ch.company().getCompanyId();
-            BigDecimal compRealized = realizedByCompany.getOrDefault(cid, BigDecimal.ZERO).setScale(2, RoundingMode.HALF_UP);
-            BigDecimal compUnrealized = ch.pnl().setScale(2, RoundingMode.HALF_UP);
-            BigDecimal compTotalPnl = compRealized.add(compUnrealized).setScale(2, RoundingMode.HALF_UP);
+            BigDecimal compRealized = realizedByCompany.getOrDefault(cid, BigDecimal.ZERO).setScale(4, RoundingMode.HALF_UP);
+            BigDecimal compUnrealized = ch.pnl().setScale(4, RoundingMode.HALF_UP);
+            BigDecimal compTotalPnl = compRealized.add(compUnrealized).setScale(4, RoundingMode.HALF_UP);
             BigDecimal retPct = dataHelper.computePercent(compTotalPnl, ch.investedValue());
 
             totalInvestment = totalInvestment.add(ch.investedValue());
@@ -1977,11 +1847,11 @@ public class PortfolioService {
             companyPnlList = new ArrayList<>();
             for (Map.Entry<String, BigDecimal[]> entry : sectorAgg.entrySet()) {
                 BigDecimal[] arr = entry.getValue();
-                BigDecimal inv = arr[0].setScale(2, RoundingMode.HALF_UP);
-                BigDecimal cur = arr[1].setScale(2, RoundingMode.HALF_UP);
-                BigDecimal rel = arr[2].setScale(2, RoundingMode.HALF_UP);
-                BigDecimal unrel = arr[3].setScale(2, RoundingMode.HALF_UP);
-                BigDecimal tot = rel.add(unrel).setScale(2, RoundingMode.HALF_UP);
+                BigDecimal inv = arr[0].setScale(4, RoundingMode.HALF_UP);
+                BigDecimal cur = arr[1].setScale(4, RoundingMode.HALF_UP);
+                BigDecimal rel = arr[2].setScale(4, RoundingMode.HALF_UP);
+                BigDecimal unrel = arr[3].setScale(4, RoundingMode.HALF_UP);
+                BigDecimal tot = rel.add(unrel).setScale(4, RoundingMode.HALF_UP);
                 BigDecimal ret = dataHelper.computePercent(tot, inv);
                 companyPnlList.add(PortfolioCompanyPnlRowDto.builder()
                         .companyName(entry.getKey())
@@ -2005,11 +1875,11 @@ public class PortfolioService {
                     .toList();
         }
 
-        totalInvestment = totalInvestment.setScale(2, RoundingMode.HALF_UP);
-        currentValue = currentValue.setScale(2, RoundingMode.HALF_UP);
-        realizedPnl = realizedPnl.setScale(2, RoundingMode.HALF_UP);
-        unrealizedPnl = unrealizedPnl.setScale(2, RoundingMode.HALF_UP);
-        BigDecimal totalPnl = realizedPnl.add(unrealizedPnl).setScale(2, RoundingMode.HALF_UP);
+        totalInvestment = totalInvestment.setScale(4, RoundingMode.HALF_UP);
+        currentValue = currentValue.setScale(4, RoundingMode.HALF_UP);
+        realizedPnl = realizedPnl.setScale(4, RoundingMode.HALF_UP);
+        unrealizedPnl = unrealizedPnl.setScale(4, RoundingMode.HALF_UP);
+        BigDecimal totalPnl = realizedPnl.add(unrealizedPnl).setScale(4, RoundingMode.HALF_UP);
         BigDecimal totalRetPct = dataHelper.computePercent(totalPnl, totalInvestment);
         BigDecimal realizedRetPct = dataHelper.computePercent(realizedPnl, totalInvestment);
         BigDecimal unrealizedRetPct = dataHelper.computePercent(unrealizedPnl, totalInvestment);
@@ -2049,15 +1919,15 @@ public class PortfolioService {
             BigDecimal runningRealized = BigDecimal.ZERO;
             YearMonth currentYm = YearMonth.from(now);
             for (PortfolioDataHelper.TrendSnapshot snap : perfSeries) {
-                BigDecimal unrel = snap.value().subtract(totalInvestment).setScale(2, RoundingMode.HALF_UP);
+                BigDecimal unrel = snap.value().subtract(totalInvestment).setScale(4, RoundingMode.HALF_UP);
                 YearMonth snapYm = currentYm;
                 try {
                     snapYm = YearMonth.from(LocalDate.parse(snap.dateIso()));
                 } catch (Exception ignored) {}
                 BigDecimal rel = realizedByMonth.getOrDefault(snapYm, BigDecimal.ZERO);
                 runningRealized = runningRealized.add(rel);
-                BigDecimal relVal = snap.isCurrent() ? realizedPnl : runningRealized.setScale(2, RoundingMode.HALF_UP);
-                BigDecimal totVal = relVal.add(unrel).setScale(2, RoundingMode.HALF_UP);
+                BigDecimal relVal = snap.isCurrent() ? realizedPnl : runningRealized.setScale(4, RoundingMode.HALF_UP);
+                BigDecimal totVal = relVal.add(unrel).setScale(4, RoundingMode.HALF_UP);
                 pnlTrend.add(PortfolioPnlTrendPointDto.builder()
                         .month(snap.label())
                         .realizedPnl(relVal).formattedRealizedPnl(dataHelper.formatSignedInr(relVal))
@@ -2078,7 +1948,7 @@ public class PortfolioService {
                     .filter(w -> w.pnl().compareTo(BigDecimal.ZERO) < 0)
                     .ifPresent(w -> keyInsights.add(w.company().getCompanyName() + " is underperforming (" + dataHelper.formatSignedPercent(w.pnlPercentage()) + "). Review your position."));
             if (totalPnl.compareTo(BigDecimal.ZERO) > 0) {
-                BigDecimal unrelShare = unrealizedPnl.multiply(new BigDecimal("100")).divide(totalPnl, 0, RoundingMode.HALF_UP);
+                BigDecimal unrelShare = unrealizedPnl.multiply(new BigDecimal("100")).divide(totalPnl, 4, RoundingMode.HALF_UP);
                 keyInsights.add(unrelShare.toPlainString() + "% of your total gains are unrealized.");
             }
             keyInsights.add("Your holdings span " + filteredHoldings.size() + (filteredHoldings.size() == 1 ? " company" : " companies") + " across " + sectorAgg.size() + (sectorAgg.size() == 1 ? " sector." : " sectors."));
@@ -2121,7 +1991,7 @@ public class PortfolioService {
 
         BigDecimal totalInvestment = summary.investedAmount();
         BigDecimal currentValue = summary.totalValue();
-        BigDecimal unrealizedPnl = currentValue.subtract(totalInvestment).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal unrealizedPnl = currentValue.subtract(totalInvestment).setScale(4, RoundingMode.HALF_UP);
         BigDecimal unrealizedPct = dataHelper.computePercent(unrealizedPnl, totalInvestment);
         long totalSharesOwned = summary.totalShares();
 
@@ -2132,12 +2002,12 @@ public class PortfolioService {
         }
         BigDecimal totalOwnershipPct = totalIssuedAcrossHeld > 0
                 ? BigDecimal.valueOf(totalSharesOwned).multiply(new BigDecimal("100"))
-                        .divide(BigDecimal.valueOf(totalIssuedAcrossHeld), 2, RoundingMode.HALF_UP)
-                : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+                        .divide(BigDecimal.valueOf(totalIssuedAcrossHeld), 4, RoundingMode.HALF_UP)
+                : BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP);
 
         BigDecimal weightedAvgPrice = totalSharesOwned > 0
-                ? totalInvestment.divide(BigDecimal.valueOf(totalSharesOwned), 2, RoundingMode.HALF_UP)
-                : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+                ? totalInvestment.divide(BigDecimal.valueOf(totalSharesOwned), 4, RoundingMode.HALF_UP)
+                : BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP);
 
         List<PortfolioSummaryKpiDto> summaryKpis = List.of(
                 PortfolioSummaryKpiDto.builder().id("total_companies").title("Total Companies").count((long) summary.holdings().size()).formattedCount(dataHelper.formatCount(summary.holdings().size())).comparisonLabel("Group Companies").icon("layers").build(),
@@ -2166,14 +2036,14 @@ public class PortfolioService {
 
             long issued = comp.getIssuedShares() != null ? comp.getIssuedShares() : 0L;
             BigDecimal compOwnPct = issued > 0
-                    ? BigDecimal.valueOf(ch.shares()).multiply(new BigDecimal("100")).divide(BigDecimal.valueOf(issued), 2, RoundingMode.HALF_UP)
+                    ? BigDecimal.valueOf(ch.shares()).multiply(new BigDecimal("100")).divide(BigDecimal.valueOf(issued), 4, RoundingMode.HALF_UP)
                     : (totalSharesOwned > 0
-                            ? BigDecimal.valueOf(ch.shares()).multiply(new BigDecimal("100")).divide(BigDecimal.valueOf(totalSharesOwned), 2, RoundingMode.HALF_UP)
-                            : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP));
+                            ? BigDecimal.valueOf(ch.shares()).multiply(new BigDecimal("100")).divide(BigDecimal.valueOf(totalSharesOwned), 4, RoundingMode.HALF_UP)
+                            : BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP));
 
             BigDecimal shareDistPct = totalSharesOwned > 0
-                    ? BigDecimal.valueOf(ch.shares()).multiply(new BigDecimal("100")).divide(BigDecimal.valueOf(totalSharesOwned), 1, RoundingMode.HALF_UP)
-                    : BigDecimal.ZERO.setScale(1, RoundingMode.HALF_UP);
+                    ? BigDecimal.valueOf(ch.shares()).multiply(new BigDecimal("100")).divide(BigDecimal.valueOf(totalSharesOwned), 4, RoundingMode.HALF_UP)
+                    : BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP);
 
             ownershipDistribution.add(PortfolioAllocationSliceDto.builder()
                     .companyId(comp.getCompanyId())
@@ -2235,13 +2105,13 @@ public class PortfolioService {
         if ("Sector-wise".equalsIgnoreCase(activeTab)) {
             for (Map.Entry<String, List<PortfolioDataHelper.ComputedHolding>> entry : groupedBySector.entrySet()) {
                 long secShares = entry.getValue().stream().mapToLong(PortfolioDataHelper.ComputedHolding::shares).sum();
-                BigDecimal secInv = entry.getValue().stream().map(PortfolioDataHelper.ComputedHolding::investedValue).reduce(BigDecimal.ZERO, BigDecimal::add).setScale(2, RoundingMode.HALF_UP);
-                BigDecimal secCur = entry.getValue().stream().map(PortfolioDataHelper.ComputedHolding::currentValue).reduce(BigDecimal.ZERO, BigDecimal::add).setScale(2, RoundingMode.HALF_UP);
-                BigDecimal secPnl = secCur.subtract(secInv).setScale(2, RoundingMode.HALF_UP);
+                BigDecimal secInv = entry.getValue().stream().map(PortfolioDataHelper.ComputedHolding::investedValue).reduce(BigDecimal.ZERO, BigDecimal::add).setScale(4, RoundingMode.HALF_UP);
+                BigDecimal secCur = entry.getValue().stream().map(PortfolioDataHelper.ComputedHolding::currentValue).reduce(BigDecimal.ZERO, BigDecimal::add).setScale(4, RoundingMode.HALF_UP);
+                BigDecimal secPnl = secCur.subtract(secInv).setScale(4, RoundingMode.HALF_UP);
                 BigDecimal secRet = dataHelper.computePercent(secPnl, secInv);
-                BigDecimal secAvg = secShares > 0 ? secInv.divide(BigDecimal.valueOf(secShares), 2, RoundingMode.HALF_UP) : BigDecimal.ZERO;
-                BigDecimal secCurPrice = secShares > 0 ? secCur.divide(BigDecimal.valueOf(secShares), 2, RoundingMode.HALF_UP) : BigDecimal.ZERO;
-                BigDecimal secPct = totalSharesOwned > 0 ? BigDecimal.valueOf(secShares).multiply(new BigDecimal("100")).divide(BigDecimal.valueOf(totalSharesOwned), 2, RoundingMode.HALF_UP) : BigDecimal.ZERO;
+                BigDecimal secAvg = secShares > 0 ? secInv.divide(BigDecimal.valueOf(secShares), 4, RoundingMode.HALF_UP) : BigDecimal.ZERO;
+                BigDecimal secCurPrice = secShares > 0 ? secCur.divide(BigDecimal.valueOf(secShares), 4, RoundingMode.HALF_UP) : BigDecimal.ZERO;
+                BigDecimal secPct = totalSharesOwned > 0 ? BigDecimal.valueOf(secShares).multiply(new BigDecimal("100")).divide(BigDecimal.valueOf(totalSharesOwned), 4, RoundingMode.HALF_UP) : BigDecimal.ZERO;
 
                 rows.add(PortfolioCompanyOwnershipRowDto.builder()
                         .companyName(entry.getKey())
@@ -2259,38 +2129,38 @@ public class PortfolioService {
             }
         } else if ("Share Class-wise".equalsIgnoreCase(activeTab)) {
             if (totalAvailable > 0) {
-                BigDecimal p = availCur.subtract(availInv).setScale(2, RoundingMode.HALF_UP);
+                BigDecimal p = availCur.subtract(availInv).setScale(4, RoundingMode.HALF_UP);
                 BigDecimal rp = dataHelper.computePercent(p, availInv);
-                BigDecimal pct = totalSharesOwned > 0 ? BigDecimal.valueOf(totalAvailable).multiply(new BigDecimal("100")).divide(BigDecimal.valueOf(totalSharesOwned), 2, RoundingMode.HALF_UP) : BigDecimal.ZERO;
+                BigDecimal pct = totalSharesOwned > 0 ? BigDecimal.valueOf(totalAvailable).multiply(new BigDecimal("100")).divide(BigDecimal.valueOf(totalSharesOwned), 4, RoundingMode.HALF_UP) : BigDecimal.ZERO;
                 rows.add(PortfolioCompanyOwnershipRowDto.builder()
                         .companyName("Free / Available Equity Shares").companyCode("FREE")
                         .totalSharesOwned(totalAvailable).formattedTotalSharesOwned(dataHelper.formatCount(totalAvailable))
                         .ownershipPercentage(pct).formattedOwnershipPercentage(pct.toPlainString() + "%")
-                        .averagePrice(availInv.divide(BigDecimal.valueOf(totalAvailable), 2, RoundingMode.HALF_UP))
-                        .formattedAveragePrice(dataHelper.formatInr(availInv.divide(BigDecimal.valueOf(totalAvailable), 2, RoundingMode.HALF_UP)))
-                        .totalInvestment(availInv.setScale(2, RoundingMode.HALF_UP)).formattedTotalInvestment(dataHelper.formatInr(availInv))
-                        .currentPrice(availCur.divide(BigDecimal.valueOf(totalAvailable), 2, RoundingMode.HALF_UP))
-                        .formattedCurrentPrice(dataHelper.formatInr(availCur.divide(BigDecimal.valueOf(totalAvailable), 2, RoundingMode.HALF_UP)))
-                        .currentValue(availCur.setScale(2, RoundingMode.HALF_UP)).formattedCurrentValue(dataHelper.formatInr(availCur))
+                        .averagePrice(availInv.divide(BigDecimal.valueOf(totalAvailable), 4, RoundingMode.HALF_UP))
+                        .formattedAveragePrice(dataHelper.formatInr(availInv.divide(BigDecimal.valueOf(totalAvailable), 4, RoundingMode.HALF_UP)))
+                        .totalInvestment(availInv.setScale(4, RoundingMode.HALF_UP)).formattedTotalInvestment(dataHelper.formatInr(availInv))
+                        .currentPrice(availCur.divide(BigDecimal.valueOf(totalAvailable), 4, RoundingMode.HALF_UP))
+                        .formattedCurrentPrice(dataHelper.formatInr(availCur.divide(BigDecimal.valueOf(totalAvailable), 4, RoundingMode.HALF_UP)))
+                        .currentValue(availCur.setScale(4, RoundingMode.HALF_UP)).formattedCurrentValue(dataHelper.formatInr(availCur))
                         .unrealizedPnl(p).formattedUnrealizedPnl(dataHelper.formatSignedInr(p))
                         .unrealizedPnlPercentage(rp).formattedUnrealizedPnlPercentage(dataHelper.formatSignedPercent(rp))
                         .isProfit(p.compareTo(BigDecimal.ZERO) >= 0)
                         .build());
             }
             if (totalLocked > 0) {
-                BigDecimal p = lockCur.subtract(lockInv).setScale(2, RoundingMode.HALF_UP);
+                BigDecimal p = lockCur.subtract(lockInv).setScale(4, RoundingMode.HALF_UP);
                 BigDecimal rp = dataHelper.computePercent(p, lockInv);
-                BigDecimal pct = totalSharesOwned > 0 ? BigDecimal.valueOf(totalLocked).multiply(new BigDecimal("100")).divide(BigDecimal.valueOf(totalSharesOwned), 2, RoundingMode.HALF_UP) : BigDecimal.ZERO;
+                BigDecimal pct = totalSharesOwned > 0 ? BigDecimal.valueOf(totalLocked).multiply(new BigDecimal("100")).divide(BigDecimal.valueOf(totalSharesOwned), 4, RoundingMode.HALF_UP) : BigDecimal.ZERO;
                 rows.add(PortfolioCompanyOwnershipRowDto.builder()
                         .companyName("Escrow Locked Equity Shares").companyCode("LOCKED")
                         .totalSharesOwned(totalLocked).formattedTotalSharesOwned(dataHelper.formatCount(totalLocked))
                         .ownershipPercentage(pct).formattedOwnershipPercentage(pct.toPlainString() + "%")
-                        .averagePrice(lockInv.divide(BigDecimal.valueOf(totalLocked), 2, RoundingMode.HALF_UP))
-                        .formattedAveragePrice(dataHelper.formatInr(lockInv.divide(BigDecimal.valueOf(totalLocked), 2, RoundingMode.HALF_UP)))
-                        .totalInvestment(lockInv.setScale(2, RoundingMode.HALF_UP)).formattedTotalInvestment(dataHelper.formatInr(lockInv))
-                        .currentPrice(lockCur.divide(BigDecimal.valueOf(totalLocked), 2, RoundingMode.HALF_UP))
-                        .formattedCurrentPrice(dataHelper.formatInr(lockCur.divide(BigDecimal.valueOf(totalLocked), 2, RoundingMode.HALF_UP)))
-                        .currentValue(lockCur.setScale(2, RoundingMode.HALF_UP)).formattedCurrentValue(dataHelper.formatInr(lockCur))
+                        .averagePrice(lockInv.divide(BigDecimal.valueOf(totalLocked), 4, RoundingMode.HALF_UP))
+                        .formattedAveragePrice(dataHelper.formatInr(lockInv.divide(BigDecimal.valueOf(totalLocked), 4, RoundingMode.HALF_UP)))
+                        .totalInvestment(lockInv.setScale(4, RoundingMode.HALF_UP)).formattedTotalInvestment(dataHelper.formatInr(lockInv))
+                        .currentPrice(lockCur.divide(BigDecimal.valueOf(totalLocked), 4, RoundingMode.HALF_UP))
+                        .formattedCurrentPrice(dataHelper.formatInr(lockCur.divide(BigDecimal.valueOf(totalLocked), 4, RoundingMode.HALF_UP)))
+                        .currentValue(lockCur.setScale(4, RoundingMode.HALF_UP)).formattedCurrentValue(dataHelper.formatInr(lockCur))
                         .unrealizedPnl(p).formattedUnrealizedPnl(dataHelper.formatSignedInr(p))
                         .unrealizedPnlPercentage(rp).formattedUnrealizedPnlPercentage(dataHelper.formatSignedPercent(rp))
                         .isProfit(p.compareTo(BigDecimal.ZERO) >= 0)
@@ -2323,8 +2193,8 @@ public class PortfolioService {
                 rawHoldings, currentValue, totalInvestment, summary.prevTotalValue(), "6M", now
         ).stream().map(snap -> {
             BigDecimal ratioPct = currentValue.compareTo(BigDecimal.ZERO) > 0
-                    ? totalOwnershipPct.multiply(snap.value()).divide(currentValue, 2, RoundingMode.HALF_UP)
-                    : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+                    ? totalOwnershipPct.multiply(snap.value()).divide(currentValue, 4, RoundingMode.HALF_UP)
+                    : BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP);
             return PortfolioTrendPointDto.builder()
                     .period(snap.label())
                     .date(snap.dateIso())
@@ -2438,38 +2308,95 @@ public class PortfolioService {
     }
 
     // =========================================================================
-    // 9. PORTFOLIO TRANSACTION STATEMENT (Image 4)
+    // 9. PORTFOLIO TRANSACTION STATEMENT (Real Per-User DB Aggregation)
     // =========================================================================
     @Transactional(readOnly = true)
     public PortfolioTransactionResponseDto getTransactionStatement(Long userId, String search, String company, String transactionType, String status, String dateRange, int page, int size) {
-        String activeDateRange = (dateRange != null && !dateRange.isBlank()) ? dateRange : "01 Jan 2025 - 18 Sep 2025";
+        if (userId == null) {
+            throw new ApiException("Authentication required to load transaction statement", HttpStatus.UNAUTHORIZED);
+        }
+
+        String activeDateRange = (dateRange != null && !dateRange.isBlank()) ? dateRange : "All Time";
+        List<MarketTrade> userTrades = tradeRepository.findUserTrades(userId);
+        List<Escrow> userEscrows = escrowRepository.findUserEscrows(userId);
+
+        BigDecimal totalCredits = BigDecimal.ZERO;
+        BigDecimal totalDebits = BigDecimal.ZERO;
+        long buyCount = 0L;
+        long sellCount = 0L;
+
+        List<PortfolioTransactionItemDto> allTxns = new ArrayList<>();
+        for (MarketTrade t : userTrades) {
+            boolean isBuy = t.getBuyerUser() != null && userId.equals(t.getBuyerUser().getUserId());
+            String typeLabel = isBuy ? "Buy" : "Sell";
+            long qty = t.getQuantity() != null ? t.getQuantity() : 0L;
+            BigDecimal price = t.getTradePrice() != null ? t.getTradePrice().setScale(4, RoundingMode.HALF_UP) : BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP);
+            BigDecimal amount = t.getTradeValue() != null ? t.getTradeValue().setScale(4, RoundingMode.HALF_UP) : BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP);
+            String rawStatus = t.getStatus() != null ? t.getStatus().toUpperCase(Locale.ROOT) : "EXECUTED";
+            boolean cancelled = "REVERSED".equals(rawStatus) || "CANCELLED".equals(rawStatus);
+            String statusLabel = cancelled ? "Cancelled" : "Completed";
+
+            if (!cancelled) {
+                if (isBuy) {
+                    buyCount++;
+                    totalDebits = totalDebits.add(amount);
+                } else {
+                    sellCount++;
+                    totalCredits = totalCredits.add(amount);
+                }
+            }
+
+            String dateTimeLabel = t.getExecutedAt() != null
+                    ? t.getExecutedAt().format(DATE_ONLY_FORMATTER) + "\n" + t.getExecutedAt().format(DateTimeFormatter.ofPattern("hh:mm a", Locale.ENGLISH))
+                    : "-";
+            String txnNo = t.getTradeNo() != null ? t.getTradeNo().replace("TRD", "TXN") : "TXN-" + t.getTradeId();
+
+            allTxns.add(PortfolioTransactionItemDto.builder()
+                    .id(t.getTradeId())
+                    .txnId(txnNo)
+                    .dateAndTime(dateTimeLabel)
+                    .companyId(t.getCompany() != null ? t.getCompany().getCompanyId() : null)
+                    .companyName(t.getCompany() != null ? t.getCompany().getCompanyName() : "-")
+                    .transactionType(typeLabel)
+                    .sharesQuantity(qty)
+                    .formattedSharesQuantity(dataHelper.formatCount(qty))
+                    .price(price)
+                    .formattedPrice(price.toPlainString())
+                    .amount(amount)
+                    .formattedAmount(dataHelper.formatInr(amount))
+                    .paymentMode("Escrow")
+                    .status(statusLabel)
+                    .remarks("-")
+                    .build());
+        }
+
+        List<Escrow> pendingEscrows = userEscrows.stream()
+                .filter(e -> e.getEscrowStatus() != null
+                        && !"RELEASED".equalsIgnoreCase(e.getEscrowStatus())
+                        && !"REFUNDED".equalsIgnoreCase(e.getEscrowStatus()))
+                .toList();
+        long pendingCount = pendingEscrows.size();
+        BigDecimal pendingAmount = pendingEscrows.stream()
+                .map(e -> e.getAmount() != null ? e.getAmount() : BigDecimal.ZERO)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        totalCredits = totalCredits.setScale(4, RoundingMode.HALF_UP);
+        totalDebits = totalDebits.setScale(4, RoundingMode.HALF_UP);
+        BigDecimal netAmount = totalCredits.subtract(totalDebits).setScale(4, RoundingMode.HALF_UP);
 
         List<PortfolioSummaryKpiDto> summaryKpis = List.of(
-                PortfolioSummaryKpiDto.builder().id("total_transactions").title("Total Transactions").count(128L).formattedCount("128").comparisonLabel(null).icon("repeat").build(),
-                PortfolioSummaryKpiDto.builder().id("total_credits").title("Total Credits (₹)").amount(new BigDecimal("3240000.00")).formattedAmount(formatInr(new BigDecimal("3240000.00"))).icon("trending-up").build(),
-                PortfolioSummaryKpiDto.builder().id("total_debits").title("Total Debits (₹)").amount(new BigDecimal("1850000.00")).formattedAmount(formatInr(new BigDecimal("1850000.00"))).icon("trending-down").build(),
-                PortfolioSummaryKpiDto.builder().id("net_amount").title("Net Amount (₹)").amount(new BigDecimal("1390000.00")).formattedAmount(formatInr(new BigDecimal("1390000.00"))).icon("wallet").build(),
-                PortfolioSummaryKpiDto.builder().id("pending_settlements").title("Pending Settlements").count(3L).formattedCount("3").comparisonLabel("₹ 2,35,000").icon("clock").build()
-        );
-
-        List<PortfolioTransactionItemDto> allTxns = List.of(
-                PortfolioTransactionItemDto.builder().id(1L).txnId("TXN250918004").dateAndTime("18 Sep 2025\n11:28 AM").companyId(1L).companyName("Atirath Holdings").transactionType("Buy").sharesQuantity(1000L).formattedSharesQuantity("1,000").price(new BigDecimal("230.00")).formattedPrice("230.00").amount(new BigDecimal("230000.00")).formattedAmount("2,30,000").paymentMode("Bank Transfer").status("Completed").remarks("-").build(),
-                PortfolioTransactionItemDto.builder().id(2L).txnId("TXN250917021").dateAndTime("17 Sep 2025\n04:15 PM").companyId(6L).companyName("CS Interio").transactionType("Sell").sharesQuantity(500L).formattedSharesQuantity("500").price(new BigDecimal("145.00")).formattedPrice("145.00").amount(new BigDecimal("72500.00")).formattedAmount("72,500").paymentMode("Escrow").status("Completed").remarks("-").build(),
-                PortfolioTransactionItemDto.builder().id(3L).txnId("TXN250915033").dateAndTime("15 Sep 2025\n12:10 PM").companyId(4L).companyName("Tri Energy Battery").transactionType("Buy").sharesQuantity(600L).formattedSharesQuantity("600").price(new BigDecimal("225.00")).formattedPrice("225.00").amount(new BigDecimal("135000.00")).formattedAmount("1,35,000").paymentMode("UPI").status("Completed").remarks("-").build(),
-                PortfolioTransactionItemDto.builder().id(4L).txnId("TXN250914018").dateAndTime("14 Sep 2025\n03:45 PM").companyId(5L).companyName("Royal One Heating").transactionType("Sell").sharesQuantity(400L).formattedSharesQuantity("400").price(new BigDecimal("235.00")).formattedPrice("235.00").amount(new BigDecimal("94000.00")).formattedAmount("94,000").paymentMode("Escrow").status("Completed").remarks("-").build(),
-                PortfolioTransactionItemDto.builder().id(5L).txnId("TXN250912011").dateAndTime("12 Sep 2025\n11:20 AM").companyId(3L).companyName("Farm Vantara").transactionType("Dividend").sharesQuantity(null).formattedSharesQuantity("-").price(null).formattedPrice("-").amount(new BigDecimal("12500.00")).formattedAmount("12,500").paymentMode("Bank Transfer").status("Completed").remarks("Q1 2025").build(),
-                PortfolioTransactionItemDto.builder().id(6L).txnId("TXN250910026").dateAndTime("10 Sep 2025\n02:18 PM").companyId(2L).companyName("Atirath Technologies").transactionType("Buy").sharesQuantity(800L).formattedSharesQuantity("800").price(new BigDecimal("180.00")).formattedPrice("180.00").amount(new BigDecimal("144000.00")).formattedAmount("1,44,000").paymentMode("Bank Transfer").status("Completed").remarks("-").build(),
-                PortfolioTransactionItemDto.builder().id(7L).txnId("TXN250908014").dateAndTime("08 Sep 2025\n10:30 AM").companyId(6L).companyName("CS Interio").transactionType("Corporate Action").sharesQuantity(null).formattedSharesQuantity("-").price(null).formattedPrice("-").amount(null).formattedAmount("-").paymentMode("-").status("Completed").remarks("Bonus Shares (1:1)").build(),
-                PortfolioTransactionItemDto.builder().id(8L).txnId("TXN250905017").dateAndTime("05 Sep 2025\n04:05 PM").companyId(1L).companyName("Atirath Holdings").transactionType("Sell").sharesQuantity(300L).formattedSharesQuantity("300").price(new BigDecimal("240.00")).formattedPrice("240.00").amount(new BigDecimal("72000.00")).formattedAmount("72,000").paymentMode("UPI").status("Completed").remarks("-").build(),
-                PortfolioTransactionItemDto.builder().id(9L).txnId("TXN250902009").dateAndTime("02 Sep 2025\n01:22 PM").companyId(4L).companyName("Tri Energy Battery").transactionType("Buy").sharesQuantity(500L).formattedSharesQuantity("500").price(new BigDecimal("210.00")).formattedPrice("210.00").amount(new BigDecimal("105000.00")).formattedAmount("1,05,000").paymentMode("Bank Transfer").status("Pending").remarks("Settlement in progress").build(),
-                PortfolioTransactionItemDto.builder().id(10L).txnId("TXN250830012").dateAndTime("30 Aug 2025\n11:16 AM").companyId(3L).companyName("Farm Vantara").transactionType("Sell").sharesQuantity(750L).formattedSharesQuantity("750").price(new BigDecimal("140.00")).formattedPrice("140.00").amount(new BigDecimal("105000.00")).formattedAmount("1,05,000").paymentMode("Escrow").status("Completed").remarks("-").build()
+                PortfolioSummaryKpiDto.builder().id("total_transactions").title("Total Transactions").count((long) allTxns.size()).formattedCount(dataHelper.formatCount(allTxns.size())).comparisonLabel(null).icon("repeat").build(),
+                PortfolioSummaryKpiDto.builder().id("total_credits").title("Total Credits (₹)").amount(totalCredits).formattedAmount(formatInr(totalCredits)).icon("trending-up").build(),
+                PortfolioSummaryKpiDto.builder().id("total_debits").title("Total Debits (₹)").amount(totalDebits).formattedAmount(formatInr(totalDebits)).icon("trending-down").build(),
+                PortfolioSummaryKpiDto.builder().id("net_amount").title("Net Amount (₹)").amount(netAmount).formattedAmount(formatInr(netAmount)).icon("wallet").build(),
+                PortfolioSummaryKpiDto.builder().id("pending_settlements").title("Pending Settlements").count(pendingCount).formattedCount(dataHelper.formatCount(pendingCount)).comparisonLabel(formatInr(pendingAmount)).icon("clock").build()
         );
 
         List<PortfolioTransactionItemDto> filtered = allTxns.stream()
                 .filter(t -> {
                     if (search != null && !search.isBlank()) {
                         String s = search.toLowerCase();
-                        boolean matchId = t.getTxnId().toLowerCase().contains(s);
+                        boolean matchId = t.getTxnId() != null && t.getTxnId().toLowerCase().contains(s);
                         boolean matchName = t.getCompanyName() != null && t.getCompanyName().toLowerCase().contains(s);
                         boolean matchRem = t.getRemarks() != null && t.getRemarks().toLowerCase().contains(s);
                         if (!matchId && !matchName && !matchRem) return false;
@@ -2487,32 +2414,28 @@ public class PortfolioService {
                 })
                 .collect(Collectors.toList());
 
-        List<PortfolioDistributionItemDto> txnTypeBreakdown = List.of(
-                PortfolioDistributionItemDto.builder().name("Buy").count(42L).percentage(new BigDecimal("32.8")).formattedPercentage("32.8%").color("#10B981").build(),
-                PortfolioDistributionItemDto.builder().name("Sell").count(38L).percentage(new BigDecimal("29.7")).formattedPercentage("29.7%").color("#EF4444").build(),
-                PortfolioDistributionItemDto.builder().name("Dividend").count(12L).percentage(new BigDecimal("9.4")).formattedPercentage("9.4%").color("#F59E0B").build(),
-                PortfolioDistributionItemDto.builder().name("Corporate Action").count(8L).percentage(new BigDecimal("6.3")).formattedPercentage("6.3%").color("#8B5CF6").build(),
-                PortfolioDistributionItemDto.builder().name("Fees").count(6L).percentage(new BigDecimal("4.7")).formattedPercentage("4.7%").color("#06B6D4").build(),
-                PortfolioDistributionItemDto.builder().name("Others").count(22L).percentage(new BigDecimal("17.1")).formattedPercentage("17.1%").color("#64748B").build()
+        long activeTradeTotal = buyCount + sellCount;
+        List<PortfolioDistributionItemDto> txnTypeBreakdown = activeTradeTotal == 0 ? Collections.emptyList() : List.of(
+                PortfolioDistributionItemDto.builder().name("Buy").count(buyCount).percentage(dataHelper.computePercent(BigDecimal.valueOf(buyCount), BigDecimal.valueOf(activeTradeTotal))).formattedPercentage(formatSharePct(buyCount, activeTradeTotal)).color("#10B981").build(),
+                PortfolioDistributionItemDto.builder().name("Sell").count(sellCount).percentage(dataHelper.computePercent(BigDecimal.valueOf(sellCount), BigDecimal.valueOf(activeTradeTotal))).formattedPercentage(formatSharePct(sellCount, activeTradeTotal)).color("#EF4444").build()
         );
 
-        List<PortfolioDistributionItemDto> paymentModeDist = List.of(
-                PortfolioDistributionItemDto.builder().name("Bank Transfer").count(48L).percentage(new BigDecimal("37.5")).formattedPercentage("37.5%").color("#3B82F6").build(),
-                PortfolioDistributionItemDto.builder().name("Escrow").count(32L).percentage(new BigDecimal("25.0")).formattedPercentage("25.0%").color("#10B981").build(),
-                PortfolioDistributionItemDto.builder().name("UPI").count(28L).percentage(new BigDecimal("21.9")).formattedPercentage("21.9%").color("#8B5CF6").build(),
-                PortfolioDistributionItemDto.builder().name("Net Banking").count(12L).percentage(new BigDecimal("9.4")).formattedPercentage("9.4%").color("#F59E0B").build(),
-                PortfolioDistributionItemDto.builder().name("Others").count(8L).percentage(new BigDecimal("6.2")).formattedPercentage("6.2%").color("#64748B").build()
+        List<PortfolioDistributionItemDto> paymentModeDist = allTxns.isEmpty() ? Collections.emptyList() : List.of(
+                PortfolioDistributionItemDto.builder().name("Escrow").count((long) allTxns.size()).percentage(new BigDecimal("100.0")).formattedPercentage("100.0%").color("#10B981").build()
         );
 
         int pageSize = size > 0 ? size : 10;
         int currentPage = Math.max(page, 1);
-        int totalItems = 128;
-        int totalPages = 13;
+        int totalItems = filtered.size();
+        int totalPages = Math.max((int) Math.ceil((double) totalItems / pageSize), 1);
+        int fromIndex = (currentPage - 1) * pageSize;
+        int toIndex = Math.min(fromIndex + pageSize, totalItems);
+        List<PortfolioTransactionItemDto> pagedTxns = fromIndex < totalItems ? filtered.subList(fromIndex, toIndex) : Collections.emptyList();
 
         return PortfolioTransactionResponseDto.builder()
                 .dateRange(activeDateRange)
                 .summaryKpis(summaryKpis)
-                .transactions(filtered)
+                .transactions(pagedTxns)
                 .transactionTypeBreakdown(txnTypeBreakdown)
                 .paymentModeDistribution(paymentModeDist)
                 .totalTransactionsCount(totalItems)
@@ -2527,38 +2450,10 @@ public class PortfolioService {
             return userAccountRepository.findById(userId)
                     .orElse(null);
         }
-        return userAccountRepository.findByEmailIgnoreCase("sairam.v@atirathgroup.com")
-                .or(() -> userAccountRepository.findAll().stream().findFirst())
-                .orElse(null);
+        return null;
     }
 
     private String formatInr(BigDecimal amount) {
-        if (amount == null) return "₹ 0";
-        long val = amount.longValue();
-        if (val == 0) return "₹ 0";
-        
-        StringBuilder sb = new StringBuilder();
-        String str = String.valueOf(Math.abs(val));
-        int len = str.length();
-        
-        if (len <= 3) {
-            sb.append(str);
-        } else {
-            String lastThree = str.substring(len - 3);
-            String rest = str.substring(0, len - 3);
-            
-            StringBuilder restFormatted = new StringBuilder();
-            int count = 0;
-            for (int i = rest.length() - 1; i >= 0; i--) {
-                restFormatted.insert(0, rest.charAt(i));
-                count++;
-                if (count == 2 && i != 0) {
-                    restFormatted.insert(0, ",");
-                    count = 0;
-                }
-            }
-            sb.append(restFormatted).append(",").append(lastThree);
-        }
-        return (val < 0 ? "-₹ " : "₹ ") + sb.toString();
+        return dataHelper.formatInr(amount);
     }
 }

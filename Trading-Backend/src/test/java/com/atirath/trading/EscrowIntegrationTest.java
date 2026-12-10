@@ -37,7 +37,6 @@ class EscrowIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        escrowService.resetDemoData();
     }
 
     @Test

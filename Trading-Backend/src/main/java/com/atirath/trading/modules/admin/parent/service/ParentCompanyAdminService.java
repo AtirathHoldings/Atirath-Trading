@@ -152,7 +152,7 @@ public class ParentCompanyAdminService {
         for (int i = 0; i < Math.min(6, perfRows.size()); i++) {
             Map<String, Object> r = perfRows.get(i);
             double v = AdminDbQueryHelper.toDouble(r.get("vol"));
-            double pct = totalVolNum > 0 ? Math.round((v / totalVolNum) * 1000.0) / 10.0 : 0.0;
+            double pct = totalVolNum > 0 ? Math.round((v / totalVolNum) * 1000000.0) / 10000.0 : 0.0;
             overviewSlices.add(ParentDashboardDto.MarketShareSliceDto.builder()
                     .company(AdminDbQueryHelper.str(r.get("company_name")))
                     .percentage(pct)
@@ -168,7 +168,7 @@ public class ParentCompanyAdminService {
         }
         ParentDashboardDto.MarketOverviewDto marketOverview = ParentDashboardDto.MarketOverviewDto.builder()
                 .totalVolume(AdminDbQueryHelper.formatCrores(selectedVol))
-                .volume(String.format(Locale.ENGLISH, "%.2f", AdminDbQueryHelper.toCrores(selectedVol)))
+                .volume(String.format(Locale.ENGLISH, "%.4f", AdminDbQueryHelper.toCrores(selectedVol)))
                 .label(selectedLabel)
                 .slices(overviewSlices)
                 .build();
@@ -360,7 +360,7 @@ public class ParentCompanyAdminService {
             Map<String, Object> r = secRows.get(i);
             BigDecimal val = AdminDbQueryHelper.toBigDecimal(r.get("val"));
             double pct = grandTotal.compareTo(BigDecimal.ZERO) > 0
-                    ? Math.round((val.doubleValue() / grandTotal.doubleValue()) * 1000.0) / 10.0 : 0.0;
+                    ? Math.round((val.doubleValue() / grandTotal.doubleValue()) * 1000000.0) / 10000.0 : 0.0;
             sectorSlices.add(SubsidiariesPageDto.SectorShareSliceDto.builder()
                     .sector(AdminDbQueryHelper.str(r.get("sector")))
                     .valueCr(AdminDbQueryHelper.toCrores(val))
@@ -502,7 +502,7 @@ public class ParentCompanyAdminService {
             statements.add(SubsidiaryDetailDto.FinancialStatementDto.builder()
                     .period(AdminDbQueryHelper.str(r.get("financial_year")))
                     .revenue("₹ " + revVal + " Cr")
-                    .expenses("₹ " + Math.round((revVal - profVal) * 100.0) / 100.0 + " Cr")
+                    .expenses("₹ " + Math.round((revVal - profVal) * 10000.0) / 10000.0 + " Cr")
                     .netProfit("₹ " + profVal + " Cr")
                     .profitMargin(AdminDbQueryHelper.toDouble(r.get("net_profit_margin")) + "%")
                     .filingStatus("Filed")
@@ -537,7 +537,7 @@ public class ParentCompanyAdminService {
         List<SubsidiaryDetailDto.MemberItemDto> memberList = new ArrayList<>();
         for (Map<String, Object> r : userHoldings) {
             long shares = AdminDbQueryHelper.toLong(r.get("total_shares"));
-            double pct = issuedShares > 0 ? Math.round((shares * 10000.0) / issuedShares) / 100.0 : 0.0;
+            double pct = issuedShares > 0 ? Math.round((shares * 1000000.0) / issuedShares) / 10000.0 : 0.0;
             String mname = AdminDbQueryHelper.str(r.get("mname"));
             String acctType = AdminDbQueryHelper.str(r.get("account_type"));
             topSh.add(new SubsidiaryDetailDto.ShareholderItemDto(mname, acctType, AdminDbQueryHelper.formatNumber(shares), pct, "Active"));
@@ -810,7 +810,7 @@ public class ParentCompanyAdminService {
         double authCr = AdminDbQueryHelper.toCrores(totalAuth);
         double issCr = AdminDbQueryHelper.toCrores(totalIssued);
         double paidCr = AdminDbQueryHelper.toCrores(totalPaidUp);
-        double paidPct = issCr > 0 ? Math.round((paidCr / issCr) * 1000.0) / 10.0 : 0.0;
+        double paidPct = issCr > 0 ? Math.round((paidCr / issCr) * 1000000.0) / 10000.0 : 0.0;
 
         List<KpiCardDto> kpis = List.of(
                 KpiCardDto.builder().title("Total Authorized Capital").value(AdminDbQueryHelper.formatCrores(totalAuth)).change("100% authorized").comparisonText("").trend("neutral").icon("database").color("blue").build(),
@@ -822,7 +822,7 @@ public class ParentCompanyAdminService {
         List<GroupShareCapitalPageDto.CapitalStructureSliceDto> slices = new ArrayList<>();
         for (int i = 0; i < Math.min(6, allItems.size()); i++) {
             GroupShareCapitalPageDto.SubsidiaryShareCapitalItemDto item = allItems.get(i);
-            double pct = authCr > 0 ? Math.round((item.getAuthorizedCapitalCr() / authCr) * 1000.0) / 10.0 : 0.0;
+            double pct = authCr > 0 ? Math.round((item.getAuthorizedCapitalCr() / authCr) * 1000000.0) / 10000.0 : 0.0;
             slices.add(GroupShareCapitalPageDto.CapitalStructureSliceDto.builder()
                     .company(item.getCompanyName())
                     .percentage(pct)
@@ -934,7 +934,7 @@ public class ParentCompanyAdminService {
                 String acctType = AdminDbQueryHelper.str(r.get("account_type"));
                 String category = "CORPORATE".equalsIgnoreCase(acctType) ? "Institutional" : "Individual";
                 long shares = AdminDbQueryHelper.toLong(r.get("shares"));
-                double pct = totalSharesGroup > 0 ? Math.round((shares * 10000.0) / totalSharesGroup) / 100.0 : 0.0;
+                double pct = totalSharesGroup > 0 ? Math.round((shares * 1000000.0) / totalSharesGroup) / 10000.0 : 0.0;
                 BigDecimal val = AdminDbQueryHelper.toBigDecimal(r.get("total_val"));
 
                 allShareholders.add(GroupShareholdersPageDto.ShareholderItemDto.builder()
@@ -965,19 +965,19 @@ public class ParentCompanyAdminService {
 
         List<KpiCardDto> kpis = List.of(
                 KpiCardDto.builder().title("Total Shareholders").value(String.valueOf(totalCount)).change("Active holders").comparisonText("").trend("positive").icon("users").color("purple").build(),
-                KpiCardDto.builder().title("Individual Shareholders").value(String.valueOf(indivCount)).change((totalCount > 0 ? Math.round(indivCount * 1000.0 / totalCount) / 10.0 : 0.0) + "% of total").comparisonText("").trend("neutral").icon("user").color("blue").build(),
-                KpiCardDto.builder().title("Institutional Shareholders").value(String.valueOf(instCount)).change((totalCount > 0 ? Math.round(instCount * 1000.0 / totalCount) / 10.0 : 0.0) + "% of total").comparisonText("").trend("neutral").icon("building").color("indigo").build(),
-                KpiCardDto.builder().title("Promoter Shareholders").value(String.valueOf(promCount)).change((totalCount > 0 ? Math.round(promCount * 1000.0 / totalCount) / 10.0 : 0.0) + "% of total").comparisonText("").trend("neutral").icon("shield").color("green").build(),
-                KpiCardDto.builder().title("Foreign Shareholders").value(String.valueOf(forCount)).change((totalCount > 0 ? Math.round(forCount * 1000.0 / totalCount) / 10.0 : 0.0) + "% of total").comparisonText("").trend("neutral").icon("globe").color("red").build()
+                KpiCardDto.builder().title("Individual Shareholders").value(String.valueOf(indivCount)).change((totalCount > 0 ? Math.round(indivCount * 1000000.0 / totalCount) / 10000.0 : 0.0) + "% of total").comparisonText("").trend("neutral").icon("user").color("blue").build(),
+                KpiCardDto.builder().title("Institutional Shareholders").value(String.valueOf(instCount)).change((totalCount > 0 ? Math.round(instCount * 1000000.0 / totalCount) / 10000.0 : 0.0) + "% of total").comparisonText("").trend("neutral").icon("building").color("indigo").build(),
+                KpiCardDto.builder().title("Promoter Shareholders").value(String.valueOf(promCount)).change((totalCount > 0 ? Math.round(promCount * 1000000.0 / totalCount) / 10000.0 : 0.0) + "% of total").comparisonText("").trend("neutral").icon("shield").color("green").build(),
+                KpiCardDto.builder().title("Foreign Shareholders").value(String.valueOf(forCount)).change((totalCount > 0 ? Math.round(forCount * 1000000.0 / totalCount) / 10000.0 : 0.0) + "% of total").comparisonText("").trend("neutral").icon("globe").color("red").build()
         );
 
         GroupShareholdersPageDto.ShareholderCategoryDistributionDto catDist = GroupShareholdersPageDto.ShareholderCategoryDistributionDto.builder()
                 .totalShareholders(String.valueOf(totalCount))
                 .slices(List.of(
-                        GroupShareholdersPageDto.CategorySliceDto.builder().category("Individual").percentage(totalCount > 0 ? Math.round(indivCount * 1000.0 / totalCount) / 10.0 : 0.0).count((int) indivCount).color("#3b82f6").build(),
-                        GroupShareholdersPageDto.CategorySliceDto.builder().category("Institutional").percentage(totalCount > 0 ? Math.round(instCount * 1000.0 / totalCount) / 10.0 : 0.0).count((int) instCount).color("#f87171").build(),
-                        GroupShareholdersPageDto.CategorySliceDto.builder().category("Promoter").percentage(totalCount > 0 ? Math.round(promCount * 1000.0 / totalCount) / 10.0 : 0.0).count((int) promCount).color("#22c55e").build(),
-                        GroupShareholdersPageDto.CategorySliceDto.builder().category("Foreign").percentage(totalCount > 0 ? Math.round(forCount * 1000.0 / totalCount) / 10.0 : 0.0).count((int) forCount).color("#f59e0b").build()
+                        GroupShareholdersPageDto.CategorySliceDto.builder().category("Individual").percentage(totalCount > 0 ? Math.round(indivCount * 1000000.0 / totalCount) / 10000.0 : 0.0).count((int) indivCount).color("#3b82f6").build(),
+                        GroupShareholdersPageDto.CategorySliceDto.builder().category("Institutional").percentage(totalCount > 0 ? Math.round(instCount * 1000000.0 / totalCount) / 10000.0 : 0.0).count((int) instCount).color("#f87171").build(),
+                        GroupShareholdersPageDto.CategorySliceDto.builder().category("Promoter").percentage(totalCount > 0 ? Math.round(promCount * 1000000.0 / totalCount) / 10000.0 : 0.0).count((int) promCount).color("#22c55e").build(),
+                        GroupShareholdersPageDto.CategorySliceDto.builder().category("Foreign").percentage(totalCount > 0 ? Math.round(forCount * 1000000.0 / totalCount) / 10000.0 : 0.0).count((int) forCount).color("#f59e0b").build()
                 ))
                 .build();
 
@@ -1086,7 +1086,7 @@ public class ParentCompanyAdminService {
                 BigDecimal ltp = AdminDbQueryHelper.toBigDecimal(r.get("ltp"));
                 BigDecimal val = ltp.multiply(BigDecimal.valueOf(issued));
                 double sharePct = totalValuation.compareTo(BigDecimal.ZERO) > 0
-                        ? Math.round((val.doubleValue() / totalValuation.doubleValue()) * 1000.0) / 10.0 : 0.0;
+                        ? Math.round((val.doubleValue() / totalValuation.doubleValue()) * 1000000.0) / 10000.0 : 0.0;
 
                 allHoldings.add(GroupHoldingsPageDto.GroupHoldingItemDto.builder()
                         .id("hld-" + cid)
@@ -1135,11 +1135,11 @@ public class ParentCompanyAdminService {
         List<GroupHoldingsPageDto.SectorSliceDto> sectorSlices = new ArrayList<>();
         int sIdx = 0;
         for (Map.Entry<String, Double> entry : sectorMap.entrySet()) {
-            double pct = totalCrSum > 0 ? Math.round((entry.getValue() / totalCrSum) * 1000.0) / 10.0 : 0.0;
+            double pct = totalCrSum > 0 ? Math.round((entry.getValue() / totalCrSum) * 1000000.0) / 10000.0 : 0.0;
             sectorSlices.add(GroupHoldingsPageDto.SectorSliceDto.builder()
                     .sector(entry.getKey())
                     .percentage(pct)
-                    .valueFormatted(String.format(Locale.ENGLISH, "₹ %.2f Cr", entry.getValue()))
+                    .valueFormatted(String.format(Locale.ENGLISH, "₹ %.4f Cr", entry.getValue()))
                     .color(AdminDbQueryHelper.colorAt(sIdx++))
                     .build());
         }
@@ -1225,7 +1225,7 @@ public class ParentCompanyAdminService {
         BigDecimal totalVolume = db != null ? db.queryBigDecimal("SELECT COALESCE(SUM(trade_value), 0) FROM market_trades WHERE status = 'EXECUTED'") : BigDecimal.ZERO;
         long activeMembers = db != null ? db.queryLong("SELECT COUNT(*) FROM user_accounts WHERE account_status = 'ACTIVE'") : 0;
         long companiesTraded = db != null ? db.queryLong("SELECT COUNT(DISTINCT company_id) FROM market_trades") : 0;
-        BigDecimal avgVal = totalTrades > 0 ? totalVolume.divide(BigDecimal.valueOf(totalTrades), 2, RoundingMode.HALF_UP) : BigDecimal.ZERO;
+        BigDecimal avgVal = totalTrades > 0 ? totalVolume.divide(BigDecimal.valueOf(totalTrades), 4, RoundingMode.HALF_UP) : BigDecimal.ZERO;
 
         List<KpiCardDto> kpis = List.of(
                 KpiCardDto.builder().title("Total Trade Volume").value(AdminDbQueryHelper.formatCrores(totalVolume)).change("Executed trades").comparisonText("").trend("positive").icon("bar-chart").color("blue").build(),
@@ -1265,7 +1265,7 @@ public class ParentCompanyAdminService {
                 Map<String, Object> r = sRows.get(i);
                 BigDecimal v = AdminDbQueryHelper.toBigDecimal(r.get("val"));
                 double pct = totalVolume.compareTo(BigDecimal.ZERO) > 0
-                        ? Math.round((v.doubleValue() / totalVolume.doubleValue()) * 1000.0) / 10.0 : 0.0;
+                        ? Math.round((v.doubleValue() / totalVolume.doubleValue()) * 1000000.0) / 10000.0 : 0.0;
                 sectorSlices.add(MarketActivityGroupPageDto.SectorTradeSliceDto.builder()
                         .sector(AdminDbQueryHelper.str(r.get("sector")))
                         .percentage(pct)
@@ -1445,7 +1445,7 @@ public class ParentCompanyAdminService {
                 Map<String, Object> r = sRows.get(i);
                 BigDecimal v = AdminDbQueryHelper.toBigDecimal(r.get("val"));
                 double pct = totalVolume.compareTo(BigDecimal.ZERO) > 0
-                        ? Math.round((v.doubleValue() / totalVolume.doubleValue()) * 1000.0) / 10.0 : 0.0;
+                        ? Math.round((v.doubleValue() / totalVolume.doubleValue()) * 1000000.0) / 10000.0 : 0.0;
                 sectorSlices.add(MarketActivityGroupPageDto.SectorTradeSliceDto.builder()
                         .sector(AdminDbQueryHelper.str(r.get("sector")))
                         .percentage(pct)
@@ -1614,7 +1614,7 @@ public class ParentCompanyAdminService {
                 Map<String, Object> r = sRows.get(i);
                 BigDecimal v = AdminDbQueryHelper.toBigDecimal(r.get("val"));
                 double pct = totalEscrowBal.compareTo(BigDecimal.ZERO) > 0
-                        ? Math.round((v.doubleValue() / totalEscrowBal.doubleValue()) * 1000.0) / 10.0 : 0.0;
+                        ? Math.round((v.doubleValue() / totalEscrowBal.doubleValue()) * 1000000.0) / 10000.0 : 0.0;
                 statusSlices.add(EscrowSettlementGroupPageDto.SettlementStatusSliceDto.builder()
                         .status(AdminDbQueryHelper.toDisplayStatus(AdminDbQueryHelper.str(r.get("escrow_status"))))
                         .percentage(pct)
@@ -1954,7 +1954,7 @@ public class ParentCompanyAdminService {
         List<ApprovalsPageDto.TypeSliceDto> slices = new ArrayList<>();
         int ti = 0;
         for (Map.Entry<String, Long> e : typeCounts.entrySet()) {
-            double pct = !all.isEmpty() ? Math.round(e.getValue() * 1000.0 / all.size()) / 10.0 : 0.0;
+            double pct = !all.isEmpty() ? Math.round(e.getValue() * 1000000.0 / all.size()) / 10000.0 : 0.0;
             slices.add(new ApprovalsPageDto.TypeSliceDto(e.getKey(), e.getValue().intValue(), pct, AdminDbQueryHelper.colorAt(ti++)));
         }
 
@@ -2189,7 +2189,7 @@ public class ParentCompanyAdminService {
         List<ExternalInvestorRequestsPageDto.CompanyRequestSliceDto> compSlices = new ArrayList<>();
         int ci = 0;
         for (Map.Entry<String, Long> e : byCompCount.entrySet()) {
-            double pct = !all.isEmpty() ? Math.round(e.getValue() * 1000.0 / all.size()) / 10.0 : 0.0;
+            double pct = !all.isEmpty() ? Math.round(e.getValue() * 1000000.0 / all.size()) / 10000.0 : 0.0;
             compSlices.add(new ExternalInvestorRequestsPageDto.CompanyRequestSliceDto(e.getKey(), e.getValue().intValue(), pct, AdminDbQueryHelper.colorAt(ci++)));
         }
 
@@ -2348,9 +2348,9 @@ public class ParentCompanyAdminService {
 
         List<KpiCardDto> kpis = List.of(
                 KpiCardDto.builder().title("Total Group Companies").value(String.valueOf(allPerf.size())).change("Active subsidiaries").comparisonText("").trend("positive").icon("building").color("blue").build(),
-                KpiCardDto.builder().title("Total Investment Value").value(String.format(Locale.ENGLISH, "₹ %.2f Cr", totalInv)).change("Trade volume").comparisonText("").trend("positive").icon("rupee").color("green").build(),
-                KpiCardDto.builder().title("Total Revenue (YTD)").value(String.format(Locale.ENGLISH, "₹ %.2f Cr", totalRev)).change("Annual financials").comparisonText("").trend("positive").icon("bar-chart").color("orange").build(),
-                KpiCardDto.builder().title("Total Profit (YTD)").value(String.format(Locale.ENGLISH, "₹ %.2f Cr", totalProf)).change("Net profit").comparisonText("").trend("positive").icon("pie-chart").color("purple").build(),
+                KpiCardDto.builder().title("Total Investment Value").value(String.format(Locale.ENGLISH, "₹ %.4f Cr", totalInv)).change("Trade volume").comparisonText("").trend("positive").icon("rupee").color("green").build(),
+                KpiCardDto.builder().title("Total Revenue (YTD)").value(String.format(Locale.ENGLISH, "₹ %.4f Cr", totalRev)).change("Annual financials").comparisonText("").trend("positive").icon("bar-chart").color("orange").build(),
+                KpiCardDto.builder().title("Total Profit (YTD)").value(String.format(Locale.ENGLISH, "₹ %.4f Cr", totalProf)).change("Net profit").comparisonText("").trend("positive").icon("pie-chart").color("purple").build(),
                 KpiCardDto.builder().title("Total Members").value(String.valueOf(totalMembers)).change("Registered users").comparisonText("").trend("positive").icon("users").color("red").build()
         );
 
@@ -2377,10 +2377,10 @@ public class ParentCompanyAdminService {
         List<GroupReportsPageDto.EmployeeDistributionBarDto> empBars = new ArrayList<>();
         for (int i = 0; i < Math.min(8, allPerf.size()); i++) {
             GroupReportsPageDto.CompanyPerformanceReportItemDto p = allPerf.get(i);
-            double invPct = totalInv > 0 ? Math.round((p.getInvestmentCr() / totalInv) * 1000.0) / 10.0 : 0.0;
-            double revPct = totalRev > 0 ? Math.round((p.getRevenueCr() / totalRev) * 1000.0) / 10.0 : 0.0;
-            segSlices.add(new GroupReportsPageDto.SegmentSliceDto(p.getSector(), invPct, String.format(Locale.ENGLISH, "₹ %.2f Cr", p.getInvestmentCr()), AdminDbQueryHelper.colorAt(i)));
-            revSlices.add(new GroupReportsPageDto.CompanyRevenueSliceDto(p.getCompanyName(), revPct, String.format(Locale.ENGLISH, "₹ %.2f Cr", p.getRevenueCr()), AdminDbQueryHelper.colorAt(i)));
+            double invPct = totalInv > 0 ? Math.round((p.getInvestmentCr() / totalInv) * 1000000.0) / 10000.0 : 0.0;
+            double revPct = totalRev > 0 ? Math.round((p.getRevenueCr() / totalRev) * 1000000.0) / 10000.0 : 0.0;
+            segSlices.add(new GroupReportsPageDto.SegmentSliceDto(p.getSector(), invPct, String.format(Locale.ENGLISH, "₹ %.4f Cr", p.getInvestmentCr()), AdminDbQueryHelper.colorAt(i)));
+            revSlices.add(new GroupReportsPageDto.CompanyRevenueSliceDto(p.getCompanyName(), revPct, String.format(Locale.ENGLISH, "₹ %.4f Cr", p.getRevenueCr()), AdminDbQueryHelper.colorAt(i)));
             empBars.add(new GroupReportsPageDto.EmployeeDistributionBarDto(p.getCompanyName(), p.getEmployees()));
         }
 
@@ -2394,9 +2394,9 @@ public class ParentCompanyAdminService {
         }
 
         List<GroupReportsPageDto.KeyFinancialMetricItemDto> metrics = List.of(
-                new GroupReportsPageDto.KeyFinancialMetricItemDto("Total Revenue", String.format(Locale.ENGLISH, "%.2f Cr", totalRev), "-", "+0%", "positive"),
-                new GroupReportsPageDto.KeyFinancialMetricItemDto("Total Profit", String.format(Locale.ENGLISH, "%.2f Cr", totalProf), "-", "+0%", "positive"),
-                new GroupReportsPageDto.KeyFinancialMetricItemDto("Total Trade Value", String.format(Locale.ENGLISH, "%.2f Cr", totalInv), "-", "+0%", "positive")
+                new GroupReportsPageDto.KeyFinancialMetricItemDto("Total Revenue", String.format(Locale.ENGLISH, "%.4f Cr", totalRev), "-", "+0%", "positive"),
+                new GroupReportsPageDto.KeyFinancialMetricItemDto("Total Profit", String.format(Locale.ENGLISH, "%.4f Cr", totalProf), "-", "+0%", "positive"),
+                new GroupReportsPageDto.KeyFinancialMetricItemDto("Total Trade Value", String.format(Locale.ENGLISH, "%.4f Cr", totalInv), "-", "+0%", "positive")
         );
 
         return GroupReportsPageDto.builder()
@@ -2411,7 +2411,7 @@ public class ParentCompanyAdminService {
                         .monthlyTrends(fyTrends)
                         .build())
                 .segmentWiseInvestment(GroupReportsPageDto.SegmentWiseInvestmentDonutDto.builder()
-                        .totalInvestment(String.format(Locale.ENGLISH, "₹ %.2f Cr", totalInv))
+                        .totalInvestment(String.format(Locale.ENGLISH, "₹ %.4f Cr", totalInv))
                         .slices(segSlices)
                         .build())
                 .companyPerformance(filteredPerf)

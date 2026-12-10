@@ -32,8 +32,8 @@ public class MobileNegotiationService {
 
     private final NegotiationService negotiationService;
 
-    private static final DecimalFormat CURRENCY_FMT = new DecimalFormat("#,##,##0.00");
-    private static final DecimalFormat INT_CURRENCY_FMT = new DecimalFormat("#,##,###");
+    private static final DecimalFormat CURRENCY_FMT = new DecimalFormat("#,##,##0.0000");
+    private static final DecimalFormat INT_CURRENCY_FMT = new DecimalFormat("#,##,##0.0000");
     private static final DecimalFormat SHARES_FMT = new DecimalFormat("#,##,###");
     private static final DateTimeFormatter DISPLAY_DT_FMT = DateTimeFormatter.ofPattern("dd MMM yyyy, hh:mm a");
 
@@ -105,7 +105,7 @@ public class MobileNegotiationService {
 
         BigDecimal price = item.getProposedPrice() != null ? item.getProposedPrice() : item.getCurrentPrice();
         long qty = item.getShares() != null ? item.getShares() : 0L;
-        BigDecimal totalVal = (price != null && qty > 0) ? price.multiply(BigDecimal.valueOf(qty)).setScale(2, RoundingMode.HALF_UP) : BigDecimal.ZERO;
+        BigDecimal totalVal = (price != null && qty > 0) ? price.multiply(BigDecimal.valueOf(qty)).setScale(4, RoundingMode.HALF_UP) : BigDecimal.ZERO;
 
         boolean canAction = "OPEN".equalsIgnoreCase(normalizedStatus)
                 || "AWAITING_RESPONSE".equalsIgnoreCase(normalizedStatus)
@@ -195,7 +195,7 @@ public class MobileNegotiationService {
             }
         }
 
-        BigDecimal totalVal = currentOfferPrice.multiply(BigDecimal.valueOf(qty)).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal totalVal = currentOfferPrice.multiply(BigDecimal.valueOf(qty)).setScale(4, RoundingMode.HALF_UP);
         BigDecimal originalPrice = currentOfferPrice;
 
         return MobileNegotiationDetailDto.builder()
@@ -215,11 +215,11 @@ public class MobileNegotiationService {
                 .statusColor(resolveStatusColor(rawStatus))
                 .expiresIn(detail.getExpiresIn() != null ? detail.getExpiresIn() : "Expires in 5 days")
                 .expiryDate(detail.getExpiresAt() != null ? detail.getExpiresAt() : "25 Sep 2025")
-                .myPartyName(myParty != null ? myParty.getMemberName() : "Sairam Vempati")
-                .myMemberId(myParty != null ? myParty.getMemberId() : "ATG10027")
+                .myPartyName(myParty != null ? myParty.getMemberName() : "-")
+                .myMemberId(myParty != null ? myParty.getMemberId() : "-")
                 .myRole(isBuyer ? "Buyer" : "Seller")
-                .counterpartyName(counterParty != null ? counterParty.getMemberName() : "Rakesh Mehta")
-                .counterpartyMemberId(counterParty != null ? counterParty.getMemberId() : "ATG10056")
+                .counterpartyName(counterParty != null ? counterParty.getMemberName() : "-")
+                .counterpartyMemberId(counterParty != null ? counterParty.getMemberId() : "-")
                 .counterpartyRole(isBuyer ? "Seller" : "Buyer")
                 .counterpartyVerified(counterParty == null || counterParty.isVerified())
                 .quantity(qty)
@@ -263,15 +263,15 @@ public class MobileNegotiationService {
 
         // Default counter offer is +/- 2.50 depending on side
         BigDecimal defaultCounter = isBuyer
-                ? curPrice.subtract(BigDecimal.valueOf(2.50)).setScale(2, RoundingMode.HALF_UP)
-                : curPrice.add(BigDecimal.valueOf(2.50)).setScale(2, RoundingMode.HALF_UP);
+                ? curPrice.subtract(BigDecimal.valueOf(2.50)).setScale(4, RoundingMode.HALF_UP)
+                : curPrice.add(BigDecimal.valueOf(2.50)).setScale(4, RoundingMode.HALF_UP);
 
         BigDecimal minPrice = (comp != null && comp.getFiftyTwoWeekLow() != null)
                 ? comp.getFiftyTwoWeekLow()
-                : curPrice.multiply(BigDecimal.valueOf(0.75)).setScale(2, RoundingMode.HALF_UP);
+                : curPrice.multiply(BigDecimal.valueOf(0.75)).setScale(4, RoundingMode.HALF_UP);
         BigDecimal maxPrice = (comp != null && comp.getFiftyTwoWeekHigh() != null)
                 ? comp.getFiftyTwoWeekHigh()
-                : curPrice.multiply(BigDecimal.valueOf(1.25)).setScale(2, RoundingMode.HALF_UP);
+                : curPrice.multiply(BigDecimal.valueOf(1.25)).setScale(4, RoundingMode.HALF_UP);
 
         return MobileCounterOfferFormDto.builder()
                 .negotiationNo(detail.getNegotiationNo())
@@ -284,8 +284,8 @@ public class MobileNegotiationService {
                 .priceStep(BigDecimal.valueOf(2.50))
                 .quantity(qty)
                 .quantityFormatted(SHARES_FMT.format(qty) + " Shares")
-                .counterpartyName(counterParty != null ? counterParty.getMemberName() : "Rakesh Mehta")
-                .counterpartyMemberId(counterParty != null ? counterParty.getMemberId() : "ATG10056")
+                .counterpartyName(counterParty != null ? counterParty.getMemberName() : "-")
+                .counterpartyMemberId(counterParty != null ? counterParty.getMemberId() : "-")
                 .allowedSettlementTerms(List.of("T+2 Standard", "T+5 Extended"))
                 .defaultSettlementTerm("T+2 Standard")
                 .escrowProtectionNote("Protected by Atirath Tri-Party Escrow. Funds and shares are locked securely until execution.")
@@ -308,7 +308,7 @@ public class MobileNegotiationService {
         NegotiationDetailDto updated = negotiationService.submitCounterOffer(negotiationNo, webReq, userId);
 
         long qty = req.getQuantity() != null ? req.getQuantity() : 1000L;
-        BigDecimal totalVal = req.getPrice().multiply(BigDecimal.valueOf(qty)).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal totalVal = req.getPrice().multiply(BigDecimal.valueOf(qty)).setScale(4, RoundingMode.HALF_UP);
 
         String counterpartyName = (updated.getSeller() != null && !updated.getSeller().isCurrentUser())
                 ? updated.getSeller().getMemberName()
@@ -344,7 +344,7 @@ public class MobileNegotiationService {
 
                 BigDecimal price = item.getPrice();
                 Long qty = item.getShares();
-                BigDecimal totalVal = (price != null && qty != null) ? price.multiply(BigDecimal.valueOf(qty)).setScale(2, RoundingMode.HALF_UP) : null;
+                BigDecimal totalVal = (price != null && qty != null) ? price.multiply(BigDecimal.valueOf(qty)).setScale(4, RoundingMode.HALF_UP) : null;
 
                 mobileEvents.add(MobileTimelineEventDto.builder()
                         .eventId(String.valueOf(item.getId() != null ? item.getId() : System.currentTimeMillis()))
@@ -436,10 +436,10 @@ public class MobileNegotiationService {
                 .status(rawStatus)
                 .statusBannerTitle("Both parties agreed to terms")
                 .statusBannerSubtitle(isConfirmed ? "Agreement signed. Moving to Escrow." : "Review & Sign to proceed to Escrow.")
-                .buyerName(buyer != null ? buyer.getMemberName() : "Rajesh Kumar Sharma")
-                .buyerRole(buyer != null ? (buyer.getMemberName() + " (" + buyer.getPartyRole() + ")") : "Buyer (Internal)")
-                .sellerName(seller != null ? seller.getMemberName() : "Amit Verma")
-                .sellerRole(seller != null ? (seller.getMemberName() + " (" + seller.getPartyRole() + ")") : "Seller (Atirath Holdings)")
+                .buyerName(buyer != null ? buyer.getMemberName() : "-")
+                .buyerRole(buyer != null ? (buyer.getMemberName() + " (" + buyer.getPartyRole() + ")") : "Buyer")
+                .sellerName(seller != null ? seller.getMemberName() : "-")
+                .sellerRole(seller != null ? (seller.getMemberName() + " (" + seller.getPartyRole() + ")") : "Seller")
                 .companyName(compName)
                 .companySymbol(compSymbol)
                 .quantity(qty)

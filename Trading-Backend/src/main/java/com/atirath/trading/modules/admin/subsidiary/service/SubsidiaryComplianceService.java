@@ -136,7 +136,7 @@ public class SubsidiaryComplianceService {
 
         List<KpiCardDto> kpis = List.of(
                 KpiCardDto.builder().title("Total Entities").value(formatNumber(totalEntities)).change("Active").trend("up").comparisonText("market_companies").build(),
-                KpiCardDto.builder().title("KYC Verified").value(formatNumber(kycVerified)).change(totalUsers > 0 ? Math.round((kycVerified * 100.0) / totalUsers) + "%" : "0%").trend("up").comparisonText("of " + totalUsers + " members").build(),
+                KpiCardDto.builder().title("KYC Verified").value(formatNumber(kycVerified)).change(totalUsers > 0 ? Math.round((kycVerified * 1000000.0) / totalUsers) / 10000.0 + "%" : "0%").trend("up").comparisonText("of " + totalUsers + " members").build(),
                 KpiCardDto.builder().title("Open Compliance Cases").value(formatNumber(openCasesCount)).change(activeShareLocks + " share locks").trend(openCasesCount > 0 ? "down" : "neutral").comparisonText("DB disputes & cases").build(),
                 KpiCardDto.builder().title("Regulatory Filings Due").value(formatNumber(unverifiedDocs)).change("Unverified Docs").trend("neutral").comparisonText("company_documents").build()
         );
@@ -172,10 +172,10 @@ public class SubsidiaryComplianceService {
         long verFinal = Math.max(0, kycVerified - underReviewKyc - rejectedKyc);
         double userDenom = Math.max(1, totalUsers);
         List<SubsidiaryComplianceDashboardDto.KycStatusSliceDto> kycSlices = List.of(
-                SubsidiaryComplianceDashboardDto.KycStatusSliceDto.builder().label("Verified").count((int) verFinal).percentage(Math.round(verFinal * 1000.0 / userDenom) / 10.0).color("#22c55e").build(),
-                SubsidiaryComplianceDashboardDto.KycStatusSliceDto.builder().label("Under Review").count((int) underReviewKyc).percentage(Math.round(underReviewKyc * 1000.0 / userDenom) / 10.0).color("#f59e0b").build(),
-                SubsidiaryComplianceDashboardDto.KycStatusSliceDto.builder().label("Pending").count((int) kycPending).percentage(Math.round(kycPending * 1000.0 / userDenom) / 10.0).color("#fb923c").build(),
-                SubsidiaryComplianceDashboardDto.KycStatusSliceDto.builder().label("Rejected").count((int) rejectedKyc).percentage(Math.round(rejectedKyc * 1000.0 / userDenom) / 10.0).color("#ef4444").build()
+                SubsidiaryComplianceDashboardDto.KycStatusSliceDto.builder().label("Verified").count((int) verFinal).percentage(Math.round(verFinal * 1000000.0 / userDenom) / 10000.0).color("#22c55e").build(),
+                SubsidiaryComplianceDashboardDto.KycStatusSliceDto.builder().label("Under Review").count((int) underReviewKyc).percentage(Math.round(underReviewKyc * 1000000.0 / userDenom) / 10000.0).color("#f59e0b").build(),
+                SubsidiaryComplianceDashboardDto.KycStatusSliceDto.builder().label("Pending").count((int) kycPending).percentage(Math.round(kycPending * 1000000.0 / userDenom) / 10000.0).color("#fb923c").build(),
+                SubsidiaryComplianceDashboardDto.KycStatusSliceDto.builder().label("Rejected").count((int) rejectedKyc).percentage(Math.round(rejectedKyc * 1000000.0 / userDenom) / 10000.0).color("#ef4444").build()
         );
 
         // Compliance Cases Donut (real share_locks + disputes + alerts summary)
@@ -183,10 +183,10 @@ public class SubsidiaryComplianceService {
         long failedLogins = db.queryLong("SELECT COUNT(*) FROM admin_login_attempts WHERE success = false");
         long caseDenom = Math.max(1, kycPending + highTrades + activeShareLocks + failedLogins);
         List<SubsidiaryComplianceDashboardDto.ComplianceCaseSliceDto> caseSlices = List.of(
-                SubsidiaryComplianceDashboardDto.ComplianceCaseSliceDto.builder().label("Pending KYC").count((int) kycPending).percentage(Math.round(kycPending * 1000.0 / caseDenom) / 10.0).color("#3b82f6").build(),
-                SubsidiaryComplianceDashboardDto.ComplianceCaseSliceDto.builder().label("High Value Trades").count((int) highTrades).percentage(Math.round(highTrades * 1000.0 / caseDenom) / 10.0).color("#f59e0b").build(),
-                SubsidiaryComplianceDashboardDto.ComplianceCaseSliceDto.builder().label("Share Locks").count((int) activeShareLocks).percentage(Math.round(activeShareLocks * 1000.0 / caseDenom) / 10.0).color("#fb923c").build(),
-                SubsidiaryComplianceDashboardDto.ComplianceCaseSliceDto.builder().label("Failed Logins").count((int) failedLogins).percentage(Math.round(failedLogins * 1000.0 / caseDenom) / 10.0).color("#ef4444").build()
+                SubsidiaryComplianceDashboardDto.ComplianceCaseSliceDto.builder().label("Pending KYC").count((int) kycPending).percentage(Math.round(kycPending * 1000000.0 / caseDenom) / 10000.0).color("#3b82f6").build(),
+                SubsidiaryComplianceDashboardDto.ComplianceCaseSliceDto.builder().label("High Value Trades").count((int) highTrades).percentage(Math.round(highTrades * 1000000.0 / caseDenom) / 10000.0).color("#f59e0b").build(),
+                SubsidiaryComplianceDashboardDto.ComplianceCaseSliceDto.builder().label("Share Locks").count((int) activeShareLocks).percentage(Math.round(activeShareLocks * 1000000.0 / caseDenom) / 10000.0).color("#fb923c").build(),
+                SubsidiaryComplianceDashboardDto.ComplianceCaseSliceDto.builder().label("Failed Logins").count((int) failedLogins).percentage(Math.round(failedLogins * 1000000.0 / caseDenom) / 10000.0).color("#ef4444").build()
         );
 
         // Recent compliance alerts from DB
@@ -770,7 +770,7 @@ public class SubsidiaryComplianceService {
 
         List<KpiCardDto> kpis = List.of(
                 KpiCardDto.builder().title("Total Monitored Trades").value(formatNumber(totalTrades)).change("Live DB").trend("up").comparisonText("market_trades").build(),
-                KpiCardDto.builder().title("High-Value Flagged").value(formatNumber(highValueTrades)).change(totalTrades > 0 ? Math.round(highValueTrades * 1000.0 / totalTrades) / 10.0 + "%" : "0%").trend("neutral").comparisonText(">= ₹5,00,000").build(),
+                KpiCardDto.builder().title("High-Value Flagged").value(formatNumber(highValueTrades)).change(totalTrades > 0 ? Math.round(highValueTrades * 1000000.0 / totalTrades) / 10000.0 + "%" : "0%").trend("neutral").comparisonText(">= ₹5,00,000").build(),
                 KpiCardDto.builder().title("Medium Risk Trades").value(formatNumber(mediumValueTrades)).change("₹1L - ₹5L").trend("neutral").comparisonText("Standard AML tier").build(),
                 KpiCardDto.builder().title("Monitored Volume").value(formatCrores(totalVolume)).change("100%").trend("up").comparisonText("Executed trades").build()
         );
@@ -800,9 +800,9 @@ public class SubsidiaryComplianceService {
                 SubsidiaryTransactionMonitoringPageDto.TransactionTypesDonutDto.builder()
                         .totalTransactions((int) totalTrades)
                         .slices(List.of(
-                                SubsidiaryTransactionMonitoringPageDto.TransactionTypeSliceDto.builder().label("Standard (< ₹1L)").count((int) lowTrades).percentage(Math.round(lowTrades * 1000.0 / denom) / 10.0).color("#22c55e").build(),
-                                SubsidiaryTransactionMonitoringPageDto.TransactionTypeSliceDto.builder().label("Medium (₹1L - ₹5L)").count((int) mediumValueTrades).percentage(Math.round(mediumValueTrades * 1000.0 / denom) / 10.0).color("#f59e0b").build(),
-                                SubsidiaryTransactionMonitoringPageDto.TransactionTypeSliceDto.builder().label("High Value (>= ₹5L)").count((int) highValueTrades).percentage(Math.round(highValueTrades * 1000.0 / denom) / 10.0).color("#ef4444").build()
+                                SubsidiaryTransactionMonitoringPageDto.TransactionTypeSliceDto.builder().label("Standard (< ₹1L)").count((int) lowTrades).percentage(Math.round(lowTrades * 1000000.0 / denom) / 10000.0).color("#22c55e").build(),
+                                SubsidiaryTransactionMonitoringPageDto.TransactionTypeSliceDto.builder().label("Medium (₹1L - ₹5L)").count((int) mediumValueTrades).percentage(Math.round(mediumValueTrades * 1000000.0 / denom) / 10000.0).color("#f59e0b").build(),
+                                SubsidiaryTransactionMonitoringPageDto.TransactionTypeSliceDto.builder().label("High Value (>= ₹5L)").count((int) highValueTrades).percentage(Math.round(highValueTrades * 1000000.0 / denom) / 10000.0).color("#ef4444").build()
                         ))
                         .build();
 
@@ -1003,8 +1003,8 @@ public class SubsidiaryComplianceService {
                 SuspiciousTransactionsPageDto.AlertTypeDistributionDonutDto.builder()
                         .totalFlaggedTransactions((int) totalFlagged)
                         .slices(List.of(
-                                SuspiciousTransactionsPageDto.AlertTypeSliceDto.builder().label("Large Value (>= ₹10L)").count((int) veryHighCount).percentage(Math.round(veryHighCount * 1000.0 / denom) / 10.0).color("#ef4444").build(),
-                                SuspiciousTransactionsPageDto.AlertTypeSliceDto.builder().label("Threshold Breach (₹5L-₹10L)").count((int) Math.max(0, totalFlagged - veryHighCount)).percentage(Math.round(Math.max(0, totalFlagged - veryHighCount) * 1000.0 / denom) / 10.0).color("#f59e0b").build()
+                                SuspiciousTransactionsPageDto.AlertTypeSliceDto.builder().label("Large Value (>= ₹10L)").count((int) veryHighCount).percentage(Math.round(veryHighCount * 1000000.0 / denom) / 10000.0).color("#ef4444").build(),
+                                SuspiciousTransactionsPageDto.AlertTypeSliceDto.builder().label("Threshold Breach (₹5L-₹10L)").count((int) Math.max(0, totalFlagged - veryHighCount)).percentage(Math.round(Math.max(0, totalFlagged - veryHighCount) * 1000000.0 / denom) / 10000.0).color("#f59e0b").build()
                         ))
                         .build();
 
@@ -1407,8 +1407,8 @@ public class SubsidiaryComplianceService {
                 RestrictedSharesPageDto.RestrictedSharesByTypeDonutDto.builder()
                         .totalRestrictedShares(formatNumber(totalLockedShares))
                         .slices(List.of(
-                                RestrictedSharesPageDto.RestrictedShareTypeSliceDto.builder().label("Locked").count(String.valueOf(lockedRecords)).percentage(Math.round(lockedRecords * 1000.0 / totEntries) / 10.0).color("#ef4444").build(),
-                                RestrictedSharesPageDto.RestrictedShareTypeSliceDto.builder().label("Released").count(String.valueOf(releasedRecords)).percentage(Math.round(releasedRecords * 1000.0 / totEntries) / 10.0).color("#22c55e").build()
+                                RestrictedSharesPageDto.RestrictedShareTypeSliceDto.builder().label("Locked").count(String.valueOf(lockedRecords)).percentage(Math.round(lockedRecords * 1000000.0 / totEntries) / 10000.0).color("#ef4444").build(),
+                                RestrictedSharesPageDto.RestrictedShareTypeSliceDto.builder().label("Released").count(String.valueOf(releasedRecords)).percentage(Math.round(releasedRecords * 1000000.0 / totEntries) / 10000.0).color("#22c55e").build()
                         ))
                         .build();
 

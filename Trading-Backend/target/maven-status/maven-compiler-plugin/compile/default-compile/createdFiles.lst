@@ -930,7 +930,6 @@ com\atirath\trading\modules\admin\subsidiary\dto\SubsidiaryReportsPageDto$Perfor
 com\atirath\trading\modules\admin\parent\dto\GroupHoldingsPageDto$HoldingInsightItemDto.class
 com\atirath\trading\modules\admin\subsidiary\operations\dto\ReconciliationPageDto$ReconciliationStatusDonutDto$ReconciliationStatusDonutDtoBuilder.class
 com\atirath\trading\modules\market\dto\OrderPreviewRequest.class
-com\atirath\trading\config\DataInitializer$1NegSeedItem.class
 com\atirath\trading\modules\negotiation\repository\TradeAgreementRepository.class
 com\atirath\trading\modules\admin\subsidiary\dto\GenerateSubsidiaryReportRequestDto.class
 com\atirath\trading\modules\admin\subsidiary\operations\dto\OperationsDashboardDto$FailedTxnRowDto.class
@@ -1018,7 +1017,6 @@ com\atirath\trading\modules\market\service\WatchlistService.class
 com\atirath\trading\modules\admin\subsidiary\dto\SubsidiaryShareTransferRulesPageDto$ShareTransferRuleItemDto.class
 com\atirath\trading\modules\admin\subsidiary\dto\RecordCompanyTransactionRequestDto.class
 com\atirath\trading\modules\market\repository\TradeOrderChargeRepository.class
-com\atirath\trading\config\DataInitializer$1EscrowSeed.class
 com\atirath\trading\modules\admin\subsidiary\dto\MonitoredTransactionDetailDto.class
 com\atirath\trading\modules\externalrequest\service\ExternalRequestService.class
 com\atirath\trading\modules\admin\parent\dto\ParentDashboardDto$GroupCompanyPerformanceDto.class
@@ -1342,7 +1340,6 @@ com\atirath\trading\modules\market\dto\MobileStockDto$ShareholdingDto.class
 com\atirath\trading\modules\market\dto\MyOrdersResponseDto$MyOrdersResponseDtoBuilder.class
 com\atirath\trading\modules\negotiation\dto\InitiateNegotiationRequestDto.class
 com\atirath\trading\modules\profile\dto\PlatformPreferencesDto.class
-com\atirath\trading\config\DataInitializer$1CompanySeed.class
 com\atirath\trading\modules\admin\parent\dto\EscrowSettlementGroupPageDto$RecentSettlementActivityItemDto$RecentSettlementActivityItemDtoBuilder.class
 com\atirath\trading\modules\escrow\dto\EscrowStatusDetailDto$EscrowDocumentTabDto.class
 com\atirath\trading\modules\escrow\dto\ShareTransferStatusPageDto$ShareTransferMetricsDto$ShareTransferMetricsDtoBuilder.class
@@ -1578,7 +1575,6 @@ com\atirath\trading\modules\negotiation\dto\NegotiationHistoryDto$LatestTermsCom
 com\atirath\trading\modules\profile\dto\ContactInfoDto$ContactInfoDtoBuilder.class
 com\atirath\trading\modules\profile\dto\ProfessionalDetailsDto$ProfessionalDetailsDtoBuilder.class
 com\atirath\trading\modules\admin\subsidiary\dto\ShareholderDetailDto$ShareholderDetailDtoBuilder.class
-com\atirath\trading\config\DataInitializer$1DocSeed.class
 com\atirath\trading\modules\market\dto\TradeTerminalSnapshotDto$TerminalKeyStatisticsDto$TerminalKeyStatisticsDtoBuilder.class
 com\atirath\trading\modules\admin\subsidiary\dto\SubsidiaryDocumentsPageDto$DocumentCategorySliceDto$DocumentCategorySliceDtoBuilder.class
 com\atirath\trading\modules\market\dto\OrderStatusDetailDto$ProgressStepDto$ProgressStepDtoBuilder.class
@@ -1816,7 +1812,6 @@ com\atirath\trading\modules\admin\subsidiary\dto\SubsidiaryShareholdersPageDto$S
 com\atirath\trading\modules\admin\subsidiary\dto\SubsidiaryCompanyProfileDto$ManagementPersonDto.class
 com\atirath\trading\modules\admin\system\dto\AssignPermissionRequestDto$AssignPermissionRequestDtoBuilder.class
 com\atirath\trading\modules\market\dto\mobile\MobileTradeScreenDto$MobileTradeScreenDtoBuilder.class
-com\atirath\trading\config\DataInitializer.class
 com\atirath\trading\modules\escrow\dto\EscrowListItemDto$EscrowListItemDtoBuilder.class
 com\atirath\trading\modules\admin\subsidiary\operations\dto\DisputesPageDto$DisputesPageDtoBuilder.class
 com\atirath\trading\modules\admin\subsidiary\dto\RestrictedSharesPageDto$RestrictedShareTypeSliceDto$RestrictedShareTypeSliceDtoBuilder.class

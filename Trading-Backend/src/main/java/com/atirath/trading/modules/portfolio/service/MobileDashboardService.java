@@ -124,14 +124,14 @@ public class MobileDashboardService {
         BigDecimal dayChange = totalPortfolioValue.subtract(prevTotalValue);
         BigDecimal dayChangePercent = (prevTotalValue.compareTo(BigDecimal.ZERO) > 0)
                 ? dataHelper.computePercent(dayChange, prevTotalValue)
-                : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+                : BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP);
         boolean dayChangePositive = dayChange.compareTo(BigDecimal.ZERO) >= 0;
 
         BigDecimal unrealizedPnL = totalPortfolioValue.subtract(investedValue);
         boolean unrealizedPnLPositive = unrealizedPnL.compareTo(BigDecimal.ZERO) >= 0;
 
         // Calculate real realized PnL
-        BigDecimal realizedPnL = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+        BigDecimal realizedPnL = BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP);
         if (user != null) {
             List<MarketTrade> userTrades = tradeRepository.findUserTrades(user.getUserId());
             Map<Long, BigDecimal> avgCostByCompany = new HashMap<>();
@@ -155,7 +155,7 @@ public class MobileDashboardService {
                 ? dataHelper.formatCompactInr(totalPortfolioValue)
                 : "₹ 0";
         String formattedDayChange = (dayChangePositive ? "+" : "") + dataHelper.formatInr(dayChange.abs());
-        String formattedDayChangePercent = (dayChangePositive ? "+" : "") + dayChangePercent.setScale(2, RoundingMode.HALF_UP).toPlainString() + "%";
+        String formattedDayChangePercent = (dayChangePositive ? "+" : "") + dayChangePercent.setScale(4, RoundingMode.HALF_UP).toPlainString() + "%";
         String formattedInvestedValue = dataHelper.formatInr(investedValue);
         String formattedUnrealizedPnL = (unrealizedPnLPositive ? "+" : "-") + dataHelper.formatInr(unrealizedPnL.abs());
         String formattedRealizedPnL = (realizedPnLPositive ? "+" : "-") + dataHelper.formatInr(realizedPnL.abs());
@@ -283,7 +283,7 @@ public class MobileDashboardService {
                 BigDecimal val = h.currentValue();
                 BigDecimal pnlPct = h.pnlPercentage();
                 boolean isPositive = pnlPct.compareTo(BigDecimal.ZERO) >= 0;
-                String pctFormatted = (isPositive ? "+" : "") + pnlPct.setScale(1, RoundingMode.HALF_UP).toPlainString() + "%";
+                String pctFormatted = (isPositive ? "+" : "") + pnlPct.setScale(4, RoundingMode.HALF_UP).toPlainString() + "%";
 
                 result.add(MobileDashboardHoldingDto.builder()
                         .companyId(h.company().getCompanyId())

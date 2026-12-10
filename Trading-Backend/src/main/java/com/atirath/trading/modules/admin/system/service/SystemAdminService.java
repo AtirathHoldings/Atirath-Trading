@@ -202,15 +202,15 @@ public class SystemAdminService {
         UserManagementPageDto.UsersByRoleDonutDto roleDonut = UserManagementPageDto.UsersByRoleDonutDto.builder()
                 .totalUsers(formatNumber(all.size()))
                 .slices(List.of(
-                        new UserManagementPageDto.RoleSliceDto("Individual Investor", Math.round(indCnt * 1000.0 / denom) / 10.0, (int) indCnt, "#3b82f6"),
-                        new UserManagementPageDto.RoleSliceDto("Corporate Investor", Math.round(corpCnt * 1000.0 / denom) / 10.0, (int) corpCnt, "#a855f7"),
-                        new UserManagementPageDto.RoleSliceDto("System Admins", Math.round(adminCnt * 1000.0 / denom) / 10.0, (int) adminCnt, "#22c55e")
+                        new UserManagementPageDto.RoleSliceDto("Individual Investor", Math.round(indCnt * 1000000.0 / denom) / 10000.0, (int) indCnt, "#3b82f6"),
+                        new UserManagementPageDto.RoleSliceDto("Corporate Investor", Math.round(corpCnt * 1000000.0 / denom) / 10000.0, (int) corpCnt, "#a855f7"),
+                        new UserManagementPageDto.RoleSliceDto("System Admins", Math.round(adminCnt * 1000000.0 / denom) / 10000.0, (int) adminCnt, "#22c55e")
                 ))
                 .build();
 
         List<UserManagementPageDto.UserStatusBarDto> statusBars = List.of(
-                new UserManagementPageDto.UserStatusBarDto("Active", Math.round(activeCnt * 1000.0 / denom) / 10.0, (int) activeCnt, "#22c55e"),
-                new UserManagementPageDto.UserStatusBarDto("Inactive", Math.round(inactiveCnt * 1000.0 / denom) / 10.0, (int) inactiveCnt, "#ef4444")
+                new UserManagementPageDto.UserStatusBarDto("Active", Math.round(activeCnt * 1000000.0 / denom) / 10000.0, (int) activeCnt, "#22c55e"),
+                new UserManagementPageDto.UserStatusBarDto("Inactive", Math.round(inactiveCnt * 1000000.0 / denom) / 10000.0, (int) inactiveCnt, "#ef4444")
         );
 
         List<Map<String, Object>> regRows = db.queryList(
@@ -441,16 +441,16 @@ public class SystemAdminService {
         RoleManagementPageDto.RolesByTypeDonutDto donut = RoleManagementPageDto.RolesByTypeDonutDto.builder()
                 .totalRoles(formatNumber(all.size()))
                 .slices(List.of(
-                        new RoleManagementPageDto.TypeSliceDto("System", Math.round(sysCnt * 1000.0 / denom) / 10.0, (int) sysCnt, "#3b82f6"),
-                        new RoleManagementPageDto.TypeSliceDto("Custom", Math.round(custCnt * 1000.0 / denom) / 10.0, (int) custCnt, "#a855f7")
+                        new RoleManagementPageDto.TypeSliceDto("System", Math.round(sysCnt * 1000000.0 / denom) / 10000.0, (int) sysCnt, "#3b82f6"),
+                        new RoleManagementPageDto.TypeSliceDto("Custom", Math.round(custCnt * 1000000.0 / denom) / 10000.0, (int) custCnt, "#a855f7")
                 ))
                 .build();
 
         long fullCnt = all.stream().filter(r -> "Full Access".equalsIgnoreCase(r.getAccessLevel())).count();
         long limCnt = all.size() - fullCnt;
         List<RoleManagementPageDto.RoleAccessLevelBarDto> levelBars = List.of(
-                new RoleManagementPageDto.RoleAccessLevelBarDto("Full Access", Math.round(fullCnt * 1000.0 / denom) / 10.0, (int) fullCnt, "#ef4444"),
-                new RoleManagementPageDto.RoleAccessLevelBarDto("Limited", Math.round(limCnt * 1000.0 / denom) / 10.0, (int) limCnt, "#f59e0b")
+                new RoleManagementPageDto.RoleAccessLevelBarDto("Full Access", Math.round(fullCnt * 1000000.0 / denom) / 10000.0, (int) fullCnt, "#ef4444"),
+                new RoleManagementPageDto.RoleAccessLevelBarDto("Limited", Math.round(limCnt * 1000000.0 / denom) / 10000.0, (int) limCnt, "#f59e0b")
         );
 
         String activeTab = (tab == null || tab.isBlank()) ? "All Roles" : tab;
@@ -620,7 +620,7 @@ public class SystemAdminService {
         for (var e : byMod.entrySet()) {
             modSlices.add(new PermissionManagementPageDto.ModuleSliceDto(
                     e.getKey(),
-                    Math.round(e.getValue() * 1000.0 / denom) / 10.0,
+                    Math.round(e.getValue() * 1000000.0 / denom) / 10000.0,
                     e.getValue().intValue(),
                     colorAt(ci++)));
         }
@@ -776,8 +776,8 @@ public class SystemAdminService {
         AccessControlPageDto.AccessByModuleDonutDto donut = AccessControlPageDto.AccessByModuleDonutDto.builder()
                 .totalAccesses(formatNumber(all.size()))
                 .slices(List.of(
-                        new AccessControlPageDto.ModuleSliceDto("Trading & Portfolio", Math.round(limCnt * 1000.0 / denom) / 10.0, (int) limCnt, "#3b82f6"),
-                        new AccessControlPageDto.ModuleSliceDto("All Admin Modules", Math.round(fullCnt * 1000.0 / denom) / 10.0, (int) fullCnt, "#22c55e")
+                        new AccessControlPageDto.ModuleSliceDto("Trading & Portfolio", Math.round(limCnt * 1000000.0 / denom) / 10000.0, (int) limCnt, "#3b82f6"),
+                        new AccessControlPageDto.ModuleSliceDto("All Admin Modules", Math.round(fullCnt * 1000000.0 / denom) / 10000.0, (int) fullCnt, "#22c55e")
                 ))
                 .build();
 
@@ -819,8 +819,8 @@ public class SystemAdminService {
                 .pageSize(filtered.size())
                 .accessByModule(donut)
                 .accessByAccessLevel(List.of(
-                        new AccessControlPageDto.AccessLevelBarDto("Full Access", Math.round(fullCnt * 1000.0 / denom) / 10.0, (int) fullCnt, "#22c55e"),
-                        new AccessControlPageDto.AccessLevelBarDto("Limited", Math.round(limCnt * 1000.0 / denom) / 10.0, (int) limCnt, "#3b82f6")
+                        new AccessControlPageDto.AccessLevelBarDto("Full Access", Math.round(fullCnt * 1000000.0 / denom) / 10000.0, (int) fullCnt, "#22c55e"),
+                        new AccessControlPageDto.AccessLevelBarDto("Limited", Math.round(limCnt * 1000000.0 / denom) / 10000.0, (int) limCnt, "#3b82f6")
                 ))
                 .accessTrend(List.of())
                 .selectedAccessDetail(firstDetail)
@@ -1175,7 +1175,7 @@ public class SystemAdminService {
         for (var e : byCat.entrySet()) {
             slices.add(new NotificationConfigPageDto.CategorySliceDto(
                     e.getKey(),
-                    Math.round(e.getValue() * 1000.0 / denom) / 10.0,
+                    Math.round(e.getValue() * 1000000.0 / denom) / 10000.0,
                     e.getValue().intValue(),
                     colorAt(ci++)));
         }
@@ -1510,8 +1510,8 @@ public class SystemAdminService {
                         .slices(List.of(new AuditActivityLogsPageDto.ModuleSliceDto("Authentication", 100.0, all.size(), "#3b82f6")))
                         .build())
                 .logsByActionType(List.of(
-                        new AuditActivityLogsPageDto.ActionTypeBarDto("Success", (int) successCnt, all.isEmpty() ? 0.0 : Math.round(successCnt * 1000.0 / all.size()) / 10.0, "#22c55e"),
-                        new AuditActivityLogsPageDto.ActionTypeBarDto("Failed", (int) failCnt, all.isEmpty() ? 0.0 : Math.round(failCnt * 1000.0 / all.size()) / 10.0, "#ef4444")
+                        new AuditActivityLogsPageDto.ActionTypeBarDto("Success", (int) successCnt, all.isEmpty() ? 0.0 : Math.round(successCnt * 1000000.0 / all.size()) / 10000.0, "#22c55e"),
+                        new AuditActivityLogsPageDto.ActionTypeBarDto("Failed", (int) failCnt, all.isEmpty() ? 0.0 : Math.round(failCnt * 1000000.0 / all.size()) / 10000.0, "#ef4444")
                 ))
                 .activityTrend(List.of())
                 .selectedLogDetail(first)

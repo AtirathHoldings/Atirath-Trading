@@ -23,7 +23,7 @@ import java.util.List;
 public class MobileEscrowService {
 
     private final EscrowService escrowService;
-    private static final DecimalFormat CURRENCY_FMT = new DecimalFormat("#,##,###");
+    private static final DecimalFormat CURRENCY_FMT = new DecimalFormat("#,##,##0.0000");
 
     /**
      * 1. Escrow Dashboard (EscrowScreen)
@@ -92,10 +92,10 @@ public class MobileEscrowService {
                 MobileEscrowTimelineStepDto.builder().stepNumber(7).label("Settlement").sub("").done(false).active(false).build()
         );
 
-        String buyerName = detail.getBuyer() != null ? detail.getBuyer().getMemberName() : "Rajesh Kumar Sharma";
-        String buyerId = detail.getBuyer() != null ? detail.getBuyer().getMemberId() : "ATR-MBR-20248417";
-        String sellerName = detail.getSeller() != null ? detail.getSeller().getMemberName() : "Amit Verma";
-        String sellerId = detail.getSeller() != null ? detail.getSeller().getMemberId() : "ATR-MBR-18240091";
+        String buyerName = detail.getBuyer() != null ? detail.getBuyer().getMemberName() : "-";
+        String buyerId = detail.getBuyer() != null ? detail.getBuyer().getMemberId() : "-";
+        String sellerName = detail.getSeller() != null ? detail.getSeller().getMemberName() : "-";
+        String sellerId = detail.getSeller() != null ? detail.getSeller().getMemberId() : "-";
 
         String rawStatus = detail.getStatus() != null ? detail.getStatus() : "Funds in Escrow";
         String mobileStatus = rawStatus.toLowerCase().replace(' ', '_');
@@ -149,7 +149,7 @@ public class MobileEscrowService {
                 .amountToFundFormatted(detail.getAmountFormatted())
                 .supportedPaymentMethods(Arrays.asList("upi", "netbanking", "debit"))
                 .defaultMethod("upi")
-                .defaultUpiId("rajesh@hdfcbank")
+                .defaultUpiId(null)
                 .availableBanks(Arrays.asList("HDFC Bank", "State Bank of India", "ICICI Bank", "Axis Bank"))
                 .termsText("Funds will be locked in regulated Atirath Escrow until NSDL share delivery confirms.")
                 .build();
@@ -383,34 +383,11 @@ public class MobileEscrowService {
         if (escrowId != null && !escrowId.isBlank() && !escrowId.equalsIgnoreCase("default")) {
             return escrowId.trim();
         }
-        return "ESC-2024-000312";
+        throw new ResourceNotFoundException("Escrow ID is required");
     }
 
     private EscrowDetailDto safeGetEscrowDetail(String escrowId, Long userId) {
-        try {
-            return escrowService.getEscrowDetail(escrowId, userId);
-        } catch (ResourceNotFoundException e) {
-            // If not found in web map, try first from liveEscrowsList or fallback generic
-            try {
-                return escrowService.getEscrowDetail("ESC250918001", userId);
-            } catch (Exception ex) {
-                return EscrowDetailDto.builder()
-                        .escrowId(escrowId)
-                        .status("Funds in Escrow")
-                        .createdOn("Sep 21, 2026")
-                        .tradeId("TRD-2024-001754")
-                        .agreementId("AGR-2024-000441")
-                        .company(EscrowDetailDto.CompanyInfoDto.builder().companyName("Atirath Real Estate (ARE)").symbol("ARE").build())
-                        .buyer(EscrowDetailDto.PartyDto.builder().memberName("Rajesh Kumar Sharma").memberId("ATR-MBR-20248417").build())
-                        .seller(EscrowDetailDto.PartyDto.builder().memberName("Amit Verma").memberId("ATR-MBR-18240091").build())
-                        .tradeAndEscrowInfo(EscrowDetailDto.TradeAndEscrowInfoDto.builder()
-                                .quantity(30L)
-                                .agreedPricePerShare(new BigDecimal("3395"))
-                                .totalTradeValue(new BigDecimal("101850"))
-                                .build())
-                        .build();
-            }
-        }
+        return escrowService.getEscrowDetail(escrowId, userId);
     }
 
     private MobileEscrowCardDto mapToActiveCard(EscrowListItemDto item) {
@@ -427,10 +404,10 @@ public class MobileEscrowService {
                 .price(item.getPricePerShare() != null ? item.getPricePerShare() : new BigDecimal("242"))
                 .amount(item.getTradeValue() != null ? item.getTradeValue() : new BigDecimal("242000"))
                 .amountFormatted("₹" + CURRENCY_FMT.format(item.getTradeValue() != null ? item.getTradeValue() : new BigDecimal("242000")))
-                .buyer(item.getBuyerName() != null ? item.getBuyerName() : "Sairam V")
-                .buyerId("MBR-1001")
-                .seller(item.getSellerName() != null ? item.getSellerName() : "Amit Verma")
-                .sellerId("MBR-1002")
+                .buyer(item.getBuyerName() != null ? item.getBuyerName() : "-")
+                .buyerId("-")
+                .seller(item.getSellerName() != null ? item.getSellerName() : "-")
+                .sellerId("-")
                 .status(item.getCurrentStatus() != null ? item.getCurrentStatus().toLowerCase().replace(' ', '_') : "funds_received")
                 .statusBadge(item.getCurrentStatus() != null ? item.getCurrentStatus() : "Funds Received")
                 .statusColor("green")

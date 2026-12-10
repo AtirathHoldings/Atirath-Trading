@@ -179,13 +179,13 @@ public class MemberTransactionsService {
                 .periodSubtitle(buildPeriodSubtitle(normalizedPeriod, parsedStart, parsedEnd))
                 .totalTransactions(totalSummaryCount)
                 .buyCount(buyCount)
-                .buyAmount(buyAmount.setScale(2, RoundingMode.HALF_UP))
+                .buyAmount(buyAmount.setScale(4, RoundingMode.HALF_UP))
                 .formattedBuyAmount(dataHelper.formatInr(buyAmount))
                 .sellCount(sellCount)
-                .sellAmount(sellAmount.setScale(2, RoundingMode.HALF_UP))
+                .sellAmount(sellAmount.setScale(4, RoundingMode.HALF_UP))
                 .formattedSellAmount(dataHelper.formatInr(sellAmount))
                 .transferCount(transferCount)
-                .transferAmount(transferAmount.setScale(2, RoundingMode.HALF_UP))
+                .transferAmount(transferAmount.setScale(4, RoundingMode.HALF_UP))
                 .formattedTransferAmount(dataHelper.formatInr(transferAmount))
                 .insights(insights)
                 .availableCompanies(new ArrayList<>(companyOptions))
@@ -267,8 +267,8 @@ public class MemberTransactionsService {
             boolean isBuy = "BUY".equalsIgnoreCase(o.getOrderSide());
             String type = isBuy ? "Buy" : "Sell";
             OffsetDateTime dt = o.getPlacedAt() != null ? o.getPlacedAt() : now;
-            BigDecimal price = o.getPricePerShare() != null ? o.getPricePerShare().setScale(2, RoundingMode.HALF_UP) : null;
-            BigDecimal amount = o.getOrderValue() != null ? o.getOrderValue().setScale(2, RoundingMode.HALF_UP) : BigDecimal.ZERO;
+            BigDecimal price = o.getPricePerShare() != null ? o.getPricePerShare().setScale(4, RoundingMode.HALF_UP) : null;
+            BigDecimal amount = o.getOrderValue() != null ? o.getOrderValue().setScale(4, RoundingMode.HALF_UP) : BigDecimal.ZERO;
             String compName = o.getCompany() != null ? o.getCompany().getCompanyName() : "Atirath Group";
             String symbol = o.getCompany() != null ? o.getCompany().getSymbol() : "";
             long shares = o.getQuantity() != null ? o.getQuantity() : 0L;
@@ -303,8 +303,8 @@ public class MemberTransactionsService {
                 continue;
             }
             OffsetDateTime dt = t.getExecutedAt() != null ? t.getExecutedAt() : now;
-            BigDecimal price = t.getTradePrice() != null ? t.getTradePrice().setScale(2, RoundingMode.HALF_UP) : null;
-            BigDecimal amount = t.getTradeValue() != null ? t.getTradeValue().setScale(2, RoundingMode.HALF_UP) : BigDecimal.ZERO;
+            BigDecimal price = t.getTradePrice() != null ? t.getTradePrice().setScale(4, RoundingMode.HALF_UP) : null;
+            BigDecimal amount = t.getTradeValue() != null ? t.getTradeValue().setScale(4, RoundingMode.HALF_UP) : BigDecimal.ZERO;
             String compName = t.getCompany() != null ? t.getCompany().getCompanyName() : "Atirath Group";
             String symbol = t.getCompany() != null ? t.getCompany().getSymbol() : "";
             long shares = t.getQuantity() != null ? t.getQuantity() : 0L;
@@ -348,11 +348,11 @@ public class MemberTransactionsService {
                 dt = now;
             }
             BigDecimal price = st.getTrade() != null && st.getTrade().getTradePrice() != null
-                    ? st.getTrade().getTradePrice().setScale(2, RoundingMode.HALF_UP)
+                    ? st.getTrade().getTradePrice().setScale(4, RoundingMode.HALF_UP)
                     : null;
             BigDecimal amount = BigDecimal.ZERO;
             if (st.getTrade() != null && st.getTrade().getTradeValue() != null) {
-                amount = st.getTrade().getTradeValue().setScale(2, RoundingMode.HALF_UP);
+                amount = st.getTrade().getTradeValue().setScale(4, RoundingMode.HALF_UP);
             }
             String compName = st.getCompany() != null ? st.getCompany().getCompanyName() : "Atirath Group";
             String symbol = st.getCompany() != null ? st.getCompany().getSymbol() : "";
@@ -411,9 +411,9 @@ public class MemberTransactionsService {
             BigDecimal rawPrice = ag != null && ag.getAgreedPrice() != null
                     ? ag.getAgreedPrice()
                     : n.getProposedPrice();
-            BigDecimal price = rawPrice != null ? rawPrice.setScale(2, RoundingMode.HALF_UP) : null;
+            BigDecimal price = rawPrice != null ? rawPrice.setScale(4, RoundingMode.HALF_UP) : null;
             BigDecimal amount = price != null
-                    ? price.multiply(BigDecimal.valueOf(shares)).setScale(2, RoundingMode.HALF_UP)
+                    ? price.multiply(BigDecimal.valueOf(shares)).setScale(4, RoundingMode.HALF_UP)
                     : BigDecimal.ZERO;
 
             OffsetDateTime dt = maxTimestamp(

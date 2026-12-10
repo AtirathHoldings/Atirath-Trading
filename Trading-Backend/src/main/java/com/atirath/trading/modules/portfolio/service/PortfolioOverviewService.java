@@ -75,13 +75,13 @@ public class PortfolioOverviewService {
 
         EscrowAccount escrow = escrowAccountRepository.findByUserAccount_UserId(userId).orElse(null);
         BigDecimal escrowAvailable = escrow != null && escrow.getAvailableBalance() != null
-                ? escrow.getAvailableBalance().setScale(2, RoundingMode.HALF_UP)
-                : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+                ? escrow.getAvailableBalance().setScale(4, RoundingMode.HALF_UP)
+                : BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP);
         BigDecimal escrowBlocked = escrow != null && escrow.getBlockedBalance() != null
-                ? escrow.getBlockedBalance().setScale(2, RoundingMode.HALF_UP)
-                : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+                ? escrow.getBlockedBalance().setScale(4, RoundingMode.HALF_UP)
+                : BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP);
 
-        BigDecimal totalGainLoss = summary.totalValue().subtract(summary.investedAmount()).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal totalGainLoss = summary.totalValue().subtract(summary.investedAmount()).setScale(4, RoundingMode.HALF_UP);
         BigDecimal gainLossPct = dataHelper.computePercent(totalGainLoss, summary.investedAmount());
         BigDecimal dayChange = summary.totalValue().subtract(summary.prevTotalValue());
         BigDecimal portfolioChangePct = dataHelper.computePercent(dayChange, summary.prevTotalValue());
@@ -174,8 +174,8 @@ public class PortfolioOverviewService {
         } else {
             for (ComputedHolding h : summary.holdings()) {
                 BigDecimal allocPct = summary.totalValue().compareTo(BigDecimal.ZERO) > 0
-                        ? h.currentValue().multiply(ONE_HUNDRED).divide(summary.totalValue(), 1, RoundingMode.HALF_UP)
-                        : BigDecimal.ZERO.setScale(1, RoundingMode.HALF_UP);
+                        ? h.currentValue().multiply(ONE_HUNDRED).divide(summary.totalValue(), 4, RoundingMode.HALF_UP)
+                        : BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP);
                 sb.append(escapeCsv(h.company().getCompanyName())).append(',')
                         .append(escapeCsv(h.company().getSymbol())).append(',')
                         .append(h.shares()).append(',')
@@ -220,7 +220,7 @@ public class PortfolioOverviewService {
         List<AllocationSliceDto> slices = new ArrayList<>();
         for (int i = 0; i < holdings.size(); i++) {
             ComputedHolding h = holdings.get(i);
-            BigDecimal pct = h.currentValue().multiply(ONE_HUNDRED).divide(totalValue, 1, RoundingMode.HALF_UP);
+            BigDecimal pct = h.currentValue().multiply(ONE_HUNDRED).divide(totalValue, 4, RoundingMode.HALF_UP);
             slices.add(AllocationSliceDto.builder()
                     .companyId(h.company().getCompanyId())
                     .name(h.company().getCompanyName())
@@ -243,8 +243,8 @@ public class PortfolioOverviewService {
             availableEquityVal = availableEquityVal.add(h.currentPrice().multiply(BigDecimal.valueOf(h.availableShares())));
             lockedEquityVal = lockedEquityVal.add(h.currentPrice().multiply(BigDecimal.valueOf(h.lockedShares())));
         }
-        availableEquityVal = availableEquityVal.setScale(2, RoundingMode.HALF_UP);
-        lockedEquityVal = lockedEquityVal.setScale(2, RoundingMode.HALF_UP);
+        availableEquityVal = availableEquityVal.setScale(4, RoundingMode.HALF_UP);
+        lockedEquityVal = lockedEquityVal.setScale(4, RoundingMode.HALF_UP);
 
         BigDecimal totalAssets = availableEquityVal.add(lockedEquityVal).add(escrowBlocked).add(escrowAvailable);
 
@@ -258,8 +258,8 @@ public class PortfolioOverviewService {
 
     private AssetBreakdownItemDto buildBreakdownItem(String label, BigDecimal amount, BigDecimal total, String fillClass) {
         BigDecimal pct = total.compareTo(BigDecimal.ZERO) > 0
-                ? amount.multiply(ONE_HUNDRED).divide(total, 1, RoundingMode.HALF_UP)
-                : BigDecimal.ZERO.setScale(1, RoundingMode.HALF_UP);
+                ? amount.multiply(ONE_HUNDRED).divide(total, 4, RoundingMode.HALF_UP)
+                : BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP);
         return AssetBreakdownItemDto.builder()
                 .label(label)
                 .amount(amount)

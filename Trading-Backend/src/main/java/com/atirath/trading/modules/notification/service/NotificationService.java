@@ -59,8 +59,8 @@ public class NotificationService {
         log.info("Fetching notifications for userId={}, tab={}, search={}, status={}, priority={}, page={}, size={}",
                 userId, tab, search, status, priority, page, size);
 
-        // 1. Build Base Notification Items
-        List<NotificationListItemDto> allItems = getInitialNotificationItems();
+        // 1. Build Base Notification Items from DB
+        List<NotificationListItemDto> allItems = new ArrayList<>();
 
         // Integrate DB notifications if any exist
         try {
@@ -113,11 +113,10 @@ public class NotificationService {
         long actionReqCount = allItems.stream().filter(i -> "Action Required".equalsIgnoreCase(i.getPriority())).count();
         long importantCount = allItems.stream().filter(i -> "Important".equalsIgnoreCase(i.getPriority())).count();
 
-        // In screenshot: 128 Total, 12 Unread, 4 Action Required, 8 Important
-        long displayTotal = totalCount > 10 ? totalCount : 128;
-        long displayUnread = unreadCount > 0 ? unreadCount : 12;
-        long displayAction = actionReqCount > 0 ? actionReqCount : 4;
-        long displayImportant = importantCount > 0 ? importantCount : 8;
+        long displayTotal = totalCount;
+        long displayUnread = unreadCount;
+        long displayAction = actionReqCount;
+        long displayImportant = importantCount;
 
         List<NotificationSummaryKpiDto> summaryKpis = List.of(
                 NotificationSummaryKpiDto.builder()
@@ -158,16 +157,23 @@ public class NotificationService {
                         .build()
         );
 
-        // 3. Tab Counts
+        // 3. Tab Counts (computed from DB items)
+        long tradeCount = allItems.stream().filter(i -> "Trade".equalsIgnoreCase(i.getType()) || "ORDER_UPDATE".equalsIgnoreCase(i.getType())).count();
+        long negCount = allItems.stream().filter(i -> "Negotiation".equalsIgnoreCase(i.getType())).count();
+        long escrowCount = allItems.stream().filter(i -> "Escrow".equalsIgnoreCase(i.getType()) || "Escrow & Payment".equalsIgnoreCase(i.getType())).count();
+        long transferCount = allItems.stream().filter(i -> "Share Transfer".equalsIgnoreCase(i.getType())).count();
+        long settlCount = allItems.stream().filter(i -> "Settlement".equalsIgnoreCase(i.getType())).count();
+        long portfolioCount = allItems.stream().filter(i -> "Portfolio".equalsIgnoreCase(i.getType())).count();
+        long sysCount = allItems.stream().filter(i -> "System".equalsIgnoreCase(i.getType())).count();
         List<NotificationTabCountDto> tabCounts = List.of(
-                new NotificationTabCountDto("all", "All", 128L),
-                new NotificationTabCountDto("trade", "Trade", 28L),
-                new NotificationTabCountDto("negotiation", "Negotiation", 18L),
-                new NotificationTabCountDto("escrowPayment", "Escrow & Payment", 16L),
-                new NotificationTabCountDto("shareTransfer", "Share Transfer", 12L),
-                new NotificationTabCountDto("settlement", "Settlement", 10L),
-                new NotificationTabCountDto("portfolio", "Portfolio", 22L),
-                new NotificationTabCountDto("system", "System", 22L)
+                new NotificationTabCountDto("all", "All", totalCount),
+                new NotificationTabCountDto("trade", "Trade", tradeCount),
+                new NotificationTabCountDto("negotiation", "Negotiation", negCount),
+                new NotificationTabCountDto("escrowPayment", "Escrow & Payment", escrowCount),
+                new NotificationTabCountDto("shareTransfer", "Share Transfer", transferCount),
+                new NotificationTabCountDto("settlement", "Settlement", settlCount),
+                new NotificationTabCountDto("portfolio", "Portfolio", portfolioCount),
+                new NotificationTabCountDto("system", "System", sysCount)
         );
 
         // 4. Filtering items
@@ -214,7 +220,7 @@ public class NotificationService {
         int safePage = Math.max(1, page);
         int safeSize = Math.max(1, size);
         int totalElements = filtered.size();
-        int totalPages = (int) Math.ceil((double) (displayTotal > 10 ? displayTotal : totalElements) / safeSize);
+        int totalPages = (int) Math.ceil((double) totalElements / safeSize);
 
         int startIndex = (safePage - 1) * safeSize;
         List<NotificationListItemDto> pagedItems;
@@ -224,9 +230,8 @@ public class NotificationService {
             pagedItems = filtered.subList(startIndex, Math.min(startIndex + safeSize, filtered.size()));
         }
 
-        // Selected notification detail (default: id 1 or user requested id)
-        Long targetDetailId = selectedId != null ? selectedId : (pagedItems.isEmpty() ? 1L : pagedItems.get(0).getId());
-        NotificationDetailDto detailDto = getNotificationDetail(targetDetailId, userId);
+        Long targetDetailId = selectedId != null ? selectedId : (pagedItems.isEmpty() ? null : pagedItems.get(0).getId());
+        NotificationDetailDto detailDto = targetDetailId != null ? getNotificationDetail(targetDetailId, userId) : null;
 
         return NotificationsResponseDto.builder()
                 .summaryKpis(summaryKpis)
@@ -234,7 +239,7 @@ public class NotificationService {
                 .notifications(pagedItems)
                 .selectedNotificationDetail(detailDto)
                 .totalElements(displayTotal)
-                .totalPages(totalPages > 0 ? totalPages : 13)
+                .totalPages(totalPages)
                 .currentPage(safePage)
                 .pageSize(safeSize)
                 .build();
@@ -243,116 +248,36 @@ public class NotificationService {
     public NotificationDetailDto getNotificationDetail(Long id, Long userId) {
         log.info("Fetching notification detail for id={}, userId={}", id, userId);
 
-        // Check DB first if applicable
-        if (id != null && id > 10) {
-            Optional<AppNotification> opt = appNotificationRepository.findById(id);
-            if (opt.isPresent()) {
-                AppNotification note = opt.get();
-                boolean isRead = "READ".equalsIgnoreCase(note.getStatus()) || readNotificationIds.contains(id);
-                return NotificationDetailDto.builder()
-                        .id(note.getNotificationId())
-                        .title(note.getTitle())
-                        .subtitle(note.getCreatedAt() != null ? note.getCreatedAt().toString() : "Recent")
-                        .badge("Information")
-                        .badgeColor("#3B82F6")
-                        .description(note.getMessage())
-                        .transactionId(note.getRefId() != null ? "REF-" + note.getRefId() : "TRD250918004")
-                        .company("Atirath Holdings India Limited (ATG)")
-                        .orderType("Buy")
-                        .quantity("1,000 Shares")
-                        .price("₹ 230.00 per share")
-                        .totalAmount("₹ 2,30,000")
-                        .executionTime(note.getCreatedAt() != null ? note.getCreatedAt().toString() : "18 Sep 2025, 11:28 AM")
-                        .status("Completed")
-                        .statusColor("#10B981")
-                        .relatedLinks(List.of(
-                                new RelatedLinkDto("View Trade Details", "/portfolio/orders", "file-text"),
-                                new RelatedLinkDto("View Contract Note", "/portfolio/documents", "file"),
-                                new RelatedLinkDto("View Settlement Details", "/settlement", "check-circle"),
-                                new RelatedLinkDto("View in Portfolio", "/portfolio/holdings", "pie-chart")
-                        ))
-                        .isRead(isRead)
-                        .build();
-            }
+        if (id == null) {
+            return null;
         }
-
-        // Return exact detail from Image 1 for ID 1 (Trade Executed)
-        if (id == null || id.equals(1L)) {
-            boolean isRead = readNotificationIds.contains(1L);
-            return NotificationDetailDto.builder()
-                    .id(1L)
-                    .title("Trade Executed")
-                    .subtitle("18 Sep 2025, 11:28 AM")
-                    .badge("Success")
-                    .badgeColor("#10B981")
-                    .description("Your buy order for 1,000 shares of Atirath Holdings has been executed successfully.")
-                    .transactionId("TRD250918004")
-                    .company("Atirath Holdings India Limited (ATG)")
-                    .orderType("Buy")
-                    .quantity("1,000 Shares")
-                    .price("₹ 230.00 per share")
-                    .totalAmount("₹ 2,30,000")
-                    .executionTime("18 Sep 2025, 11:28 AM")
-                    .status("Completed")
-                    .statusColor("#10B981")
-                    .relatedLinks(List.of(
-                            new RelatedLinkDto("View Trade Details", "/portfolio/orders/TRD250918004", "file-text"),
-                            new RelatedLinkDto("View Contract Note", "/portfolio/documents/contract-note/TRD250918004", "file"),
-                            new RelatedLinkDto("View Settlement Details", "/settlement/TRD250918004", "check-circle"),
-                            new RelatedLinkDto("View in Portfolio", "/portfolio/holdings/ATG", "pie-chart")
-                    ))
-                    .isRead(isRead)
-                    .build();
+        Optional<AppNotification> opt = appNotificationRepository.findById(id);
+        if (opt.isEmpty()) {
+            throw new com.atirath.trading.common.ResourceNotFoundException("Notification not found: " + id);
         }
-
-        // For item 2: New Counter Offer Received
-        if (id.equals(2L)) {
-            return NotificationDetailDto.builder()
-                    .id(2L)
-                    .title("New Counter Offer Received")
-                    .subtitle("18 Sep 2025, 10:42 AM")
-                    .badge("Action Required")
-                    .badgeColor("#F59E0B")
-                    .description("Your counterparty has submitted a counter-offer for 750 shares of Farm Vantara.")
-                    .transactionId("NEG250918002")
-                    .company("Farm Vantara Agri Logistics Limited")
-                    .orderType("Counter Offer")
-                    .quantity("750 Shares")
-                    .price("₹ 345.00 per share")
-                    .totalAmount("₹ 2,58,750")
-                    .executionTime("18 Sep 2025, 10:42 AM")
-                    .status("Pending Review")
-                    .statusColor("#F59E0B")
-                    .relatedLinks(List.of(
-                            new RelatedLinkDto("Review Counter Offer", "/negotiation/NEG250918002", "handshake"),
-                            new RelatedLinkDto("View Negotiation History", "/negotiation/history", "file-text")
-                    ))
-                    .isRead(readNotificationIds.contains(2L))
-                    .build();
-        }
-
-        // Generic fallback for any other ID
+        AppNotification note = opt.get();
+        boolean isRead = "READ".equalsIgnoreCase(note.getStatus()) || readNotificationIds.contains(id);
         return NotificationDetailDto.builder()
-                .id(id)
-                .title("Notification #" + id)
-                .subtitle("Recent")
-                .badge("Information")
+                .id(note.getNotificationId())
+                .title(note.getTitle())
+                .subtitle(note.getCreatedAt() != null ? note.getCreatedAt().toString() : "Recent")
+                .badge(note.getNotificationType() != null ? note.getNotificationType() : "Information")
                 .badgeColor("#3B82F6")
-                .description("Notification details for item " + id)
-                .transactionId("TXN-" + id)
-                .company("Atirath Group")
-                .orderType("General")
-                .quantity("N/A")
-                .price("N/A")
-                .totalAmount("N/A")
-                .executionTime("Recent")
-                .status("Completed")
-                .statusColor("#10B981")
+                .description(note.getMessage())
+                .transactionId(note.getRefId() != null ? "REF-" + note.getRefId() : "-")
+                .company("-")
+                .orderType(note.getRefTyp() != null ? note.getRefTyp() : "General")
+                .quantity("-")
+                .price("-")
+                .totalAmount("-")
+                .executionTime(note.getCreatedAt() != null ? note.getCreatedAt().toString() : "-")
+                .status(note.getStatus() != null ? note.getStatus() : "UNREAD")
+                .statusColor(isRead ? "#10B981" : "#F59E0B")
                 .relatedLinks(List.of(
                         new RelatedLinkDto("View in Dashboard", "/dashboard", "home"),
-                        new RelatedLinkDto("View in Portfolio", "/portfolio", "pie-chart")
+                        new RelatedLinkDto("View in Portfolio", "/portfolio/holdings", "pie-chart")
                 ))
-                .isRead(readNotificationIds.contains(id))
+                .isRead(isRead)
                 .build();
     }
 
@@ -361,7 +286,7 @@ public class NotificationService {
         log.info("Marking notification {} as read for userId={}", id, userId);
         readNotificationIds.add(id);
 
-        if (id != null && id > 10) {
+        if (id != null) {
             try {
                 Optional<AppNotification> opt = appNotificationRepository.findById(id);
                 if (opt.isPresent()) {
@@ -379,9 +304,6 @@ public class NotificationService {
     @Transactional
     public void markAllAsRead(Long userId) {
         log.info("Marking all notifications as read for userId={}", userId);
-        for (long i = 1; i <= 10; i++) {
-            readNotificationIds.add(i);
-        }
 
         try {
             if (userId != null) {
@@ -403,7 +325,7 @@ public class NotificationService {
         log.info("Deleting notification {} for userId={}", id, userId);
         deletedNotificationIds.add(id);
 
-        if (id != null && id > 10) {
+        if (id != null) {
             try {
                 appNotificationRepository.deleteById(id);
             } catch (Exception e) {
@@ -655,176 +577,6 @@ public class NotificationService {
                     .build();
         }
         preferenceRepository.save(pref);
-    }
-
-    // ==========================================
-    // INITIAL DATA MATCHING SCREENSHOTS EXACTLY
-    // ==========================================
-
-    private List<NotificationListItemDto> getInitialNotificationItems() {
-        List<NotificationListItemDto> list = new ArrayList<>();
-
-        list.add(NotificationListItemDto.builder()
-                .id(1L)
-                .title("Trade Executed")
-                .message("Your buy order for 1,000 shares of Atirath Holdings has been executed at ₹ 230.00 per share.")
-                .type("Trade")
-                .priority("Success")
-                .priorityBadgeColor("#10B981")
-                .timestamp("18 Sep 2025 11:28 AM")
-                .rawDate("2025-09-18T11:28:00")
-                .actionLabel("View Trade")
-                .actionUrl("/portfolio/orders/TRD250918004")
-                .isRead(false)
-                .icon("trending-up")
-                .iconBgColor("#ECFDF5")
-                .build());
-
-        list.add(NotificationListItemDto.builder()
-                .id(2L)
-                .title("New Counter Offer Received")
-                .message("Your counterparty has submitted a counter-offer for 750 shares of Farm Vantara.")
-                .type("Negotiation")
-                .priority("Action Required")
-                .priorityBadgeColor("#F59E0B")
-                .timestamp("18 Sep 2025 10:42 AM")
-                .rawDate("2025-09-18T10:42:00")
-                .actionLabel("Review Offer")
-                .actionUrl("/negotiation")
-                .isRead(false)
-                .icon("handshake")
-                .iconBgColor("#FFFBEB")
-                .build());
-
-        list.add(NotificationListItemDto.builder()
-                .id(3L)
-                .title("Escrow Payment Verified")
-                .message("Payment of ₹ 2,42,000 has been successfully verified and held in escrow.")
-                .type("Escrow")
-                .priority("Success")
-                .priorityBadgeColor("#10B981")
-                .timestamp("18 Sep 2025 09:16 AM")
-                .rawDate("2025-09-18T09:16:00")
-                .actionLabel("View Escrow")
-                .actionUrl("/escrow")
-                .isRead(false)
-                .icon("shield-check")
-                .iconBgColor("#EFF6FF")
-                .build());
-
-        list.add(NotificationListItemDto.builder()
-                .id(4L)
-                .title("Share Transfer Completed")
-                .message("1,000 shares of Atirath Technologies have been transferred to your account.")
-                .type("Share Transfer")
-                .priority("Success")
-                .priorityBadgeColor("#10B981")
-                .timestamp("17 Sep 2025 04:35 PM")
-                .rawDate("2025-09-17T16:35:00")
-                .actionLabel("View Transfer")
-                .actionUrl("/portfolio/holdings")
-                .isRead(false)
-                .icon("repeat")
-                .iconBgColor("#FAF5FF")
-                .build());
-
-        list.add(NotificationListItemDto.builder()
-                .id(5L)
-                .title("Settlement Completed")
-                .message("Trade TRD250918004 has been successfully settled.")
-                .type("Settlement")
-                .priority("Success")
-                .priorityBadgeColor("#10B981")
-                .timestamp("17 Sep 2025 04:32 PM")
-                .rawDate("2025-09-17T16:32:00")
-                .actionLabel("View Settlement")
-                .actionUrl("/settlement")
-                .isRead(true)
-                .icon("check-circle")
-                .iconBgColor("#ECFDF5")
-                .build());
-
-        list.add(NotificationListItemDto.builder()
-                .id(6L)
-                .title("Price Alert")
-                .message("Farm Vantara share price has dropped by 5% from your watchlist alert.")
-                .type("Portfolio")
-                .priority("Important")
-                .priorityBadgeColor("#EF4444")
-                .timestamp("17 Sep 2025 11:20 AM")
-                .rawDate("2025-09-17T11:20:00")
-                .actionLabel("View Details")
-                .actionUrl("/portfolio/analytics")
-                .isRead(true)
-                .icon("trending-down")
-                .iconBgColor("#FEF2F2")
-                .build());
-
-        list.add(NotificationListItemDto.builder()
-                .id(7L)
-                .title("Monthly Portfolio Report")
-                .message("Your monthly portfolio report for August 2025 is ready.")
-                .type("Portfolio")
-                .priority("Information")
-                .priorityBadgeColor("#3B82F6")
-                .timestamp("01 Sep 2025 09:00 AM")
-                .rawDate("2025-09-01T09:00:00")
-                .actionLabel("View Report")
-                .actionUrl("/portfolio/pnl")
-                .isRead(true)
-                .icon("file-text")
-                .iconBgColor("#F3E8FF")
-                .build());
-
-        list.add(NotificationListItemDto.builder()
-                .id(8L)
-                .title("System Maintenance")
-                .message("Scheduled system maintenance on 20 Sep 2025 (02:00 AM - 04:00 AM).")
-                .type("System")
-                .priority("Information")
-                .priorityBadgeColor("#3B82F6")
-                .timestamp("15 Sep 2025 06:45 PM")
-                .rawDate("2025-09-15T18:45:00")
-                .actionLabel("View Details")
-                .actionUrl("/system/status")
-                .isRead(true)
-                .icon("settings")
-                .iconBgColor("#F1F5F9")
-                .build());
-
-        list.add(NotificationListItemDto.builder()
-                .id(9L)
-                .title("Action Required: KYC Update")
-                .message("Your KYC documents are due for renewal.")
-                .type("Compliance")
-                .priority("Action Required")
-                .priorityBadgeColor("#F59E0B")
-                .timestamp("14 Sep 2025 01:22 PM")
-                .rawDate("2025-09-14T13:22:00")
-                .actionLabel("Update Now")
-                .actionUrl("/profile/kyc")
-                .isRead(false)
-                .icon("alert-circle")
-                .iconBgColor("#FFFBEB")
-                .build());
-
-        list.add(NotificationListItemDto.builder()
-                .id(10L)
-                .title("Dividend Credit")
-                .message("Dividend of ₹ 12,500 has been credited to your account for Atirath Holdings.")
-                .type("Portfolio")
-                .priority("Success")
-                .priorityBadgeColor("#10B981")
-                .timestamp("12 Sep 2025 05:10 PM")
-                .rawDate("2025-09-12T17:10:00")
-                .actionLabel("View Details")
-                .actionUrl("/portfolio/holdings")
-                .isRead(true)
-                .icon("bar-chart-2")
-                .iconBgColor("#ECFDF5")
-                .build());
-
-        return list;
     }
 
     private List<NotificationPreferenceRowDto> getDefaultPreferenceRows() {

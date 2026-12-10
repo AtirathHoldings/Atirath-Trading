@@ -112,7 +112,7 @@ public class SubsidiaryAdminService {
                 KpiCardDto.builder().title("Key Leadership").value(String.valueOf(leadershipCount)).change("Board & officers").comparisonText("vs last quarter").trend("positive").icon("pie-chart").color("green").build(),
                 KpiCardDto.builder().title("Active Shareholders").value(String.valueOf(activeHolders)).change("With equity holdings").comparisonText("vs last quarter").trend("positive").icon("users").color("pink").build(),
                 KpiCardDto.builder().title("Total Investment").value(AdminDbQueryHelper.formatCrores(totalTradeVol)).change("Trade volume").comparisonText("vs last quarter").trend("positive").icon("rupee").color("green").build(),
-                KpiCardDto.builder().title("Total Revenue (YTD)").value(String.format(Locale.ENGLISH, "₹ %.2f Cr", totalRevCr)).change("Reported financials").comparisonText("vs last quarter").trend("positive").icon("bar-chart").color("orange").build()
+                KpiCardDto.builder().title("Total Revenue (YTD)").value(String.format(Locale.ENGLISH, "₹ %.4f Cr", totalRevCr)).change("Reported financials").comparisonText("vs last quarter").trend("positive").icon("bar-chart").color("orange").build()
         );
 
         List<SubsidiaryAdminDashboardDto.SubsidiaryPerformanceItemDto> perfItems = new ArrayList<>();
@@ -147,8 +147,8 @@ public class SubsidiaryAdminService {
         long totalDocs = verifiedDocs + pendingDocs;
         List<SubsidiaryAdminDashboardDto.ProjectStatusSliceDto> statusSlices = new ArrayList<>();
         if (totalDocs > 0) {
-            statusSlices.add(new SubsidiaryAdminDashboardDto.ProjectStatusSliceDto("Verified Filings", (int) verifiedDocs, Math.round(verifiedDocs * 1000.0 / totalDocs) / 10.0, "#22c55e"));
-            statusSlices.add(new SubsidiaryAdminDashboardDto.ProjectStatusSliceDto("Pending Review", (int) pendingDocs, Math.round(pendingDocs * 1000.0 / totalDocs) / 10.0, "#f59e0b"));
+            statusSlices.add(new SubsidiaryAdminDashboardDto.ProjectStatusSliceDto("Verified Filings", (int) verifiedDocs, Math.round(verifiedDocs * 1000000.0 / totalDocs) / 10000.0, "#22c55e"));
+            statusSlices.add(new SubsidiaryAdminDashboardDto.ProjectStatusSliceDto("Pending Review", (int) pendingDocs, Math.round(pendingDocs * 1000000.0 / totalDocs) / 10000.0, "#f59e0b"));
         }
 
         List<SubsidiaryAdminDashboardDto.MonthlyInvestmentRevenueDto> trend = new ArrayList<>();
@@ -461,7 +461,7 @@ public class SubsidiaryAdminService {
         for (int i = 0; i < Math.min(5, list.size()); i++) {
             SubsidiaryShareClassesPageDto.ShareClassItemDto it = list.get(i);
             long shVal = Long.parseLong(it.getIssuedShares().replace(",", ""));
-            double pct = totalShares > 0 ? Math.round(shVal * 1000.0 / totalShares) / 10.0 : 0.0;
+            double pct = totalShares > 0 ? Math.round(shVal * 1000000.0 / totalShares) / 10000.0 : 0.0;
             distSlices.add(new SubsidiaryShareClassesPageDto.ShareClassDistributionSliceDto(it.getClassName(), pct, it.getIssuedShares(), AdminDbQueryHelper.colorAt(i)));
         }
 
@@ -720,7 +720,7 @@ public class SubsidiaryAdminService {
                 long shares = AdminDbQueryHelper.toLong(r.get("total_shares"));
                 long issued = AdminDbQueryHelper.toLong(r.get("issued_shares"));
                 totalSharesSum += shares;
-                double pct = issued > 0 ? Math.round(shares * 10000.0 / issued) / 100.0 : 0.0;
+                double pct = issued > 0 ? Math.round(shares * 1000000.0 / issued) / 10000.0 : 0.0;
                 BigDecimal avgP = AdminDbQueryHelper.toBigDecimal(r.get("average_buy_price"));
                 BigDecimal invAmt = avgP.multiply(BigDecimal.valueOf(shares));
                 String shName = AdminDbQueryHelper.str(r.get("sh_name"));
@@ -914,7 +914,7 @@ public class SubsidiaryAdminService {
                 BigDecimal inv = avgP.multiply(BigDecimal.valueOf(shares));
                 totalMemberShares += shares;
                 totalInvested = totalInvested.add(inv);
-                double pct = issued > 0 ? Math.round(shares * 10000.0 / issued) / 100.0 : 0.0;
+                double pct = issued > 0 ? Math.round(shares * 1000000.0 / issued) / 10000.0 : 0.0;
                 String shName = AdminDbQueryHelper.str(r.get("sh_name"));
                 String cat = "CORPORATE".equalsIgnoreCase(AdminDbQueryHelper.str(r.get("account_type"))) ? "Institutional" : "Individual";
 

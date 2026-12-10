@@ -50,7 +50,6 @@ class NegotiationIntegrationTest {
 
     @org.junit.jupiter.api.BeforeEach
     void setUp() {
-        negotiationService.resetDemoData();
         try {
             userAccountRepository.findByEmailIgnoreCase("sairam.v@atirathgroup.com").ifPresent(sairam -> {
                 java.util.List<com.atirath.trading.modules.negotiation.model.Negotiation> seed = negotiationRepository.findAll().stream()

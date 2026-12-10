@@ -65,7 +65,7 @@ public class TradeOrderService {
         BigDecimal openPrice = "ATG-H".equalsIgnoreCase(symbol) ? new BigDecimal("210.00") : (tick != null && tick.getPreviousClose() != null ? tick.getPreviousClose() : new BigDecimal("210.00"));
         BigDecimal priceChange = currentPrice.subtract(openPrice);
         BigDecimal priceChangePct = openPrice.compareTo(BigDecimal.ZERO) > 0
-                ? priceChange.divide(openPrice, 4, RoundingMode.HALF_UP).multiply(new BigDecimal("100"))
+                ? priceChange.multiply(new BigDecimal("100")).divide(openPrice, 4, RoundingMode.HALF_UP)
                 : new BigDecimal("16.67");
 
         BigDecimal dayHigh = tick != null ? tick.getHighPrice() : new BigDecimal("250.00");
@@ -74,17 +74,17 @@ public class TradeOrderService {
         BigDecimal fiftyTwoWeekHigh = isAtgH
                 ? (dayHigh != null ? dayHigh.max(new BigDecimal("250.00")) : new BigDecimal("250.00"))
                 : (dayHigh != null && dayHigh.compareTo(currentPrice) >= 0
-                        ? dayHigh.multiply(new BigDecimal("1.06")).setScale(2, RoundingMode.HALF_UP)
-                        : currentPrice.multiply(new BigDecimal("1.12")).setScale(2, RoundingMode.HALF_UP));
+                        ? dayHigh.multiply(new BigDecimal("1.06")).setScale(4, RoundingMode.HALF_UP)
+                        : currentPrice.multiply(new BigDecimal("1.12")).setScale(4, RoundingMode.HALF_UP));
         BigDecimal fiftyTwoWeekLow = isAtgH
                 ? (dayLow != null && dayLow.compareTo(BigDecimal.ZERO) > 0 ? dayLow.min(new BigDecimal("120.00")) : new BigDecimal("120.00"))
                 : (dayLow != null && dayLow.compareTo(BigDecimal.ZERO) > 0
-                        ? dayLow.multiply(new BigDecimal("0.94")).setScale(2, RoundingMode.HALF_UP)
-                        : currentPrice.multiply(new BigDecimal("0.88")).setScale(2, RoundingMode.HALF_UP));
+                        ? dayLow.multiply(new BigDecimal("0.94")).setScale(4, RoundingMode.HALF_UP)
+                        : currentPrice.multiply(new BigDecimal("0.88")).setScale(4, RoundingMode.HALF_UP));
         Long volumeShares = tick != null ? tick.getVolumeShares() : 250000L;
-        BigDecimal turnoverValue = currentPrice.multiply(BigDecimal.valueOf(volumeShares)).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal turnoverValue = currentPrice.multiply(BigDecimal.valueOf(volumeShares)).setScale(4, RoundingMode.HALF_UP);
         long issuedShares = comp.getIssuedShares() != null && comp.getIssuedShares() > 0 ? comp.getIssuedShares() : 10000000L;
-        BigDecimal marketCapValue = currentPrice.multiply(BigDecimal.valueOf(issuedShares)).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal marketCapValue = currentPrice.multiply(BigDecimal.valueOf(issuedShares)).setScale(4, RoundingMode.HALF_UP);
         String marketCapDisplay = formatCrOrLakh(marketCapValue);
         String turnoverDisplay = isAtgH && volumeShares <= 300000L
                 ? "6.1 Cr"
@@ -108,13 +108,13 @@ public class TradeOrderService {
         if (liveOb != null) {
             if (liveOb.getAsks() != null) {
                 for (OrderBookUpdateDto.OrderBookLevelDto a : liveOb.getAsks()) {
-                    BigDecimal total = a.getPrice().multiply(BigDecimal.valueOf(a.getQuantity())).setScale(2, RoundingMode.HALF_UP);
+                    BigDecimal total = a.getPrice().multiply(BigDecimal.valueOf(a.getQuantity())).setScale(4, RoundingMode.HALF_UP);
                     asks.add(new TradeTerminalSnapshotDto.OrderBookLevelDetailDto(a.getPrice(), a.getQuantity(), total, a.getOrdersCount()));
                 }
             }
             if (liveOb.getBids() != null) {
                 for (OrderBookUpdateDto.OrderBookLevelDto b : liveOb.getBids()) {
-                    BigDecimal total = b.getPrice().multiply(BigDecimal.valueOf(b.getQuantity())).setScale(2, RoundingMode.HALF_UP);
+                    BigDecimal total = b.getPrice().multiply(BigDecimal.valueOf(b.getQuantity())).setScale(4, RoundingMode.HALF_UP);
                     bids.add(new TradeTerminalSnapshotDto.OrderBookLevelDetailDto(b.getPrice(), b.getQuantity(), total, b.getOrdersCount()));
                 }
             }
@@ -228,7 +228,7 @@ public class TradeOrderService {
                 .logoUrl(comp.getLogoUrl())
                 .build();
 
-        String insight = String.format("%s has seen a %.2f%% increase today with strong buying interest. Keep track of order book and recent trades for better entry points.",
+        String insight = String.format("%s has seen a %.4f%% increase today with strong buying interest. Keep track of order book and recent trades for better entry points.",
                 comp.getSymbol(), priceChangePct.abs().doubleValue());
 
         return TradeTerminalSnapshotDto.builder()
@@ -256,9 +256,9 @@ public class TradeOrderService {
         BigDecimal price = req.getPricePerShare() != null ? req.getPricePerShare() : new BigDecimal("242.00");
 
         // Calculations
-        BigDecimal orderValue = price.multiply(BigDecimal.valueOf(qty)).setScale(2, RoundingMode.HALF_UP);
-        BigDecimal txnFee = orderValue.multiply(TRANSACTION_FEE_RATE).setScale(2, RoundingMode.HALF_UP);
-        BigDecimal gstAmount = txnFee.multiply(GST_RATE).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal orderValue = price.multiply(BigDecimal.valueOf(qty)).setScale(4, RoundingMode.HALF_UP);
+        BigDecimal txnFee = orderValue.multiply(TRANSACTION_FEE_RATE).setScale(4, RoundingMode.HALF_UP);
+        BigDecimal gstAmount = txnFee.multiply(GST_RATE).setScale(4, RoundingMode.HALF_UP);
         BigDecimal totalCharges = txnFee.add(gstAmount);
 
         BigDecimal totalAmount;
@@ -269,8 +269,8 @@ public class TradeOrderService {
         }
 
         // Fetch User Balances
-        BigDecimal availableBalance = new BigDecimal("1248500.00");
-        Long availableShares = 3500L;
+        BigDecimal availableBalance = BigDecimal.ZERO;
+        Long availableShares = 0L;
 
         if (userId != null) {
             Optional<EscrowAccount> escrowOpt = escrowAccountRepository.findByUserAccount_UserId(userId);
@@ -368,9 +368,9 @@ public class TradeOrderService {
         long qty = req.getQuantity();
         BigDecimal price = req.getPricePerShare();
 
-        BigDecimal orderValue = price.multiply(BigDecimal.valueOf(qty)).setScale(2, RoundingMode.HALF_UP);
-        BigDecimal txnFee = orderValue.multiply(TRANSACTION_FEE_RATE).setScale(2, RoundingMode.HALF_UP);
-        BigDecimal gstAmount = txnFee.multiply(GST_RATE).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal orderValue = price.multiply(BigDecimal.valueOf(qty)).setScale(4, RoundingMode.HALF_UP);
+        BigDecimal txnFee = orderValue.multiply(TRANSACTION_FEE_RATE).setScale(4, RoundingMode.HALF_UP);
+        BigDecimal gstAmount = txnFee.multiply(GST_RATE).setScale(4, RoundingMode.HALF_UP);
         BigDecimal totalCharges = txnFee.add(gstAmount);
         BigDecimal totalAmount = "BUY".equalsIgnoreCase(side) ? orderValue.add(totalCharges) : orderValue.subtract(totalCharges);
 
@@ -732,17 +732,17 @@ public class TradeOrderService {
                 : new BigDecimal("210.00");
         BigDecimal mktDelta = currentPrice.subtract(prevClose);
         BigDecimal mktDeltaPct = prevClose.compareTo(BigDecimal.ZERO) > 0
-                ? mktDelta.divide(prevClose, 4, RoundingMode.HALF_UP).multiply(new BigDecimal("100")).setScale(2, RoundingMode.HALF_UP)
+                ? mktDelta.multiply(new BigDecimal("100")).divide(prevClose, 4, RoundingMode.HALF_UP)
                 : new BigDecimal("16.67");
         String priceChangeFormatted = order == null
                 ? "+35.00 (+16.67%)"
-                : String.format("%s%.2f (%s%.2f%%)",
+                : String.format("%s%.4f (%s%.4f%%)",
                         mktDelta.compareTo(BigDecimal.ZERO) >= 0 ? "+" : "", mktDelta.doubleValue(),
                         mktDeltaPct.compareTo(BigDecimal.ZERO) >= 0 ? "+" : "", mktDeltaPct.doubleValue());
 
         boolean isAtgH = "ATG-H".equalsIgnoreCase(comp.getSymbol());
-        BigDecimal high52 = isAtgH ? new BigDecimal("250.00") : dayHigh.multiply(new BigDecimal("1.06")).setScale(2, RoundingMode.HALF_UP);
-        BigDecimal low52 = isAtgH ? new BigDecimal("120.00") : dayLow.multiply(new BigDecimal("0.94")).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal high52 = isAtgH ? new BigDecimal("250.00") : dayHigh.multiply(new BigDecimal("1.06")).setScale(4, RoundingMode.HALF_UP);
+        BigDecimal low52 = isAtgH ? new BigDecimal("120.00") : dayLow.multiply(new BigDecimal("0.94")).setScale(4, RoundingMode.HALF_UP);
 
         OrderStatusDetailDto.MarketPriceInfoDto marketInfo = OrderStatusDetailDto.MarketPriceInfoDto.builder()
                 .currentMarketPrice(currentPrice)
@@ -839,18 +839,14 @@ public class TradeOrderService {
                 }
             } catch (Exception ignored) {}
         }
-        String cpName = "BUY25091814322".equalsIgnoreCase(refNo)
-                ? "Rakesh Mehta"
-                : ((cpUser != null) ? resolveUserName(cpUser) : (isCompleted ? "Atirath Liquidity Pool" : "Order Book Matching Queue"));
-        String cpMemberId = "BUY25091814322".equalsIgnoreCase(refNo)
-                ? "ATG10056"
-                : ((cpUser != null) ? "ATG" + cpUser.getUserId() : "ATG-POOL");
+        String cpName = (cpUser != null) ? resolveUserName(cpUser) : (isCompleted ? "Atirath Liquidity Pool" : "Order Book Matching Queue");
+        String cpMemberId = (cpUser != null) ? "ATG" + cpUser.getUserId() : "ATG-POOL";
 
         counterparty = OrderStatusDetailDto.CounterpartyDto.builder()
                 .memberName(cpName)
                 .memberId(cpMemberId)
                 .memberType("Internal Member")
-                .portfolioHoldings("BUY25091814322".equalsIgnoreCase(refNo) ? "5,000 shares" : (cpUser != null ? "Verified Member" : "—"))
+                .portfolioHoldings(cpUser != null ? "Verified Member" : "—")
                 .previousTrades(cpUser != null ? "Active" : "—")
                 .build();
 
@@ -1090,9 +1086,9 @@ public class TradeOrderService {
             order.setPricePerShare(req.getPricePerShare());
         }
 
-        BigDecimal newOrderVal = order.getPricePerShare().multiply(BigDecimal.valueOf(order.getQuantity())).setScale(2, RoundingMode.HALF_UP);
-        BigDecimal newTxnFee = newOrderVal.multiply(TRANSACTION_FEE_RATE).setScale(2, RoundingMode.HALF_UP);
-        BigDecimal newGst = newTxnFee.multiply(GST_RATE).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal newOrderVal = order.getPricePerShare().multiply(BigDecimal.valueOf(order.getQuantity())).setScale(4, RoundingMode.HALF_UP);
+        BigDecimal newTxnFee = newOrderVal.multiply(TRANSACTION_FEE_RATE).setScale(4, RoundingMode.HALF_UP);
+        BigDecimal newGst = newTxnFee.multiply(GST_RATE).setScale(4, RoundingMode.HALF_UP);
         BigDecimal newCharges = newTxnFee.add(newGst);
 
         if (!"BUY".equalsIgnoreCase(order.getOrderSide())) {
@@ -1223,11 +1219,11 @@ public class TradeOrderService {
                 if (tick != null) currentPrice = tick.getCurrentPrice();
             }
 
-            BigDecimal currentVal = currentPrice.multiply(BigDecimal.valueOf(h.getTotalShares())).setScale(2, RoundingMode.HALF_UP);
-            BigDecimal investedVal = h.getAverageBuyPrice().multiply(BigDecimal.valueOf(h.getTotalShares())).setScale(2, RoundingMode.HALF_UP);
+            BigDecimal currentVal = currentPrice.multiply(BigDecimal.valueOf(h.getTotalShares())).setScale(4, RoundingMode.HALF_UP);
+            BigDecimal investedVal = h.getAverageBuyPrice().multiply(BigDecimal.valueOf(h.getTotalShares())).setScale(4, RoundingMode.HALF_UP);
             BigDecimal unrealizedPnl = currentVal.subtract(investedVal);
             BigDecimal pnlPct = investedVal.compareTo(BigDecimal.ZERO) > 0
-                    ? unrealizedPnl.divide(investedVal, 4, RoundingMode.HALF_UP).multiply(new BigDecimal("100"))
+                    ? unrealizedPnl.multiply(new BigDecimal("100")).divide(investedVal, 4, RoundingMode.HALF_UP)
                     : BigDecimal.ZERO;
 
             return UserHoldingDto.builder()
@@ -1262,7 +1258,7 @@ public class TradeOrderService {
         BigDecimal openPrice = "ATG-H".equalsIgnoreCase(symbol) ? new BigDecimal("210.00") : (tick != null && tick.getPreviousClose() != null ? tick.getPreviousClose() : new BigDecimal("210.00"));
         BigDecimal priceChange = currentPrice.subtract(openPrice);
         BigDecimal priceChangePct = openPrice.compareTo(BigDecimal.ZERO) > 0
-                ? priceChange.divide(openPrice, 4, RoundingMode.HALF_UP).multiply(new BigDecimal("100"))
+                ? priceChange.multiply(new BigDecimal("100")).divide(openPrice, 4, RoundingMode.HALF_UP)
                 : new BigDecimal("16.67");
 
         BigDecimal dayHigh = tick != null ? tick.getHighPrice() : new BigDecimal("250.00");
@@ -1276,11 +1272,11 @@ public class TradeOrderService {
 
         if (liveOb != null && liveOb.getAsks() != null && !liveOb.getAsks().isEmpty()) {
             for (OrderBookUpdateDto.OrderBookLevelDto a : liveOb.getAsks()) {
-                BigDecimal total = a.getPrice().multiply(BigDecimal.valueOf(a.getQuantity())).setScale(2, RoundingMode.HALF_UP);
+                BigDecimal total = a.getPrice().multiply(BigDecimal.valueOf(a.getQuantity())).setScale(4, RoundingMode.HALF_UP);
                 asks.add(new MobileTradeScreenDto.MobileOrderBookRowDto(a.getPrice(), a.getQuantity(), total));
             }
             for (OrderBookUpdateDto.OrderBookLevelDto b : liveOb.getBids()) {
-                BigDecimal total = b.getPrice().multiply(BigDecimal.valueOf(b.getQuantity())).setScale(2, RoundingMode.HALF_UP);
+                BigDecimal total = b.getPrice().multiply(BigDecimal.valueOf(b.getQuantity())).setScale(4, RoundingMode.HALF_UP);
                 bids.add(new MobileTradeScreenDto.MobileOrderBookRowDto(b.getPrice(), b.getQuantity(), total));
             }
         } else {
@@ -1299,13 +1295,13 @@ public class TradeOrderService {
             int bCount = 0;
             for (Map.Entry<BigDecimal, Long> entry : buyMap.entrySet()) {
                 if (bCount++ >= 5) break;
-                BigDecimal total = entry.getKey().multiply(BigDecimal.valueOf(entry.getValue())).setScale(2, RoundingMode.HALF_UP);
+                BigDecimal total = entry.getKey().multiply(BigDecimal.valueOf(entry.getValue())).setScale(4, RoundingMode.HALF_UP);
                 bids.add(new MobileTradeScreenDto.MobileOrderBookRowDto(entry.getKey(), entry.getValue(), total));
             }
             int aCount = 0;
             for (Map.Entry<BigDecimal, Long> entry : sellMap.entrySet()) {
                 if (aCount++ >= 5) break;
-                BigDecimal total = entry.getKey().multiply(BigDecimal.valueOf(entry.getValue())).setScale(2, RoundingMode.HALF_UP);
+                BigDecimal total = entry.getKey().multiply(BigDecimal.valueOf(entry.getValue())).setScale(4, RoundingMode.HALF_UP);
                 asks.add(new MobileTradeScreenDto.MobileOrderBookRowDto(entry.getKey(), entry.getValue(), total));
             }
         }
@@ -1361,9 +1357,9 @@ public class TradeOrderService {
         long qty = req.getQuantity() != null ? req.getQuantity() : 100L;
         BigDecimal price = req.getPrice() != null ? req.getPrice() : new BigDecimal("242.00");
 
-        BigDecimal orderValue = price.multiply(BigDecimal.valueOf(qty)).setScale(2, RoundingMode.HALF_UP);
-        BigDecimal txnFee = orderValue.multiply(TRANSACTION_FEE_RATE).setScale(2, RoundingMode.HALF_UP);
-        BigDecimal gstAmount = txnFee.multiply(GST_RATE).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal orderValue = price.multiply(BigDecimal.valueOf(qty)).setScale(4, RoundingMode.HALF_UP);
+        BigDecimal txnFee = orderValue.multiply(TRANSACTION_FEE_RATE).setScale(4, RoundingMode.HALF_UP);
+        BigDecimal gstAmount = txnFee.multiply(GST_RATE).setScale(4, RoundingMode.HALF_UP);
         BigDecimal totalCharges = txnFee.add(gstAmount);
 
         BigDecimal totalAmount = "BUY".equalsIgnoreCase(side) ? orderValue.add(totalCharges) : orderValue.subtract(totalCharges);
@@ -1602,8 +1598,8 @@ public class TradeOrderService {
             BigDecimal fee = full.getOrderValue().multiply(new BigDecimal("0.001"));
             BigDecimal gst = fee.multiply(new BigDecimal("0.18"));
             totalAmount = "BUY".equalsIgnoreCase(full.getOrderSide())
-                    ? full.getOrderValue().add(fee).add(gst).setScale(2, RoundingMode.HALF_UP)
-                    : full.getOrderValue().subtract(fee).subtract(gst).setScale(2, RoundingMode.HALF_UP);
+                    ? full.getOrderValue().add(fee).add(gst).setScale(4, RoundingMode.HALF_UP)
+                    : full.getOrderValue().subtract(fee).subtract(gst).setScale(4, RoundingMode.HALF_UP);
         } else {
             totalAmount = BigDecimal.ZERO;
         }
@@ -1726,7 +1722,7 @@ public class TradeOrderService {
         BigDecimal openPrice = "ATG-H".equalsIgnoreCase(symbol) ? new BigDecimal("210.00") : (tick != null && tick.getPreviousClose() != null ? tick.getPreviousClose() : new BigDecimal("210.00"));
         BigDecimal priceChange = currentPrice.subtract(openPrice);
         BigDecimal priceChangePct = openPrice.compareTo(BigDecimal.ZERO) > 0
-                ? priceChange.divide(openPrice, 4, RoundingMode.HALF_UP).multiply(new BigDecimal("100"))
+                ? priceChange.multiply(new BigDecimal("100")).divide(openPrice, 4, RoundingMode.HALF_UP)
                 : new BigDecimal("16.67");
 
         BigDecimal dayHigh = tick != null ? tick.getHighPrice() : new BigDecimal("250.00");
@@ -1773,7 +1769,7 @@ public class TradeOrderService {
         BigDecimal openPrice = "ATG-H".equalsIgnoreCase(symbol) ? new BigDecimal("210.00") : (tick != null && tick.getPreviousClose() != null ? tick.getPreviousClose() : new BigDecimal("210.00"));
         BigDecimal priceChange = currentPrice.subtract(openPrice);
         BigDecimal priceChangePct = openPrice.compareTo(BigDecimal.ZERO) > 0
-                ? priceChange.divide(openPrice, 4, RoundingMode.HALF_UP).multiply(new BigDecimal("100"))
+                ? priceChange.multiply(new BigDecimal("100")).divide(openPrice, 4, RoundingMode.HALF_UP)
                 : new BigDecimal("16.67");
 
         Long owned = 0L;
@@ -1791,8 +1787,8 @@ public class TradeOrderService {
                 avail = h.getAvailableShares() != null ? h.getAvailableShares() : 0L;
                 locked = h.getLockedShares() != null ? h.getLockedShares() : 0L;
                 avgPrice = h.getAverageBuyPrice() != null ? h.getAverageBuyPrice() : currentPrice;
-                invested = avgPrice.multiply(BigDecimal.valueOf(owned)).setScale(2, RoundingMode.HALF_UP);
-                curVal = currentPrice.multiply(BigDecimal.valueOf(owned)).setScale(2, RoundingMode.HALF_UP);
+                invested = avgPrice.multiply(BigDecimal.valueOf(owned)).setScale(4, RoundingMode.HALF_UP);
+                curVal = currentPrice.multiply(BigDecimal.valueOf(owned)).setScale(4, RoundingMode.HALF_UP);
             }
         }
 
@@ -1830,18 +1826,14 @@ public class TradeOrderService {
         if (symbol != null && !symbol.isBlank()) {
             return findCompanyBySymbolOrCode(symbol);
         }
-        // Fallback to ATG-H
-        return findCompanyBySymbolOrCode("ATG-H");
+        throw new ResourceNotFoundException("Company symbol or companyId is required");
     }
 
     private MarketCompany findCompanyBySymbolOrCode(String sym) {
-        String clean = sym != null ? sym.trim().toUpperCase() : "ATG-H";
+        String clean = sym.trim().toUpperCase();
         return companyRepository.findBySymbolIgnoreCase(clean)
                 .or(() -> companyRepository.findByCompanyCodeIgnoreCase(clean))
-                .orElseGet(() -> {
-                    List<MarketCompany> all = companyRepository.findAll();
-                    return all.isEmpty() ? null : all.get(0);
-                });
+                .orElseThrow(() -> new ResourceNotFoundException("Company not found for symbol: " + clean));
     }
 
     private UserAccount resolveUserAccount(Long userId) {
@@ -1849,10 +1841,7 @@ public class TradeOrderService {
             return userAccountRepository.findById(userId)
                     .orElseThrow(() -> new ResourceNotFoundException("UserAccount not found for ID: " + userId));
         }
-        // Fallback to Sairam Vempati demo account from screenshot
-        return userAccountRepository.findByEmailIgnoreCase("sairam.v@atirathgroup.com")
-                .or(() -> userAccountRepository.findAll().stream().findFirst())
-                .orElseThrow(() -> new ResourceNotFoundException("No active user account found in database"));
+        throw new ResourceNotFoundException("Authenticated user account is required");
     }
 
     private String resolveUserName(UserAccount user) {
@@ -1900,15 +1889,15 @@ public class TradeOrderService {
     }
 
     private String formatCrOrLakh(BigDecimal val) {
-        if (val == null) return "₹ 0.00";
+        if (val == null) return "₹ 0.0000";
         double num = val.doubleValue();
         if (Math.abs(num) >= 10000000.0) {
-            return String.format(Locale.ROOT, "₹ %.1f Cr", num / 10000000.0);
+            return String.format(Locale.ROOT, "₹ %.4f Cr", num / 10000000.0);
         }
         if (Math.abs(num) >= 100000.0) {
-            return String.format(Locale.ROOT, "₹ %.2f L", num / 100000.0);
+            return String.format(Locale.ROOT, "₹ %.4f L", num / 100000.0);
         }
-        return String.format(Locale.ROOT, "₹ %,.2f", num);
+        return String.format(Locale.ROOT, "₹ %,.4f", num);
     }
 
     private LocalDate parseIsoDate(String str) {

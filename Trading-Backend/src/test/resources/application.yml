@@ -1,0 +1,40 @@
+# Isolated test configuration using H2 in-memory database (never touches live PostgreSQL)
+spring:
+  application:
+    name: trading-backend
+  datasource:
+    url: jdbc:h2:mem:tradingdb_test;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+  data:
+    redis:
+      repositories:
+        enabled: false
+
+app:
+  frontend-url: http://localhost:5173
+  jwt:
+    secret: 404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
+    access-token-expiration-ms: 3600000
+    refresh-token-expiration-ms: 604800000
+    mobile-refresh-token-expiration-ms: 2592000000
+  otp:
+    expiration-seconds: 60
+    mobile-expiration-seconds: 60
+    length: 6
+    max-resend-attempts: 3
+    dev-mode-enabled: true
+    default-test-otp: "123456"
+  sms:
+    gateway-url: ""
+    api-key: ""
+    sender-id: ATIRTH

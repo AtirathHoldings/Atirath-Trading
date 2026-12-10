@@ -54,7 +54,7 @@ public class NegotiationService {
     private final EscrowRepository escrowRepository;
     private final MarketBroadcastService broadcastService;
 
-    private static final DecimalFormat CURRENCY_FMT = new DecimalFormat("#,##,##0.00");
+    private static final DecimalFormat CURRENCY_FMT = new DecimalFormat("#,##,##0.0000");
     private static final DecimalFormat SHARES_FMT = new DecimalFormat("#,##,###");
 
     // In-memory interactive store to ensure instant response matching screenshot data
@@ -64,13 +64,7 @@ public class NegotiationService {
     private final List<NegotiationListItemDto> liveNegotiationsList = Collections.synchronizedList(new ArrayList<>());
     private final List<NegotiationNotificationItemDto> liveNotifications = Collections.synchronizedList(new ArrayList<>());
 
-    {
-        initDemoData();
-    }
-
-    public void resetDemoData() {
-        initDemoData();
-    }
+    // In-memory store starts empty; real negotiations come from PostgreSQL DB
 
     public UserAccount resolveCurrentUser(Long explicitUserId) {
         if (explicitUserId != null) {
@@ -96,9 +90,7 @@ public class NegotiationService {
             }
         } catch (Exception ignored) {}
 
-        return userAccountRepository.findByEmailIgnoreCase("sairam.v@atirathgroup.com")
-                .or(() -> userAccountRepository.findAll().stream().findFirst())
-                .orElse(null);
+        return null;
     }
 
     public String resolveMemberId(UserAccount user) {
@@ -138,529 +130,7 @@ public class NegotiationService {
             } catch (Exception ignored) {}
         }
 
-        // Company specific designated counterparty
-        String sym = symbol != null ? symbol.trim().toUpperCase() : "ATG-H";
-        String email = switch (sym) {
-            case "FVT" -> "priya@farmvantara.com";
-            case "GEM" -> "vikram@goeazymart.com";
-            case "CSI" -> "anita@csinterio.com";
-            case "TEB" -> "suresh.nair@trienergy.com";
-            case "ROHE" -> "karan.malhotra@royalone.com";
-            case "ATG-T" -> "rahul.verma@atirathgroup.com";
-            case "ATG-E" -> "sneha.patel@atirathgroup.com";
-            case "ATG-F" -> "manoj.tiwari@atirathgroup.com";
-            case "ATG-L" -> "divya.kapoor@atirathgroup.com";
-            case "ATG-M" -> "amit.joshi@atirathmining.com";
-            case "ATG-R" -> "pooja.hegde@atirathrealty.com";
-            case "ATG-H", "ATG" -> "rahul.verma@atirathgroup.com";
-            default -> "rahul.verma@atirathgroup.com";
-        };
-
-        Optional<UserAccount> target = userAccountRepository.findByEmailIgnoreCase(email);
-        if (target.isPresent() && (currentUser == null || !target.get().getUserId().equals(currentUser.getUserId()))) {
-            return target.get();
-        }
-
-        Optional<UserAccount> alt = userAccountRepository.findByEmailIgnoreCase("divya.kapoor@atirathgroup.com");
-        if (alt.isPresent() && (currentUser == null || !alt.get().getUserId().equals(currentUser.getUserId()))) {
-            return alt.get();
-        }
-
-        return userAccountRepository.findByEmailIgnoreCase("priya@farmvantara.com").orElse(null);
-    }
-
-    private void initDemoData() {
-        // 1. Negotiation List (from Image 1)
-        liveNegotiationsList.clear();
-        liveNegotiationsList.add(NegotiationListItemDto.builder()
-                .negotiationNo("NEG250918001")
-                .companyName("Atirath Holdings")
-                .companySymbol("ATG-H")
-                .type("Buy")
-                .counterpartyName("Rahul Verma")
-                .counterpartyMemberId("ATG10044")
-                .shares(1000L)
-                .currentPrice(new BigDecimal("242.00"))
-                .proposedPrice(new BigDecimal("235.00"))
-                .status("Awaiting Response")
-                .lastUpdated("18 Sep 2025 02:45 PM")
-                .build());
-
-        liveNegotiationsList.add(NegotiationListItemDto.builder()
-                .negotiationNo("NEG250917003")
-                .companyName("Farm Vantara")
-                .companySymbol("FVT")
-                .type("Sell")
-                .counterpartyName("Priya Sharma")
-                .counterpartyMemberId("ATG10072")
-                .shares(500L)
-                .currentPrice(new BigDecimal("186.50"))
-                .proposedPrice(new BigDecimal("190.00"))
-                .status("Active")
-                .lastUpdated("17 Sep 2025 11:20 AM")
-                .build());
-
-        liveNegotiationsList.add(NegotiationListItemDto.builder()
-                .negotiationNo("NEG250916007")
-                .companyName("Goeazymart")
-                .companySymbol("GEM")
-                .type("Buy")
-                .counterpartyName("Vikram Reddy")
-                .counterpartyMemberId("ATG10081")
-                .shares(1500L)
-                .currentPrice(new BigDecimal("85.00"))
-                .proposedPrice(new BigDecimal("82.00"))
-                .status("Under Negotiation")
-                .lastUpdated("16 Sep 2025 04:10 PM")
-                .build());
-
-        liveNegotiationsList.add(NegotiationListItemDto.builder()
-                .negotiationNo("NEG250915004")
-                .companyName("CS INTERIO")
-                .companySymbol("CSI")
-                .type("Sell")
-                .counterpartyName("Anita Desai")
-                .counterpartyMemberId("ATG10063")
-                .shares(400L)
-                .currentPrice(new BigDecimal("210.00"))
-                .proposedPrice(new BigDecimal("205.00"))
-                .status("Accepted")
-                .lastUpdated("15 Sep 2025 10:30 AM")
-                .build());
-
-        liveNegotiationsList.add(NegotiationListItemDto.builder()
-                .negotiationNo("NEG250914002")
-                .companyName("Tri Energy Battery")
-                .companySymbol("TEB")
-                .type("Buy")
-                .counterpartyName("Suresh Nair")
-                .counterpartyMemberId("ATG10078")
-                .shares(1200L)
-                .currentPrice(new BigDecimal("310.00"))
-                .proposedPrice(new BigDecimal("300.00"))
-                .status("Rejected")
-                .lastUpdated("14 Sep 2025 01:15 PM")
-                .build());
-
-        liveNegotiationsList.add(NegotiationListItemDto.builder()
-                .negotiationNo("NEG250912006")
-                .companyName("Royal One Heating")
-                .companySymbol("ROHE")
-                .type("Sell")
-                .counterpartyName("Karan Malhotra")
-                .counterpartyMemberId("ATG10069")
-                .shares(600L)
-                .currentPrice(new BigDecimal("150.00"))
-                .proposedPrice(new BigDecimal("148.00"))
-                .status("Expired")
-                .lastUpdated("12 Sep 2025 03:40 PM")
-                .build());
-
-        // Additional items to make total 12
-        liveNegotiationsList.add(NegotiationListItemDto.builder()
-                .negotiationNo("NEG250911001")
-                .companyName("Atirath Technologies")
-                .companySymbol("ATG-T")
-                .type("Buy")
-                .counterpartyName("Rahul Verma")
-                .counterpartyMemberId("ATG10044")
-                .shares(800L)
-                .currentPrice(new BigDecimal("1240.80"))
-                .proposedPrice(new BigDecimal("1220.00"))
-                .status("Active")
-                .lastUpdated("11 Sep 2025 10:15 AM")
-                .build());
-
-        liveNegotiationsList.add(NegotiationListItemDto.builder()
-                .negotiationNo("NEG250910008")
-                .companyName("Atirath Green Energy")
-                .companySymbol("ATG-E")
-                .type("Sell")
-                .counterpartyName("Sneha Patel")
-                .counterpartyMemberId("ATG10052")
-                .shares(2000L)
-                .currentPrice(new BigDecimal("312.40"))
-                .proposedPrice(new BigDecimal("315.00"))
-                .status("Awaiting Response")
-                .lastUpdated("10 Sep 2025 03:20 PM")
-                .build());
-
-        liveNegotiationsList.add(NegotiationListItemDto.builder()
-                .negotiationNo("NEG250909005")
-                .companyName("Atirath Financial Services")
-                .companySymbol("ATG-F")
-                .type("Buy")
-                .counterpartyName("Manoj Tiwari")
-                .counterpartyMemberId("ATG10039")
-                .shares(750L)
-                .currentPrice(new BigDecimal("580.00"))
-                .proposedPrice(new BigDecimal("575.00"))
-                .status("Active")
-                .lastUpdated("09 Sep 2025 01:45 PM")
-                .build());
-
-        liveNegotiationsList.add(NegotiationListItemDto.builder()
-                .negotiationNo("NEG250908003")
-                .companyName("Atirath Logistics")
-                .companySymbol("ATG-L")
-                .type("Sell")
-                .counterpartyName("Divya Kapoor")
-                .counterpartyMemberId("ATG10061")
-                .shares(1000L)
-                .currentPrice(new BigDecimal("425.60"))
-                .proposedPrice(new BigDecimal("420.00"))
-                .status("Accepted")
-                .lastUpdated("08 Sep 2025 11:30 AM")
-                .build());
-
-        liveNegotiationsList.add(NegotiationListItemDto.builder()
-                .negotiationNo("NEG250906002")
-                .companyName("Atirath Mining")
-                .companySymbol("ATG-M")
-                .type("Buy")
-                .counterpartyName("Amit Joshi")
-                .counterpartyMemberId("ATG10048")
-                .shares(1500L)
-                .currentPrice(new BigDecimal("189.20"))
-                .proposedPrice(new BigDecimal("185.00"))
-                .status("Awaiting Response")
-                .lastUpdated("06 Sep 2025 04:00 PM")
-                .build());
-
-        liveNegotiationsList.add(NegotiationListItemDto.builder()
-                .negotiationNo("NEG250905001")
-                .companyName("Atirath Realty")
-                .companySymbol("ATG-R")
-                .type("Sell")
-                .counterpartyName("Pooja Hegde")
-                .counterpartyMemberId("ATG10085")
-                .shares(500L)
-                .currentPrice(new BigDecimal("765.10"))
-                .proposedPrice(new BigDecimal("750.00"))
-                .status("Expired")
-                .lastUpdated("05 Sep 2025 02:10 PM")
-                .build());
-
-        // 2. Main Negotiation Detail for NEG250918001 (Image 2 & 3)
-        NegotiationDetailDto.PartyDto buyer = NegotiationDetailDto.PartyDto.builder()
-                .isCurrentUser(true)
-                .companyName("Atirath Holdings India Limited")
-                .companySymbol("ATG-H")
-                .verified(true)
-                .memberId("ATG10027")
-                .memberName("Sairam Vempati")
-                .email("sairam@atirath.com")
-                .phone("+91 98765 43210")
-                .currentHoldings(12500L)
-                .quantity(1000L)
-                .partyRole("BUYER")
-                .build();
-
-        NegotiationDetailDto.PartyDto seller = NegotiationDetailDto.PartyDto.builder()
-                .isCurrentUser(false)
-                .companyName("Atirath Holdings India Limited")
-                .companySymbol("ATG-H")
-                .verified(true)
-                .memberId("ATG10044")
-                .memberName("Rahul Verma")
-                .email("rahul.verma@atirathgroup.com")
-                .phone("+91 91234 56789")
-                .currentHoldings(5000L)
-                .quantity(1000L)
-                .partyRole("SELLER")
-                .build();
-
-        NegotiationDetailDto.CompanyShareDetailsDto shareDetails = NegotiationDetailDto.CompanyShareDetailsDto.builder()
-                .companyName("Atirath Holdings India Limited")
-                .symbol("ATG-H")
-                .companyType("Private Limited")
-                .sector("Diversified")
-                .isin("ATG-H-001")
-                .faceValue(new BigDecimal("10.00"))
-                .lastTradedPrice(new BigDecimal("242.00"))
-                .fiftyTwoWeekHigh(new BigDecimal("280.00"))
-                .fiftyTwoWeekLow(new BigDecimal("180.00"))
-                .build();
-
-        List<NegotiationDetailDto.NegotiationTermRowDto> terms = new ArrayList<>(List.of(
-                NegotiationDetailDto.NegotiationTermRowDto.builder()
-                        .parameter("Price per Share")
-                        .buyerOffer("₹ 235.00")
-                        .sellerOffer("₹ 250.00")
-                        .currentProposal("₹ 242.00")
-                        .difference("- ₹ 8.00")
-                        .highlighted(true)
-                        .build(),
-                NegotiationDetailDto.NegotiationTermRowDto.builder()
-                        .parameter("Quantity (Shares)")
-                        .buyerOffer("1,000")
-                        .sellerOffer("1,000")
-                        .currentProposal("1,000")
-                        .difference("-")
-                        .highlighted(false)
-                        .build(),
-                NegotiationDetailDto.NegotiationTermRowDto.builder()
-                        .parameter("Order Value")
-                        .buyerOffer("₹ 2,35,000.00")
-                        .sellerOffer("₹ 2,50,000.00")
-                        .currentProposal("₹ 2,42,000.00")
-                        .difference("- ₹ 8,000.00")
-                        .highlighted(false)
-                        .build(),
-                NegotiationDetailDto.NegotiationTermRowDto.builder()
-                        .parameter("Settlement Timeline")
-                        .buyerOffer("T+3 Days")
-                        .sellerOffer("T+3 Days")
-                        .currentProposal("T+3 Days")
-                        .difference("-")
-                        .highlighted(false)
-                        .build(),
-                NegotiationDetailDto.NegotiationTermRowDto.builder()
-                        .parameter("Payment Mode")
-                        .buyerOffer("Bank Transfer (Escrow)")
-                        .sellerOffer("Bank Transfer (Escrow)")
-                        .currentProposal("Bank Transfer (Escrow)")
-                        .difference("-")
-                        .highlighted(false)
-                        .build(),
-                NegotiationDetailDto.NegotiationTermRowDto.builder()
-                        .parameter("Other Terms")
-                        .buyerOffer("Standard")
-                        .sellerOffer("Standard")
-                        .currentProposal("Standard")
-                        .difference("-")
-                        .highlighted(false)
-                        .build()
-        ));
-
-        List<NegotiationDetailDto.TimelineEventDto> timeline = new ArrayList<>(List.of(
-                NegotiationDetailDto.TimelineEventDto.builder()
-                        .stepNumber(1)
-                        .title("Negotiation initiated by Seller")
-                        .description("Initial offer: ₹ 250.00 per share, 1,000 shares")
-                        .timestamp("17 Sep 2025, 11:20 AM")
-                        .senderCode("RV")
-                        .senderName("Rahul Verma")
-                        .status("COMPLETED")
-                        .price("₹ 250.00")
-                        .shares("1,000 shares")
-                        .build(),
-                NegotiationDetailDto.TimelineEventDto.builder()
-                        .stepNumber(2)
-                        .title("You sent a counter offer")
-                        .description("₹ 235.00 per share, 1,000 shares")
-                        .timestamp("17 Sep 2025, 11:45 AM")
-                        .senderCode("SV")
-                        .senderName("Sairam Vempati")
-                        .status("COMPLETED")
-                        .price("₹ 235.00")
-                        .shares("1,000 shares")
-                        .build(),
-                NegotiationDetailDto.TimelineEventDto.builder()
-                        .stepNumber(3)
-                        .title("Seller countered")
-                        .description("₹ 242.00 per share, 1,000 shares")
-                        .timestamp("18 Sep 2025, 09:15 AM")
-                        .senderCode("RV")
-                        .senderName("Rahul Verma")
-                        .status("COMPLETED")
-                        .price("₹ 242.00")
-                        .shares("1,000 shares")
-                        .build(),
-                NegotiationDetailDto.TimelineEventDto.builder()
-                        .stepNumber(4)
-                        .title("Awaiting your response")
-                        .description("Please review the latest offer and respond.")
-                        .timestamp("18 Sep 2025, 09:15 AM")
-                        .senderCode("SV")
-                        .senderName("Sairam Vempati")
-                        .status("ACTIVE")
-                        .build()
-        ));
-
-        NegotiationDetailDto detail = NegotiationDetailDto.builder()
-                .negotiationNo("NEG250918001")
-                .status("Awaiting Your Response")
-                .initiatedOn("17 Sep 2025, 11:20 AM")
-                .expiresAt("20 Sep 2025, 11:59 PM")
-                .expiresIn("1 day 12 hours")
-                .buyer(buyer)
-                .seller(seller)
-                .companyShareDetails(shareDetails)
-                .negotiationTerms(terms)
-                .timeline(timeline)
-                .availableActions(NegotiationDetailDto.AvailableActionsDto.builder()
-                        .canAccept(true)
-                        .canCounter(true)
-                        .canReject(true)
-                        .canRequestCall(true)
-                        .build())
-                .build();
-
-        liveNegotiationDetails.put("NEG250918001", detail);
-
-        // 3. Negotiation History (from Image 4)
-        List<NegotiationHistoryDto.HistoryItemDto> historyList = new ArrayList<>(List.of(
-                NegotiationHistoryDto.HistoryItemDto.builder()
-                        .id(1L)
-                        .senderCode("RV")
-                        .senderName("Rahul Verma")
-                        .senderMemberId("ATG10044")
-                        .title("Initial Offer from Seller")
-                        .message("I would like to sell 1,000 shares at ₹ 250.00 per share.")
-                        .price(new BigDecimal("250.00"))
-                        .shares(1000L)
-                        .timestamp("17 Sep 2025, 11:20 AM")
-                        .isCurrentUser(false)
-                        .build(),
-                NegotiationHistoryDto.HistoryItemDto.builder()
-                        .id(2L)
-                        .senderCode("SV")
-                        .senderName("Sairam Vempati")
-                        .senderMemberId("ATG10027")
-                        .title("Counter Offer from You")
-                        .message("Thank you for the offer. I would like to counter with ₹ 235.00 per share for 1,000 shares.")
-                        .price(new BigDecimal("235.00"))
-                        .shares(1000L)
-                        .timestamp("17 Sep 2025, 11:45 AM")
-                        .isCurrentUser(true)
-                        .build(),
-                NegotiationHistoryDto.HistoryItemDto.builder()
-                        .id(3L)
-                        .senderCode("RM")
-                        .senderName("Rakesh Mehta")
-                        .senderMemberId("ATG10056")
-                        .title("Counter Offer from Seller")
-                        .message("I can offer ₹ 245.00 per share for 1,000 shares.")
-                        .price(new BigDecimal("245.00"))
-                        .shares(1000L)
-                        .timestamp("17 Sep 2025, 12:10 PM")
-                        .isCurrentUser(false)
-                        .build(),
-                NegotiationHistoryDto.HistoryItemDto.builder()
-                        .id(4L)
-                        .senderCode("SV")
-                        .senderName("Sairam Vempati")
-                        .senderMemberId("ATG10027")
-                        .title("Counter Offer from You")
-                        .message("I can increase to ₹ 240.00 per share for 1,000 shares.")
-                        .price(new BigDecimal("240.00"))
-                        .shares(1000L)
-                        .timestamp("17 Sep 2025, 12:35 PM")
-                        .isCurrentUser(true)
-                        .build(),
-                NegotiationHistoryDto.HistoryItemDto.builder()
-                        .id(5L)
-                        .senderCode("RM")
-                        .senderName("Rakesh Mehta")
-                        .senderMemberId("ATG10056")
-                        .title("Counter Offer from Seller")
-                        .message("My best price is ₹ 248.00 per share for 1,000 shares.")
-                        .price(new BigDecimal("248.00"))
-                        .shares(1000L)
-                        .timestamp("18 Sep 2025, 09:15 AM")
-                        .isCurrentUser(false)
-                        .build(),
-                NegotiationHistoryDto.HistoryItemDto.builder()
-                        .id(6L)
-                        .senderCode("SV")
-                        .senderName("Sairam Vempati")
-                        .senderMemberId("ATG10027")
-                        .title("Your Latest Offer")
-                        .message("I can do ₹ 242.00 per share for 1,000 shares. Please confirm.")
-                        .price(new BigDecimal("242.00"))
-                        .shares(1000L)
-                        .timestamp("18 Sep 2025, 10:05 AM")
-                        .isCurrentUser(true)
-                        .badge("Awaiting Response")
-                        .build()
-        ));
-
-        liveHistoryItems.put("NEG250918001", historyList);
-
-        // 4. Trade Agreement (from Image 5)
-        TradeAgreementDto agreement = TradeAgreementDto.builder()
-                .agreementNo("NEG250918001")
-                .negotiationNo("NEG250918001")
-                .status("Agreement Ready")
-                .initiatedOn("17 Sep 2025, 11:20 AM")
-                .finalAgreedTerms(TradeAgreementDto.FinalAgreedTermsDto.builder()
-                        .sharePrice(new BigDecimal("242.00"))
-                        .quantity(1000L)
-                        .totalTradeValue(new BigDecimal("242000.00"))
-                        .paymentMode("Bank Transfer (Escrow)")
-                        .settlementTimeline("T+3 Days (from escrow confirmation)")
-                        .orderType("Buy (Limit)")
-                        .otherTerms("Standard (As per platform rules)")
-                        .agreementDate("18 Sep 2025, 02:15 PM")
-                        .validTill("20 Sep 2025, 11:59 PM")
-                        .build())
-                .document(TradeAgreementDto.AgreementDocumentDto.builder()
-                        .documentName("Trade_Agreement_NEG250918001.pdf")
-                        .fileSize("256 KB")
-                        .generatedAt("18 Sep 2025, 02:15 PM")
-                        .downloadUrl("/api/v1/negotiations/NEG250918001/trade-agreement/download")
-                        .notice("This document contains the complete terms and conditions of the trade agreement. Please review all details carefully before confirming.")
-                        .build())
-                .confirmations(List.of(
-                        TradeAgreementDto.ConfirmationItemDto.builder()
-                                .key("readAndUnderstood")
-                                .text("I have read and understood the trade agreement and agree to the above terms.")
-                                .confirmed(true)
-                                .build(),
-                        TradeAgreementDto.ConfirmationItemDto.builder()
-                                .key("informationAccurate")
-                                .text("I confirm that the information provided is accurate and complete.")
-                                .confirmed(true)
-                                .build(),
-                        TradeAgreementDto.ConfirmationItemDto.builder()
-                                .key("agreeToEscrowAndSettlement")
-                                .text("I agree to proceed with escrow and subsequent settlement as per platform rules.")
-                                .confirmed(true)
-                                .build()
-                ))
-                .nextSteps(List.of(
-                        TradeAgreementDto.NextStepDto.builder()
-                                .stepNumber(1)
-                                .title("1. Both parties confirm the agreement")
-                                .statusText("Pending your confirmation")
-                                .completed(false)
-                                .build(),
-                        TradeAgreementDto.NextStepDto.builder()
-                                .stepNumber(2)
-                                .title("2. Funds to be moved to escrow")
-                                .statusText("After both confirmations")
-                                .completed(false)
-                                .build(),
-                        TradeAgreementDto.NextStepDto.builder()
-                                .stepNumber(3)
-                                .title("3. Required approvals (if any)")
-                                .statusText("As per company policy")
-                                .completed(false)
-                                .build(),
-                        TradeAgreementDto.NextStepDto.builder()
-                                .stepNumber(4)
-                                .title("4. Share transfer")
-                                .statusText("On approval")
-                                .completed(false)
-                                .build(),
-                        TradeAgreementDto.NextStepDto.builder()
-                                .stepNumber(5)
-                                .title("5. Settlement completion")
-                                .statusText("T+3 Days")
-                                .completed(false)
-                                .build()
-                ))
-                .parties(TradeAgreementDto.AgreementPartiesDto.builder()
-                        .buyer(buyer)
-                        .seller(seller)
-                        .build())
-                .build();
-
-        liveTradeAgreements.put("NEG250918001", agreement);
-
-        // 5. Negotiation Notifications (from Image 6)
-        initNotificationsData();
+        throw new ResourceNotFoundException("Counterparty account not found. Please provide a valid counterparty user ID, member ID, or email.");
     }
 
     /**
@@ -768,11 +238,11 @@ public class NegotiationService {
                 .series(List.of(
                         NegotiationInsightDto.ChartSeriesDto.builder()
                                 .name("Initiated by You")
-                                .data(List.of(2, 4, 3, 6, 4, 3))
+                                .data(List.of(0, 0, 0, 0, 0, totalCount))
                                 .build(),
                         NegotiationInsightDto.ChartSeriesDto.builder()
                                 .name("Received from Others")
-                                .data(List.of(1, 2, 2, 4, 2, 4))
+                                .data(List.of(0, 0, 0, 0, 0, awaitingCount))
                                 .build()
                 ))
                 .build();
@@ -785,31 +255,31 @@ public class NegotiationService {
                         NegotiationStatusBreakdownDto.StatusItemDto.builder()
                                 .status("Active")
                                 .count(activeCount)
-                                .percentage(Math.round((activeCount * 100.0) / denom))
+                                .percentage(countPercent(activeCount, denom))
                                 .color("#10B981")
                                 .build(),
                         NegotiationStatusBreakdownDto.StatusItemDto.builder()
                                 .status("Awaiting Response")
                                 .count(awaitingCount)
-                                .percentage(Math.round((awaitingCount * 100.0) / denom))
+                                .percentage(countPercent(awaitingCount, denom))
                                 .color("#F59E0B")
                                 .build(),
                         NegotiationStatusBreakdownDto.StatusItemDto.builder()
                                 .status("Accepted")
                                 .count(acceptedCount)
-                                .percentage(Math.round((acceptedCount * 100.0) / denom))
+                                .percentage(countPercent(acceptedCount, denom))
                                 .color("#34D399")
                                 .build(),
                         NegotiationStatusBreakdownDto.StatusItemDto.builder()
                                 .status("Rejected")
                                 .count(rejectedCount)
-                                .percentage(Math.round((rejectedCount * 100.0) / denom))
+                                .percentage(countPercent(rejectedCount, denom))
                                 .color("#EF4444")
                                 .build(),
                         NegotiationStatusBreakdownDto.StatusItemDto.builder()
                                 .status("Expired")
                                 .count(expiredCount)
-                                .percentage(Math.round((expiredCount * 100.0) / denom))
+                                .percentage(countPercent(expiredCount, denom))
                                 .color("#9CA3AF")
                                 .build()
                 ))
@@ -948,7 +418,7 @@ public class NegotiationService {
         BigDecimal diffPrice = request.getPricePerShare().subtract(oldPrice);
         BigDecimal orderValue = request.getPricePerShare().multiply(BigDecimal.valueOf(request.getQuantity()));
 
-        String diffStr = (diffPrice.compareTo(BigDecimal.ZERO) < 0 ? "- " : "+ ") + "₹ " + diffPrice.abs().setScale(2, RoundingMode.HALF_UP);
+        String diffStr = (diffPrice.compareTo(BigDecimal.ZERO) < 0 ? "- " : "+ ") + "₹ " + diffPrice.abs().setScale(4, RoundingMode.HALF_UP);
 
         List<NegotiationDetailDto.NegotiationTermRowDto> updatedTerms = new ArrayList<>();
         updatedTerms.add(NegotiationDetailDto.NegotiationTermRowDto.builder()
@@ -1079,15 +549,6 @@ public class NegotiationService {
             n.setStatus("ACCEPTED");
             n.setUpdatedAt(OffsetDateTime.now());
 
-            if (n.getCounterpartyUser() != null && "rakesh@farmvantara.com".equalsIgnoreCase(n.getCounterpartyUser().getEmail())) {
-                String sym = n.getCompany() != null ? n.getCompany().getSymbol() : "ATG-H";
-                if (!"FVT".equalsIgnoreCase(sym)) {
-                    UserAccount properCp = resolveCounterpartyForCompany(sym, null, n.getInitiatorUser());
-                    if (properCp != null) {
-                        n.setCounterpartyUser(properCp);
-                    }
-                }
-            }
             negotiationRepository.save(n);
 
             TradeAgreement savedAgreement = tradeAgreementRepository.findByNegotiation_NegotiationNo(negotiationNo)
@@ -1333,9 +794,9 @@ public class NegotiationService {
         List<NegotiationHistoryDto.HistoryItemDto> history = liveHistoryItems.computeIfAbsent(negotiationNo, k -> new ArrayList<>());
         history.add(NegotiationHistoryDto.HistoryItemDto.builder()
                 .id(history.size() + 1L)
-                .senderCode("SV")
-                .senderName(detail.getBuyer() != null ? detail.getBuyer().getMemberName() : "Sairam Vempati")
-                .senderMemberId(detail.getBuyer() != null ? detail.getBuyer().getMemberId() : "ATG10027")
+                .senderCode("YOU")
+                .senderName(detail.getBuyer() != null ? detail.getBuyer().getMemberName() : "You")
+                .senderMemberId(detail.getBuyer() != null ? detail.getBuyer().getMemberId() : "-")
                 .title("Call Request Sent")
                 .message("Requested a call to discuss negotiation terms.")
                 .timestamp("Just now")
@@ -1411,10 +872,10 @@ public class NegotiationService {
         BigDecimal counterVal = latestCounterPrice.multiply(BigDecimal.valueOf(qty));
         BigDecimal pDiff = latestYourPrice.subtract(latestCounterPrice);
         BigDecimal pctDiff = latestCounterPrice.compareTo(BigDecimal.ZERO) > 0
-                ? pDiff.multiply(BigDecimal.valueOf(100)).divide(latestCounterPrice, 2, RoundingMode.HALF_UP)
+                ? pDiff.multiply(BigDecimal.valueOf(100)).divide(latestCounterPrice, 4, RoundingMode.HALF_UP)
                 : BigDecimal.ZERO;
         String pDiffStr = (pDiff.compareTo(BigDecimal.ZERO) < 0 ? "- " : "+ ") + "₹ " + CURRENCY_FMT.format(pDiff.abs());
-        String pctStr = (pctDiff.compareTo(BigDecimal.ZERO) < 0 ? "" : "+") + pctDiff.setScale(2, RoundingMode.HALF_UP) + "%";
+        String pctStr = (pctDiff.compareTo(BigDecimal.ZERO) < 0 ? "" : "+") + pctDiff.setScale(4, RoundingMode.HALF_UP) + "%";
 
         return NegotiationHistoryDto.builder()
                 .negotiationNo(negotiationNo)
@@ -1807,6 +1268,11 @@ public class NegotiationService {
                 .orElse("Verified Member");
     }
 
+    private double countPercent(long count, long total) {
+        if (total <= 0) return 0.0;
+        return Math.round((count * 1000000.0) / total) / 10000.0;
+    }
+
     private String mapDbStatusToDisplay(String dbStatus) {
         if (dbStatus == null) return "Open";
         return switch (dbStatus.toUpperCase()) {
@@ -1915,22 +1381,6 @@ public class NegotiationService {
         boolean isInitiator = currentUser == null || (n.getInitiatorUser() != null && currentUser.getUserId().equals(n.getInitiatorUser().getUserId()));
         UserAccount counterparty = isInitiator ? n.getCounterpartyUser() : n.getInitiatorUser();
 
-        // Self-heal: If counterparty was erroneously assigned to Rakesh Mehta for a non-FVT company, resolve proper counterparty
-        if (counterparty != null && "rakesh@farmvantara.com".equalsIgnoreCase(counterparty.getEmail()) && !"FVT".equalsIgnoreCase(symbol)) {
-            UserAccount properCp = resolveCounterpartyForCompany(symbol, null, currentUser);
-            if (properCp != null) {
-                counterparty = properCp;
-                if (isInitiator) {
-                    n.setCounterpartyUser(properCp);
-                } else {
-                    n.setInitiatorUser(properCp);
-                }
-                try {
-                    negotiationRepository.save(n);
-                } catch (Exception ignored) {}
-            }
-        }
-
         String cpName = resolveUserName(counterparty);
         String cpMemberId = resolveMemberId(counterparty);
 
@@ -1981,43 +1431,31 @@ public class NegotiationService {
         UserAccount initUser = n.getInitiatorUser();
         UserAccount cpUser = n.getCounterpartyUser();
 
-        // Self-heal: If counterparty was erroneously assigned to Rakesh Mehta for a non-FVT company, resolve proper counterparty
-        if (cpUser != null && "rakesh@farmvantara.com".equalsIgnoreCase(cpUser.getEmail()) && !"FVT".equalsIgnoreCase(symbol)) {
-            UserAccount properCp = resolveCounterpartyForCompany(symbol, null, currentUser);
-            if (properCp != null) {
-                cpUser = properCp;
-                n.setCounterpartyUser(properCp);
-                try {
-                    negotiationRepository.save(n);
-                } catch (Exception ignored) {}
-            }
-        }
-
         String initName = resolveUserName(initUser);
         String cpName = resolveUserName(cpUser);
 
         String initMemberId = resolveMemberId(initUser);
         String cpMemberId = resolveMemberId(cpUser);
 
-        String initEmail = initUser != null && initUser.getEmail() != null ? initUser.getEmail() : "sairam@atirath.com";
-        String cpEmail = cpUser != null && cpUser.getEmail() != null ? cpUser.getEmail() : "counterparty@atirath.com";
+        String initEmail = initUser != null && initUser.getEmail() != null ? initUser.getEmail() : "-";
+        String cpEmail = cpUser != null && cpUser.getEmail() != null ? cpUser.getEmail() : "-";
 
-        String initPhone = initUser != null && initUser.getMobileNumber() != null ? "+91 " + initUser.getMobileNumber() : "+91 98765 43210";
-        String cpPhone = cpUser != null && cpUser.getMobileNumber() != null ? "+91 " + cpUser.getMobileNumber() : "+91 91234 56789";
+        String initPhone = initUser != null && initUser.getMobileNumber() != null ? "+91 " + initUser.getMobileNumber() : "-";
+        String cpPhone = cpUser != null && cpUser.getMobileNumber() != null ? "+91 " + cpUser.getMobileNumber() : "-";
 
         boolean isCurrentUserBuyer = currentUser == null || (initUser != null && currentUser.getUserId().equals(initUser.getUserId()));
         boolean isCurrentUserSeller = currentUser != null && cpUser != null && currentUser.getUserId().equals(cpUser.getUserId());
 
         NegotiationDetailDto.PartyDto buyer = NegotiationDetailDto.PartyDto.builder()
                 .isCurrentUser(isCurrentUserBuyer)
-                .companyName("Atirath Holdings India Limited")
+                .companyName(compName)
                 .companySymbol(symbol)
                 .verified(true)
                 .memberId(initMemberId)
                 .memberName(initName)
                 .email(initEmail)
                 .phone(initPhone)
-                .currentHoldings(12500L)
+                .currentHoldings(0L)
                 .quantity(n.getQuantity())
                 .partyRole("BUYER")
                 .build();
@@ -2049,8 +1487,8 @@ public class NegotiationService {
                 .isin(symbol + "-001")
                 .faceValue(new BigDecimal("10.00"))
                 .lastTradedPrice(curPrice)
-                .fiftyTwoWeekHigh(curPrice.multiply(new BigDecimal("1.15")).setScale(2, RoundingMode.HALF_UP))
-                .fiftyTwoWeekLow(curPrice.multiply(new BigDecimal("0.85")).setScale(2, RoundingMode.HALF_UP))
+                .fiftyTwoWeekHigh(curPrice.multiply(new BigDecimal("1.15")).setScale(4, RoundingMode.HALF_UP))
+                .fiftyTwoWeekLow(curPrice.multiply(new BigDecimal("0.85")).setScale(4, RoundingMode.HALF_UP))
                 .build();
 
         List<NegotiationOffer> offers = Collections.emptyList();
@@ -2079,7 +1517,7 @@ public class NegotiationService {
         }
 
         BigDecimal diffPrice = buyerOfferPrice.subtract(sellerOfferPrice);
-        String diffStr = (diffPrice.compareTo(BigDecimal.ZERO) < 0 ? "- " : "+ ") + "₹ " + diffPrice.abs().setScale(2, RoundingMode.HALF_UP);
+        String diffStr = (diffPrice.compareTo(BigDecimal.ZERO) < 0 ? "- " : "+ ") + "₹ " + diffPrice.abs().setScale(4, RoundingMode.HALF_UP);
         BigDecimal orderVal = buyerOfferPrice.multiply(BigDecimal.valueOf(n.getQuantity()));
         BigDecimal sellerVal = sellerOfferPrice.multiply(BigDecimal.valueOf(n.getQuantity()));
         BigDecimal valDiff = orderVal.subtract(sellerVal);
@@ -2279,9 +1717,15 @@ public class NegotiationService {
             log.warn("Error persisting initiated negotiation: {}", e.getMessage());
         }
 
+        String indivName = resolveUserName(indiv);
+        String indivMemberId = resolveMemberId(indiv);
+        String indivCode = indivName != null && !indivName.isBlank() && !"-".equals(indivName)
+                ? indivName.substring(0, 1).toUpperCase(Locale.ROOT)
+                : "U";
+
         liveNegotiationsList.add(0, item);
 
-        NegotiationDetailDto detail = buildGenericDetail(item);
+        NegotiationDetailDto detail = buildGenericDetail(item, indiv);
         detail.setInitiatedOn("Just now");
         detail.setTimeline(new ArrayList<>(List.of(
                 NegotiationDetailDto.TimelineEventDto.builder()
@@ -2290,8 +1734,8 @@ public class NegotiationService {
                         .description("₹ " + CURRENCY_FMT.format(request.getProposedPrice()) + " per share, "
                                 + SHARES_FMT.format(request.getShares()) + " shares")
                         .timestamp("Just now")
-                        .senderCode("SV")
-                        .senderName("Sairam Vempati")
+                        .senderCode(indivCode)
+                        .senderName(indivName)
                         .status("COMPLETED")
                         .price("₹ " + CURRENCY_FMT.format(request.getProposedPrice()))
                         .shares(SHARES_FMT.format(request.getShares()) + " shares")
@@ -2302,9 +1746,9 @@ public class NegotiationService {
         liveHistoryItems.put(newNo, new ArrayList<>(List.of(
                 NegotiationHistoryDto.HistoryItemDto.builder()
                         .id(1L)
-                        .senderCode("SV")
-                        .senderName("Sairam Vempati")
-                        .senderMemberId("ATG10027")
+                        .senderCode(indivCode)
+                        .senderName(indivName)
+                        .senderMemberId(indivMemberId)
                         .title("Initial Offer from You")
                         .message(request.getMessage() != null && !request.getMessage().isBlank()
                                 ? request.getMessage()
@@ -2334,30 +1778,39 @@ public class NegotiationService {
     }
 
     private NegotiationDetailDto buildGenericDetail(NegotiationListItemDto item) {
+        return buildGenericDetail(item, null);
+    }
+
+    private NegotiationDetailDto buildGenericDetail(NegotiationListItemDto item, UserAccount currentUser) {
+        String currentName = resolveUserName(currentUser);
+        String currentMemberId = resolveMemberId(currentUser);
+        String currentEmail = currentUser != null && currentUser.getEmail() != null ? currentUser.getEmail() : "-";
+        String currentPhone = currentUser != null && currentUser.getMobileNumber() != null ? "+91 " + currentUser.getMobileNumber() : "-";
+
         NegotiationDetailDto.PartyDto buyer = NegotiationDetailDto.PartyDto.builder()
                 .isCurrentUser(item.getType().equalsIgnoreCase("BUY"))
-                .companyName(item.getType().equalsIgnoreCase("BUY") ? "Atirath Holdings India Limited" : item.getCompanyName())
+                .companyName(item.getCompanyName())
                 .companySymbol(item.getCompanySymbol())
                 .verified(true)
-                .memberId(item.getType().equalsIgnoreCase("BUY") ? "ATG10027" : item.getCounterpartyMemberId())
-                .memberName(item.getType().equalsIgnoreCase("BUY") ? "Sairam Vempati" : item.getCounterpartyName())
-                .email("member@atirath.com")
-                .phone("+91 98765 43210")
-                .currentHoldings(10000L)
+                .memberId(item.getType().equalsIgnoreCase("BUY") ? currentMemberId : item.getCounterpartyMemberId())
+                .memberName(item.getType().equalsIgnoreCase("BUY") ? currentName : item.getCounterpartyName())
+                .email(item.getType().equalsIgnoreCase("BUY") ? currentEmail : "-")
+                .phone(item.getType().equalsIgnoreCase("BUY") ? currentPhone : "-")
+                .currentHoldings(0L)
                 .quantity(item.getShares())
                 .partyRole("BUYER")
                 .build();
 
         NegotiationDetailDto.PartyDto seller = NegotiationDetailDto.PartyDto.builder()
                 .isCurrentUser(!item.getType().equalsIgnoreCase("BUY"))
-                .companyName(item.getType().equalsIgnoreCase("BUY") ? item.getCompanyName() : "Atirath Holdings India Limited")
+                .companyName(item.getCompanyName())
                 .companySymbol(item.getCompanySymbol())
                 .verified(true)
-                .memberId(item.getType().equalsIgnoreCase("BUY") ? item.getCounterpartyMemberId() : "ATG10027")
-                .memberName(item.getType().equalsIgnoreCase("BUY") ? item.getCounterpartyName() : "Sairam Vempati")
-                .email("counterparty@atirath.com")
-                .phone("+91 91234 56789")
-                .currentHoldings(5000L)
+                .memberId(item.getType().equalsIgnoreCase("BUY") ? item.getCounterpartyMemberId() : currentMemberId)
+                .memberName(item.getType().equalsIgnoreCase("BUY") ? item.getCounterpartyName() : currentName)
+                .email(item.getType().equalsIgnoreCase("BUY") ? "-" : currentEmail)
+                .phone(item.getType().equalsIgnoreCase("BUY") ? "-" : currentPhone)
+                .currentHoldings(0L)
                 .quantity(item.getShares())
                 .partyRole("SELLER")
                 .build();
@@ -2378,8 +1831,8 @@ public class NegotiationService {
                         .isin(item.getCompanySymbol() + "-001")
                         .faceValue(new BigDecimal("10.00"))
                         .lastTradedPrice(item.getCurrentPrice())
-                        .fiftyTwoWeekHigh(item.getCurrentPrice().multiply(new BigDecimal("1.15")).setScale(2, RoundingMode.HALF_UP))
-                        .fiftyTwoWeekLow(item.getCurrentPrice().multiply(new BigDecimal("0.85")).setScale(2, RoundingMode.HALF_UP))
+                        .fiftyTwoWeekHigh(item.getCurrentPrice().multiply(new BigDecimal("1.15")).setScale(4, RoundingMode.HALF_UP))
+                        .fiftyTwoWeekLow(item.getCurrentPrice().multiply(new BigDecimal("0.85")).setScale(4, RoundingMode.HALF_UP))
                         .build())
                 .negotiationTerms(List.of(
                         NegotiationDetailDto.NegotiationTermRowDto.builder()
@@ -2407,421 +1860,6 @@ public class NegotiationService {
                         .canRequestCall(true)
                         .build())
                 .build();
-    }
-
-    private void initNotificationsData() {
-        liveNotifications.clear();
-
-        // 1. New Counter Offer Received (Selected in Image 6)
-        liveNotifications.add(NegotiationNotificationItemDto.builder()
-                .id(1L)
-                .type("COUNTER_OFFER")
-                .icon("DOUBLE_ARROW")
-                .unread(true)
-                .title("New Counter Offer Received")
-                .timeAgo("10 minutes ago")
-                .timestamp("18 Sep 2025, 10:05 AM")
-                .message("Rahul Verma has sent a counter offer for 1,000 shares of ATG-H at ₹ 242.00 per share.")
-                .negotiationNo("NEG250918001")
-                .companyName("Atirath Holdings India Limited")
-                .companySymbol("ATG-H")
-                .counterpartyName("Rahul Verma")
-                .counterpartyMemberId("ATG10044")
-                .status("Awaiting Your Response")
-                .negotiationSummary(NegotiationNotificationItemDto.NotificationDetailSummaryDto.builder()
-                        .negotiationId("NEG250918001")
-                        .companyName("Atirath Holdings India Limited")
-                        .companySymbol("ATG-H")
-                        .counterparty("Rahul Verma (ATG10044)")
-                        .yourLastOffer("₹ 235.00 per share | 1,000 shares")
-                        .counterpartyOffer("₹ 242.00 per share | 1,000 shares")
-                        .difference("+ ₹ 7.00 (+2.98%)")
-                        .status("Awaiting Your Response")
-                        .viewDetailsUrl("/api/v1/negotiations/NEG250918001")
-                        .canAccept(true)
-                        .canCounter(true)
-                        .build())
-                .additionalInformation(List.of(
-                        "Please review the offer and respond at your earliest convenience.",
-                        "If no action is taken within 3 days, the offer may expire.",
-                        "You can propose a revised price, quantity or other terms."
-                ))
-                .build());
-
-        // 2. Negotiation Agreement Reached
-        liveNotifications.add(NegotiationNotificationItemDto.builder()
-                .id(2L)
-                .type("AGREEMENT")
-                .icon("HANDSHAKE")
-                .unread(true)
-                .title("Negotiation Agreement Reached")
-                .timeAgo("2 hours ago")
-                .timestamp("18 Sep 2025, 08:20 AM")
-                .message("You and Priya Sharma have reached an agreement for 500 shares of FVT at ₹ 190.00 per share.")
-                .negotiationNo("NEG250917003")
-                .companyName("Farm Vantara")
-                .companySymbol("FVT")
-                .counterpartyName("Priya Sharma")
-                .counterpartyMemberId("ATG10072")
-                .status("Agreement Ready")
-                .negotiationSummary(NegotiationNotificationItemDto.NotificationDetailSummaryDto.builder()
-                        .negotiationId("NEG250917003")
-                        .companyName("Farm Vantara Technologies")
-                        .companySymbol("FVT")
-                        .counterparty("Priya Sharma (ATG10072)")
-                        .yourLastOffer("₹ 190.00 per share | 500 shares")
-                        .counterpartyOffer("₹ 190.00 per share | 500 shares")
-                        .difference("₹ 0.00 (0.00%)")
-                        .status("Agreement Ready")
-                        .viewDetailsUrl("/api/v1/negotiations/NEG250917003")
-                        .canAccept(false)
-                        .canCounter(false)
-                        .build())
-                .additionalInformation(List.of(
-                        "Trade agreement generated and ready for confirmation.",
-                        "Escrow funding will be requested upon agreement confirmation."
-                ))
-                .build());
-
-        // 3. Action Required
-        liveNotifications.add(NegotiationNotificationItemDto.builder()
-                .id(3L)
-                .type("ACTION_REQUIRED")
-                .icon("CLOCK")
-                .unread(false)
-                .title("Action Required")
-                .timeAgo("4 hours ago")
-                .timestamp("18 Sep 2025, 06:15 AM")
-                .message("Please review and respond to the counter offer from Rahul Verma for ATG-H.")
-                .negotiationNo("NEG250918001")
-                .companyName("Atirath Holdings India Limited")
-                .companySymbol("ATG-H")
-                .counterpartyName("Rahul Verma")
-                .counterpartyMemberId("ATG10044")
-                .status("Awaiting Your Response")
-                .negotiationSummary(NegotiationNotificationItemDto.NotificationDetailSummaryDto.builder()
-                        .negotiationId("NEG250918001")
-                        .companyName("Atirath Holdings India Limited")
-                        .companySymbol("ATG-H")
-                        .counterparty("Rahul Verma (ATG10044)")
-                        .yourLastOffer("₹ 235.00 per share | 1,000 shares")
-                        .counterpartyOffer("₹ 242.00 per share | 1,000 shares")
-                        .difference("+ ₹ 7.00 (+2.98%)")
-                        .status("Awaiting Your Response")
-                        .viewDetailsUrl("/api/v1/negotiations/NEG250918001")
-                        .canAccept(true)
-                        .canCounter(true)
-                        .build())
-                .additionalInformation(List.of(
-                        "Immediate response recommended to avoid offer expiry."
-                ))
-                .build());
-
-        // 4. New Offer Received
-        liveNotifications.add(NegotiationNotificationItemDto.builder()
-                .id(4L)
-                .type("NEW_OFFER")
-                .icon("DOCUMENT")
-                .unread(true)
-                .title("New Offer Received")
-                .timeAgo("6 hours ago")
-                .timestamp("18 Sep 2025, 04:10 AM")
-                .message("Vikram Reddy has made an offer to buy 1,500 shares of GEM at ₹ 82.00 per share.")
-                .negotiationNo("NEG250916007")
-                .companyName("Goeazymart")
-                .companySymbol("GEM")
-                .counterpartyName("Vikram Reddy")
-                .counterpartyMemberId("ATG10081")
-                .status("Under Negotiation")
-                .negotiationSummary(NegotiationNotificationItemDto.NotificationDetailSummaryDto.builder()
-                        .negotiationId("NEG250916007")
-                        .companyName("Goeazymart")
-                        .companySymbol("GEM")
-                        .counterparty("Vikram Reddy (ATG10081)")
-                        .yourLastOffer("₹ 85.00 per share | 1,500 shares")
-                        .counterpartyOffer("₹ 82.00 per share | 1,500 shares")
-                        .difference("- ₹ 3.00 (-3.53%)")
-                        .status("Under Negotiation")
-                        .viewDetailsUrl("/api/v1/negotiations/NEG250916007")
-                        .canAccept(true)
-                        .canCounter(true)
-                        .build())
-                .additionalInformation(List.of(
-                        "New buyer offer awaiting response or counter offer."
-                ))
-                .build());
-
-        // 5. Negotiation Reminder
-        liveNotifications.add(NegotiationNotificationItemDto.builder()
-                .id(5L)
-                .type("REMINDER")
-                .icon("BELL")
-                .unread(false)
-                .title("Negotiation Reminder")
-                .timeAgo("1 day ago")
-                .timestamp("17 Sep 2025, 10:30 AM")
-                .message("Your negotiation with Anita Desai for 400 shares of CSI expires in 1 day.")
-                .negotiationNo("NEG250915004")
-                .companyName("CS INTERIO")
-                .companySymbol("CSI")
-                .counterpartyName("Anita Desai")
-                .counterpartyMemberId("ATG10063")
-                .status("Accepted")
-                .negotiationSummary(NegotiationNotificationItemDto.NotificationDetailSummaryDto.builder()
-                        .negotiationId("NEG250915004")
-                        .companyName("CS INTERIO")
-                        .companySymbol("CSI")
-                        .counterparty("Anita Desai (ATG10063)")
-                        .yourLastOffer("₹ 205.00 per share | 400 shares")
-                        .counterpartyOffer("₹ 210.00 per share | 400 shares")
-                        .difference("- ₹ 5.00")
-                        .status("Accepted")
-                        .viewDetailsUrl("/api/v1/negotiations/NEG250915004")
-                        .canAccept(false)
-                        .canCounter(false)
-                        .build())
-                .additionalInformation(List.of(
-                        "Negotiation will expire in 24 hours if agreement is not confirmed."
-                ))
-                .build());
-
-        // 6. Negotiation Expired
-        liveNotifications.add(NegotiationNotificationItemDto.builder()
-                .id(6L)
-                .type("EXPIRED")
-                .icon("CROSS")
-                .unread(false)
-                .title("Negotiation Expired")
-                .timeAgo("1 day ago")
-                .timestamp("17 Sep 2025, 09:00 AM")
-                .message("The negotiation for 600 shares of ROHE with Karan Malhotra has expired.")
-                .negotiationNo("NEG250912006")
-                .companyName("Royal One Heating")
-                .companySymbol("ROHE")
-                .counterpartyName("Karan Malhotra")
-                .counterpartyMemberId("ATG10069")
-                .status("Expired")
-                .negotiationSummary(NegotiationNotificationItemDto.NotificationDetailSummaryDto.builder()
-                        .negotiationId("NEG250912006")
-                        .companyName("Royal One Heating")
-                        .companySymbol("ROHE")
-                        .counterparty("Karan Malhotra (ATG10069)")
-                        .yourLastOffer("₹ 148.00 per share | 600 shares")
-                        .counterpartyOffer("₹ 150.00 per share | 600 shares")
-                        .difference("- ₹ 2.00")
-                        .status("Expired")
-                        .viewDetailsUrl("/api/v1/negotiations/NEG250912006")
-                        .canAccept(false)
-                        .canCounter(false)
-                        .build())
-                .additionalInformation(List.of(
-                        "This negotiation expired due to inactivity. You can start a new negotiation anytime."
-                ))
-                .build());
-
-        // 7. Counter Offer Accepted
-        liveNotifications.add(NegotiationNotificationItemDto.builder()
-                .id(7L)
-                .type("COUNTER_OFFER")
-                .icon("DOUBLE_ARROW")
-                .unread(false)
-                .title("Counter Offer Accepted")
-                .timeAgo("2 days ago")
-                .timestamp("16 Sep 2025, 02:45 PM")
-                .message("Your counter offer of ₹ 240.00 per share for 1,000 shares of TEB has been accepted.")
-                .negotiationNo("NEG250914002")
-                .companyName("Tri Energy Battery")
-                .companySymbol("TEB")
-                .counterpartyName("Suresh Nair")
-                .counterpartyMemberId("ATG10078")
-                .status("Accepted")
-                .negotiationSummary(NegotiationNotificationItemDto.NotificationDetailSummaryDto.builder()
-                        .negotiationId("NEG250914002")
-                        .companyName("Tri Energy Battery")
-                        .companySymbol("TEB")
-                        .counterparty("Suresh Nair (ATG10078)")
-                        .yourLastOffer("₹ 240.00 per share | 1,000 shares")
-                        .counterpartyOffer("₹ 240.00 per share | 1,000 shares")
-                        .difference("₹ 0.00")
-                        .status("Accepted")
-                        .viewDetailsUrl("/api/v1/negotiations/NEG250914002")
-                        .canAccept(false)
-                        .canCounter(false)
-                        .build())
-                .additionalInformation(List.of(
-                        "Counterparty has accepted your proposed terms."
-                ))
-                .build());
-
-        // 8. System Notification
-        liveNotifications.add(NegotiationNotificationItemDto.builder()
-                .id(8L)
-                .type("SYSTEM")
-                .icon("INFO")
-                .unread(false)
-                .title("System Notification")
-                .timeAgo("2 days ago")
-                .timestamp("16 Sep 2025, 11:30 AM")
-                .message("The trade agreement for negotiation NEG250918001 is now available for download.")
-                .negotiationNo("NEG250918001")
-                .companyName("Atirath Holdings India Limited")
-                .companySymbol("ATG-H")
-                .counterpartyName("Rahul Verma")
-                .counterpartyMemberId("ATG10044")
-                .status("Agreement Ready")
-                .negotiationSummary(NegotiationNotificationItemDto.NotificationDetailSummaryDto.builder()
-                        .negotiationId("NEG250918001")
-                        .companyName("Atirath Holdings India Limited")
-                        .companySymbol("ATG-H")
-                        .counterparty("Rahul Verma (ATG10044)")
-                        .yourLastOffer("₹ 235.00 per share | 1,000 shares")
-                        .counterpartyOffer("₹ 242.00 per share | 1,000 shares")
-                        .difference("+ ₹ 7.00")
-                        .status("Agreement Ready")
-                        .viewDetailsUrl("/api/v1/negotiations/NEG250918001/trade-agreement")
-                        .canAccept(false)
-                        .canCounter(false)
-                        .build())
-                .additionalInformation(List.of(
-                        "Download the PDF agreement from the Trade Agreement tab."
-                ))
-                .build());
-
-        // 9. New Offer Received (Offers Tab)
-        liveNotifications.add(NegotiationNotificationItemDto.builder()
-                .id(9L)
-                .type("NEW_OFFER")
-                .icon("DOCUMENT")
-                .unread(false)
-                .title("New Offer Received")
-                .timeAgo("3 days ago")
-                .timestamp("15 Sep 2025, 03:15 PM")
-                .message("Rahul Verma has submitted an offer for 800 shares of ATG-T at ₹ 1,220.00 per share.")
-                .negotiationNo("NEG250911001")
-                .companyName("Atirath Technologies")
-                .companySymbol("ATG-T")
-                .counterpartyName("Rahul Verma")
-                .counterpartyMemberId("ATG10044")
-                .status("Active")
-                .negotiationSummary(NegotiationNotificationItemDto.NotificationDetailSummaryDto.builder()
-                        .negotiationId("NEG250911001")
-                        .companyName("Atirath Technologies")
-                        .companySymbol("ATG-T")
-                        .counterparty("Rahul Verma (ATG10044)")
-                        .yourLastOffer("₹ 1,220.00 per share | 800 shares")
-                        .counterpartyOffer("₹ 1,240.80 per share | 800 shares")
-                        .difference("- ₹ 20.80")
-                        .status("Active")
-                        .viewDetailsUrl("/api/v1/negotiations/NEG250911001")
-                        .canAccept(true)
-                        .canCounter(true)
-                        .build())
-                .additionalInformation(List.of(
-                        "Review offer parameters and propose terms."
-                ))
-                .build());
-
-        // 10. Counter Offer Received
-        liveNotifications.add(NegotiationNotificationItemDto.builder()
-                .id(10L)
-                .type("COUNTER_OFFER")
-                .icon("DOUBLE_ARROW")
-                .unread(false)
-                .title("Counter Offer Received")
-                .timeAgo("4 days ago")
-                .timestamp("14 Sep 2025, 11:10 AM")
-                .message("Sneha Patel has sent a counter offer for 2,000 shares of ATG-E at ₹ 315.00 per share.")
-                .negotiationNo("NEG250910008")
-                .companyName("Atirath Green Energy")
-                .companySymbol("ATG-E")
-                .counterpartyName("Sneha Patel")
-                .counterpartyMemberId("ATG10052")
-                .status("Awaiting Response")
-                .negotiationSummary(NegotiationNotificationItemDto.NotificationDetailSummaryDto.builder()
-                        .negotiationId("NEG250910008")
-                        .companyName("Atirath Green Energy")
-                        .companySymbol("ATG-E")
-                        .counterparty("Sneha Patel (ATG10052)")
-                        .yourLastOffer("₹ 312.40 per share | 2,000 shares")
-                        .counterpartyOffer("₹ 315.00 per share | 2,000 shares")
-                        .difference("+ ₹ 2.60")
-                        .status("Awaiting Response")
-                        .viewDetailsUrl("/api/v1/negotiations/NEG250910008")
-                        .canAccept(true)
-                        .canCounter(true)
-                        .build())
-                .additionalInformation(List.of(
-                        "Counter offer available for review."
-                ))
-                .build());
-
-        // 11. Negotiation Agreement Reached
-        liveNotifications.add(NegotiationNotificationItemDto.builder()
-                .id(11L)
-                .type("AGREEMENT")
-                .icon("HANDSHAKE")
-                .unread(false)
-                .title("Negotiation Agreement Reached")
-                .timeAgo("5 days ago")
-                .timestamp("13 Sep 2025, 05:00 PM")
-                .message("Agreement finalized with Divya Kapoor for 1,000 shares of ATG-L at ₹ 420.00 per share.")
-                .negotiationNo("NEG250908003")
-                .companyName("Atirath Logistics")
-                .companySymbol("ATG-L")
-                .counterpartyName("Divya Kapoor")
-                .counterpartyMemberId("ATG10061")
-                .status("Accepted")
-                .negotiationSummary(NegotiationNotificationItemDto.NotificationDetailSummaryDto.builder()
-                        .negotiationId("NEG250908003")
-                        .companyName("Atirath Logistics")
-                        .companySymbol("ATG-L")
-                        .counterparty("Divya Kapoor (ATG10061)")
-                        .yourLastOffer("₹ 420.00 per share | 1,000 shares")
-                        .counterpartyOffer("₹ 420.00 per share | 1,000 shares")
-                        .difference("₹ 0.00")
-                        .status("Accepted")
-                        .viewDetailsUrl("/api/v1/negotiations/NEG250908003")
-                        .canAccept(false)
-                        .canCounter(false)
-                        .build())
-                .additionalInformation(List.of(
-                        "Trade agreement ready for settlement."
-                ))
-                .build());
-
-        // 12. Negotiation Reminder
-        liveNotifications.add(NegotiationNotificationItemDto.builder()
-                .id(12L)
-                .type("REMINDER")
-                .icon("BELL")
-                .unread(false)
-                .title("Negotiation Reminder")
-                .timeAgo("6 days ago")
-                .timestamp("12 Sep 2025, 09:30 AM")
-                .message("Response required for negotiation with Manoj Tiwari (ATG-F) within 24 hours.")
-                .negotiationNo("NEG250909005")
-                .companyName("Atirath Financial Services")
-                .companySymbol("ATG-F")
-                .counterpartyName("Manoj Tiwari")
-                .counterpartyMemberId("ATG10039")
-                .status("Active")
-                .negotiationSummary(NegotiationNotificationItemDto.NotificationDetailSummaryDto.builder()
-                        .negotiationId("NEG250909005")
-                        .companyName("Atirath Financial Services")
-                        .companySymbol("ATG-F")
-                        .counterparty("Manoj Tiwari (ATG10039)")
-                        .yourLastOffer("₹ 575.00 per share | 750 shares")
-                        .counterpartyOffer("₹ 580.00 per share | 750 shares")
-                        .difference("- ₹ 5.00")
-                        .status("Active")
-                        .viewDetailsUrl("/api/v1/negotiations/NEG250909005")
-                        .canAccept(true)
-                        .canCounter(true)
-                        .build())
-                .additionalInformation(List.of(
-                        "Response time limit approaching."
-                ))
-                .build());
     }
 
     /**
@@ -2878,27 +1916,30 @@ public class NegotiationService {
 
         int unreadTotal = (int) liveNotifications.stream().filter(NegotiationNotificationItemDto::isUnread).count();
 
-        // Exact KPI Summary counts from Screenshot:
-        // All: 12, New Offers: 3, Counter Offers: 4, Agreements: 2, Action Required: 2, System Alerts: 1
+        int newOffersCount = (int) liveNotifications.stream().filter(n -> "NEW_OFFER".equalsIgnoreCase(n.getType())).count();
+        int counterOffersCount = (int) liveNotifications.stream().filter(n -> "COUNTER_OFFER".equalsIgnoreCase(n.getType())).count();
+        int agreementsCount = (int) liveNotifications.stream().filter(n -> "AGREEMENT".equalsIgnoreCase(n.getType())).count();
+        int actionReqCount = (int) liveNotifications.stream().filter(n -> "ACTION_REQUIRED".equalsIgnoreCase(n.getType())).count();
+        int remindersCount = (int) liveNotifications.stream().filter(n -> "REMINDER".equalsIgnoreCase(n.getType())).count();
+        int systemCount = (int) liveNotifications.stream().filter(n -> "SYSTEM".equalsIgnoreCase(n.getType())).count();
+
         NegotiationNotificationSummaryDto summary = NegotiationNotificationSummaryDto.builder()
                 .allNotifications(liveNotifications.size())
-                .newOffers(3)
-                .counterOffers(4)
-                .agreements(2)
-                .actionRequired(2)
-                .systemAlerts(1)
+                .newOffers(newOffersCount)
+                .counterOffers(counterOffersCount)
+                .agreements(agreementsCount)
+                .actionRequired(actionReqCount)
+                .systemAlerts(systemCount)
                 .build();
 
-        // Tab counts matching UI:
-        // All (12), Unread (3), Offers (4), Counter Offers (3), Agreements (2), Reminders (2), System (1)
         Map<String, Integer> tabCounts = new LinkedHashMap<>();
         tabCounts.put("All", liveNotifications.size());
         tabCounts.put("Unread", unreadTotal);
-        tabCounts.put("Offers", 4);
-        tabCounts.put("Counter Offers", 3);
-        tabCounts.put("Agreements", 2);
-        tabCounts.put("Reminders", 2);
-        tabCounts.put("System", 1);
+        tabCounts.put("Offers", newOffersCount);
+        tabCounts.put("Counter Offers", counterOffersCount);
+        tabCounts.put("Agreements", agreementsCount);
+        tabCounts.put("Reminders", remindersCount);
+        tabCounts.put("System", systemCount);
 
         return NegotiationNotificationsPageDto.builder()
                 .summary(summary)

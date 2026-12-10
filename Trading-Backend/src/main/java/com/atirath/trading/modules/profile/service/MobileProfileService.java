@@ -289,46 +289,18 @@ public class MobileProfileService {
         List<MobileBankAccountItemDto> accounts = new ArrayList<>();
         if (page.getBankAccounts() != null && !page.getBankAccounts().isEmpty()) {
             for (BankAccountItemDto item : page.getBankAccounts()) {
-                String upi = null;
-                if (Boolean.TRUE.equals(item.getIsPrimary())) {
-                    upi = "rajesh@" + (item.getBankName() != null ? item.getBankName().toLowerCase().replaceAll("\\s+", "") : "bank");
-                }
                 accounts.add(MobileBankAccountItemDto.builder()
                         .accountId(item.getId())
                         .bankName(item.getBankName())
                         .accountNo(item.getAccountNumber())
                         .accountType(Boolean.TRUE.equals(item.getIsPrimary()) ? "Savings" : "Current")
                         .ifscCode(item.getIfscCode())
-                        .upiId(upi)
+                        .upiId(null)
                         .isPrimary(Boolean.TRUE.equals(item.getIsPrimary()))
                         .status(item.getStatus() != null ? item.getStatus() : "Verified")
                         .holderName(item.getAccountHolderName())
                         .build());
             }
-        } else {
-            // Seed default primary account for clean user experience
-            accounts.add(MobileBankAccountItemDto.builder()
-                    .accountId(1L)
-                    .bankName("HDFC Bank")
-                    .accountNo("****4821")
-                    .accountType("Savings")
-                    .ifscCode("HDFC0001234")
-                    .upiId("rajesh@hdfcbank")
-                    .isPrimary(true)
-                    .status("Verified")
-                    .holderName("Rajesh Kumar Sharma")
-                    .build());
-            accounts.add(MobileBankAccountItemDto.builder()
-                    .accountId(2L)
-                    .bankName("ICICI Bank")
-                    .accountNo("****8920")
-                    .accountType("Current")
-                    .ifscCode("ICIC0005678")
-                    .upiId(null)
-                    .isPrimary(false)
-                    .status("Verified")
-                    .holderName("Rajesh Kumar Sharma")
-                    .build());
         }
 
         return MobileBankAccountsDto.builder()

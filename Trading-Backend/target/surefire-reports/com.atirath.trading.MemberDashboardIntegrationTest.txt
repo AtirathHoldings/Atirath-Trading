@@ -1,4 +1,12 @@
 -------------------------------------------------------------------------------
 Test set: com.atirath.trading.MemberDashboardIntegrationTest
 -------------------------------------------------------------------------------
-Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.604 s -- in com.atirath.trading.MemberDashboardIntegrationTest
+Tests run: 3, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.213 s <<< FAILURE! -- in com.atirath.trading.MemberDashboardIntegrationTest
+com.atirath.trading.MemberDashboardIntegrationTest.shouldReturnAggregatedHoldingsOrdersAndKycRestriction -- Time elapsed: 0.016 s <<< ERROR!
+java.util.NoSuchElementException: No value present
+	at java.base/java.util.Optional.orElseThrow(Optional.java:377)
+	at com.atirath.trading.MemberDashboardIntegrationTest.shouldReturnAggregatedHoldingsOrdersAndKycRestriction(MemberDashboardIntegrationTest.java:151)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:568)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+

@@ -43,6 +43,7 @@ public class PortfolioDataHelper {
     );
 
     private static final BigDecimal ONE_HUNDRED = new BigDecimal("100");
+    private static final int PERCENT_SCALE = 4;
     private static final BigDecimal ONE_LAKH = new BigDecimal("100000");
     private static final BigDecimal ONE_CRORE = new BigDecimal("10000000");
     private static final DateTimeFormatter CHART_DATE_FMT =
@@ -115,16 +116,16 @@ public class PortfolioDataHelper {
             long availableShares = h.getAvailableShares() != null ? h.getAvailableShares() : shares;
             long lockedShares = h.getLockedShares() != null ? h.getLockedShares() : 0L;
             BigDecimal avgPrice = h.getAverageBuyPrice() != null
-                    ? h.getAverageBuyPrice().setScale(2, RoundingMode.HALF_UP)
-                    : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+                    ? h.getAverageBuyPrice().setScale(4, RoundingMode.HALF_UP)
+                    : BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP);
 
             PriceQuote quote = resolvePriceQuote(comp, avgPrice);
             BigDecimal shareCount = BigDecimal.valueOf(shares);
-            BigDecimal currentVal = quote.currentPrice().multiply(shareCount).setScale(2, RoundingMode.HALF_UP);
-            BigDecimal investedVal = avgPrice.multiply(shareCount).setScale(2, RoundingMode.HALF_UP);
-            BigDecimal prevVal = quote.previousClose().multiply(shareCount).setScale(2, RoundingMode.HALF_UP);
+            BigDecimal currentVal = quote.currentPrice().multiply(shareCount).setScale(4, RoundingMode.HALF_UP);
+            BigDecimal investedVal = avgPrice.multiply(shareCount).setScale(4, RoundingMode.HALF_UP);
+            BigDecimal prevVal = quote.previousClose().multiply(shareCount).setScale(4, RoundingMode.HALF_UP);
 
-            BigDecimal pnl = currentVal.subtract(investedVal).setScale(2, RoundingMode.HALF_UP);
+            BigDecimal pnl = currentVal.subtract(investedVal).setScale(4, RoundingMode.HALF_UP);
             BigDecimal pnlPct = computePercent(pnl, investedVal);
 
             totalValue = totalValue.add(currentVal);
@@ -152,9 +153,9 @@ public class PortfolioDataHelper {
 
         return new HoldingSummary(
                 items,
-                totalValue.setScale(2, RoundingMode.HALF_UP),
-                investedAmount.setScale(2, RoundingMode.HALF_UP),
-                prevTotalValue.setScale(2, RoundingMode.HALF_UP),
+                totalValue.setScale(4, RoundingMode.HALF_UP),
+                investedAmount.setScale(4, RoundingMode.HALF_UP),
+                prevTotalValue.setScale(4, RoundingMode.HALF_UP),
                 totalShares,
                 totalLockedShares
         );
@@ -163,23 +164,23 @@ public class PortfolioDataHelper {
     public PriceQuote resolvePriceQuote(MarketCompany comp, BigDecimal fallback) {
         MarketTickDto tick = comp.getSymbol() != null ? broadcastService.getTick(comp.getSymbol()) : null;
         if (tick != null && tick.getCurrentPrice() != null) {
-            BigDecimal current = tick.getCurrentPrice().setScale(2, RoundingMode.HALF_UP);
+            BigDecimal current = tick.getCurrentPrice().setScale(4, RoundingMode.HALF_UP);
             BigDecimal prev = tick.getPreviousClose() != null
-                    ? tick.getPreviousClose().setScale(2, RoundingMode.HALF_UP)
+                    ? tick.getPreviousClose().setScale(4, RoundingMode.HALF_UP)
                     : current;
             return new PriceQuote(current, prev);
         }
 
         Optional<MarketPriceHistory> latestOpt = priceHistoryRepository.findTopByCompany_CompanyIdOrderByPriceTimeDesc(comp.getCompanyId());
         if (latestOpt.isPresent() && latestOpt.get().getClosePrice() != null) {
-            BigDecimal current = latestOpt.get().getClosePrice().setScale(2, RoundingMode.HALF_UP);
+            BigDecimal current = latestOpt.get().getClosePrice().setScale(4, RoundingMode.HALF_UP);
             BigDecimal open = latestOpt.get().getOpenPrice() != null
-                    ? latestOpt.get().getOpenPrice().setScale(2, RoundingMode.HALF_UP)
+                    ? latestOpt.get().getOpenPrice().setScale(4, RoundingMode.HALF_UP)
                     : current;
             return new PriceQuote(current, open);
         }
 
-        BigDecimal safe = fallback != null ? fallback.setScale(2, RoundingMode.HALF_UP) : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+        BigDecimal safe = fallback != null ? fallback.setScale(4, RoundingMode.HALF_UP) : BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP);
         return new PriceQuote(safe, safe);
     }
 
@@ -236,7 +237,7 @@ public class PortfolioDataHelper {
             }
             ordered.put(
                     entry.getKey().format(CHART_DATE_FMT),
-                    new DatedValue(entry.getKey().toString(), entry.getValue().setScale(2, RoundingMode.HALF_UP))
+                    new DatedValue(entry.getKey().toString(), entry.getValue().setScale(4, RoundingMode.HALF_UP))
             );
         }
 
@@ -250,7 +251,7 @@ public class PortfolioDataHelper {
         int index = 0;
         int size = ordered.size();
         for (Map.Entry<String, DatedValue> entry : ordered.entrySet()) {
-            BigDecimal val = entry.getValue().value().setScale(2, RoundingMode.HALF_UP);
+            BigDecimal val = entry.getValue().value().setScale(4, RoundingMode.HALF_UP);
             points.add(new TrendSnapshot(
                     entry.getKey(),
                     entry.getValue().isoDate(),
@@ -268,7 +269,7 @@ public class PortfolioDataHelper {
                                              BigDecimal investedAmount,
                                              LocalDate targetCutoff) {
         if (rawHoldings.isEmpty() || currentValue.compareTo(BigDecimal.ZERO) <= 0) {
-            return BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+            return BigDecimal.ZERO.setScale(PERCENT_SCALE, RoundingMode.HALF_UP);
         }
 
         BigDecimal historicalPortfolioValue = BigDecimal.ZERO;
@@ -310,7 +311,7 @@ public class PortfolioDataHelper {
                 : investedAmount;
 
         if (baseline.compareTo(BigDecimal.ZERO) <= 0) {
-            return BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+            return BigDecimal.ZERO.setScale(PERCENT_SCALE, RoundingMode.HALF_UP);
         }
         return computePercent(currentValue.subtract(baseline), baseline);
     }
@@ -337,13 +338,13 @@ public class PortfolioDataHelper {
 
     public BigDecimal computePercent(BigDecimal numerator, BigDecimal denominator) {
         if (denominator == null || denominator.compareTo(BigDecimal.ZERO) <= 0) {
-            return BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+            return BigDecimal.ZERO.setScale(PERCENT_SCALE, RoundingMode.HALF_UP);
         }
-        return numerator.multiply(ONE_HUNDRED).divide(denominator, 2, RoundingMode.HALF_UP);
+        return numerator.multiply(ONE_HUNDRED).divide(denominator, PERCENT_SCALE, RoundingMode.HALF_UP);
     }
 
     public String formatSignedPercent(BigDecimal pct) {
-        BigDecimal safe = pct != null ? pct.setScale(2, RoundingMode.HALF_UP) : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+        BigDecimal safe = pct != null ? pct.setScale(PERCENT_SCALE, RoundingMode.HALF_UP) : BigDecimal.ZERO.setScale(PERCENT_SCALE, RoundingMode.HALF_UP);
         String prefix = safe.compareTo(BigDecimal.ZERO) >= 0 ? "+" : "";
         return prefix + safe.toPlainString() + "%";
     }
@@ -369,7 +370,7 @@ public class PortfolioDataHelper {
             return "₹ 0";
         }
         boolean negative = amount.compareTo(BigDecimal.ZERO) < 0;
-        BigDecimal abs = amount.abs().setScale(2, RoundingMode.HALF_UP);
+        BigDecimal abs = amount.abs().setScale(4, RoundingMode.HALF_UP);
         BigDecimal stripped = abs.stripTrailingZeros();
         String sign = negative ? "-" : "";
         if (stripped.scale() <= 0) {
@@ -389,10 +390,10 @@ public class PortfolioDataHelper {
         BigDecimal abs = amount.abs();
         String sign = amount.compareTo(BigDecimal.ZERO) < 0 ? "-" : "";
         if (abs.compareTo(ONE_CRORE) >= 0) {
-            return sign + "₹ " + abs.divide(ONE_CRORE, 2, RoundingMode.HALF_UP).toPlainString() + "Cr";
+            return sign + "₹ " + abs.divide(ONE_CRORE, 4, RoundingMode.HALF_UP).toPlainString() + "Cr";
         }
         if (abs.compareTo(ONE_LAKH) >= 0) {
-            return sign + "₹ " + abs.divide(ONE_LAKH, 2, RoundingMode.HALF_UP).toPlainString() + "L";
+            return sign + "₹ " + abs.divide(ONE_LAKH, 4, RoundingMode.HALF_UP).toPlainString() + "L";
         }
         return formatInr(amount);
     }

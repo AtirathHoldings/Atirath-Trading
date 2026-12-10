@@ -115,9 +115,9 @@ public class MemberDashboardService {
 
         EscrowAccount escrow = escrowAccountRepository.findByUserAccount_UserId(userId).orElse(null);
         BigDecimal escrowAvailable = escrow != null && escrow.getAvailableBalance() != null
-                ? escrow.getAvailableBalance() : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+                ? escrow.getAvailableBalance() : BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP);
         BigDecimal escrowBlocked = escrow != null && escrow.getBlockedBalance() != null
-                ? escrow.getBlockedBalance() : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+                ? escrow.getBlockedBalance() : BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP);
 
         List<PerformancePointDto> performanceSeries = dataHelper.buildPerformanceSeries(
                 rawHoldings,
@@ -138,7 +138,7 @@ public class MemberDashboardService {
                 tradingEligible, openOrdersCount, unreadNotifications, escrowAvailable
         );
 
-        BigDecimal totalGainLoss = summary.totalValue().subtract(summary.investedAmount()).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal totalGainLoss = summary.totalValue().subtract(summary.investedAmount()).setScale(4, RoundingMode.HALF_UP);
         BigDecimal gainLossPct = dataHelper.computePercent(totalGainLoss, summary.investedAmount());
         BigDecimal dayChange = summary.totalValue().subtract(summary.prevTotalValue());
         BigDecimal portfolioChangePct = dataHelper.computePercent(dayChange, summary.prevTotalValue());
@@ -282,7 +282,7 @@ public class MemberDashboardService {
             HoldingRowDto h = holdings.get(i);
             BigDecimal pct = h.getCurrentValue()
                     .multiply(ONE_HUNDRED)
-                    .divide(totalValue, 1, RoundingMode.HALF_UP);
+                    .divide(totalValue, 4, RoundingMode.HALF_UP);
             slices.add(AllocationSliceDto.builder()
                     .companyId(h.getCompanyId())
                     .name(h.getName())
@@ -306,7 +306,7 @@ public class MemberDashboardService {
                 coveredOrderIds.add(o.getOrderId());
             }
             boolean isBuy = "BUY".equalsIgnoreCase(o.getOrderSide());
-            BigDecimal amount = o.getOrderValue() != null ? o.getOrderValue().setScale(2, RoundingMode.HALF_UP) : BigDecimal.ZERO;
+            BigDecimal amount = o.getOrderValue() != null ? o.getOrderValue().setScale(4, RoundingMode.HALF_UP) : BigDecimal.ZERO;
             OffsetDateTime dt = o.getPlacedAt();
             items.add(new SortableTransaction(
                     dt != null ? dt : OffsetDateTime.MIN,
@@ -332,7 +332,7 @@ public class MemberDashboardService {
             if (matchingOrderId != null && coveredOrderIds.contains(matchingOrderId)) {
                 continue;
             }
-            BigDecimal amount = t.getTradeValue() != null ? t.getTradeValue().setScale(2, RoundingMode.HALF_UP) : BigDecimal.ZERO;
+            BigDecimal amount = t.getTradeValue() != null ? t.getTradeValue().setScale(4, RoundingMode.HALF_UP) : BigDecimal.ZERO;
             OffsetDateTime dt = t.getExecutedAt();
             items.add(new SortableTransaction(
                     dt != null ? dt : OffsetDateTime.MIN,

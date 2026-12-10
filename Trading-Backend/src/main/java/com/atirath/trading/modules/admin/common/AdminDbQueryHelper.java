@@ -108,25 +108,25 @@ public class AdminDbQueryHelper {
 
     public static double toCrores(BigDecimal val) {
         if (val == null || val.compareTo(BigDecimal.ZERO) == 0) return 0.0;
-        return val.divide(new BigDecimal("10000000"), 2, RoundingMode.HALF_UP).doubleValue();
+        return val.divide(new BigDecimal("10000000"), 4, RoundingMode.HALF_UP).doubleValue();
     }
 
     public static String formatCrores(BigDecimal val) {
         if (val == null || val.compareTo(BigDecimal.ZERO) == 0) return "₹ 0";
-        double cr = val.divide(new BigDecimal("10000000"), 2, RoundingMode.HALF_UP).doubleValue();
-        if (cr >= 0.01) {
-            return String.format(Locale.ENGLISH, "₹ %.2f Cr", cr);
+        double cr = val.divide(new BigDecimal("10000000"), 4, RoundingMode.HALF_UP).doubleValue();
+        if (cr >= 0.0001) {
+            return String.format(Locale.ENGLISH, "₹ %.4f Cr", cr);
         }
         return "₹ " + formatInr(val);
     }
 
     public static String formatInr(BigDecimal amount) {
-        if (amount == null) return "0.00";
-        BigDecimal rounded = amount.setScale(2, RoundingMode.HALF_UP);
+        if (amount == null) return "0.0000";
+        BigDecimal rounded = amount.setScale(4, RoundingMode.HALF_UP);
         String s = rounded.toPlainString();
         String[] parts = s.split("\\.");
         String intPart = parts[0];
-        String decPart = parts.length > 1 ? parts[1] : "00";
+        String decPart = parts.length > 1 ? parts[1] : "0000";
         boolean neg = intPart.startsWith("-");
         if (neg) intPart = intPart.substring(1);
         if (intPart.length() <= 3) {

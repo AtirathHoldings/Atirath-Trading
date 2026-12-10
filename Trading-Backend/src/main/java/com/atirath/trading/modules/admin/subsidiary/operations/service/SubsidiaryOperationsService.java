@@ -118,10 +118,10 @@ public class SubsidiaryOperationsService {
         // Donut
         long totalOps = tradeCount + transferCount + settlementCount + failedCount;
         List<OperationsDashboardDto.StatusSliceDto> statusSlices = List.of(
-                new OperationsDashboardDto.StatusSliceDto("Trades", totalOps > 0 ? Math.round(tradeCount * 1000.0 / totalOps) / 10.0 : 0.0, String.valueOf(tradeCount), "#3b82f6"),
-                new OperationsDashboardDto.StatusSliceDto("Transfers", totalOps > 0 ? Math.round(transferCount * 1000.0 / totalOps) / 10.0 : 0.0, String.valueOf(transferCount), "#22c55e"),
-                new OperationsDashboardDto.StatusSliceDto("Settlements", totalOps > 0 ? Math.round(settlementCount * 1000.0 / totalOps) / 10.0 : 0.0, String.valueOf(settlementCount), "#a855f7"),
-                new OperationsDashboardDto.StatusSliceDto("Cancelled/Failed", totalOps > 0 ? Math.round(failedCount * 1000.0 / totalOps) / 10.0 : 0.0, String.valueOf(failedCount), "#ef4444")
+                new OperationsDashboardDto.StatusSliceDto("Trades", totalOps > 0 ? Math.round(tradeCount * 1000000.0 / totalOps) / 10000.0 : 0.0, String.valueOf(tradeCount), "#3b82f6"),
+                new OperationsDashboardDto.StatusSliceDto("Transfers", totalOps > 0 ? Math.round(transferCount * 1000000.0 / totalOps) / 10000.0 : 0.0, String.valueOf(transferCount), "#22c55e"),
+                new OperationsDashboardDto.StatusSliceDto("Settlements", totalOps > 0 ? Math.round(settlementCount * 1000000.0 / totalOps) / 10000.0 : 0.0, String.valueOf(settlementCount), "#a855f7"),
+                new OperationsDashboardDto.StatusSliceDto("Cancelled/Failed", totalOps > 0 ? Math.round(failedCount * 1000000.0 / totalOps) / 10000.0 : 0.0, String.valueOf(failedCount), "#ef4444")
         );
 
         // Recent Trades
@@ -379,10 +379,10 @@ public class SubsidiaryOperationsService {
         PendingTradesPageDto.PendingTradesStatusDonutDto donut = PendingTradesPageDto.PendingTradesStatusDonutDto.builder()
                 .totalPendingTrades(total)
                 .slices(List.of(
-                        new PendingTradesPageDto.TradeStatusSliceDto("Approval", total > 0 ? Math.round(approvalCount * 1000.0 / total) / 10.0 : 0.0, (int) approvalCount, "#eab308"),
-                        new PendingTradesPageDto.TradeStatusSliceDto("Verification", total > 0 ? Math.round(verCount * 1000.0 / total) / 10.0 : 0.0, (int) verCount, "#3b82f6"),
-                        new PendingTradesPageDto.TradeStatusSliceDto("Settlement", total > 0 ? Math.round(settCount * 1000.0 / total) / 10.0 : 0.0, (int) settCount, "#22c55e"),
-                        new PendingTradesPageDto.TradeStatusSliceDto("Overdue", total > 0 ? Math.round(overdueCount * 1000.0 / total) / 10.0 : 0.0, (int) overdueCount, "#ef4444")
+                        new PendingTradesPageDto.TradeStatusSliceDto("Approval", total > 0 ? Math.round(approvalCount * 1000000.0 / total) / 10000.0 : 0.0, (int) approvalCount, "#eab308"),
+                        new PendingTradesPageDto.TradeStatusSliceDto("Verification", total > 0 ? Math.round(verCount * 1000000.0 / total) / 10000.0 : 0.0, (int) verCount, "#3b82f6"),
+                        new PendingTradesPageDto.TradeStatusSliceDto("Settlement", total > 0 ? Math.round(settCount * 1000000.0 / total) / 10000.0 : 0.0, (int) settCount, "#22c55e"),
+                        new PendingTradesPageDto.TradeStatusSliceDto("Overdue", total > 0 ? Math.round(overdueCount * 1000000.0 / total) / 10000.0 : 0.0, (int) overdueCount, "#ef4444")
                 )).build();
 
         List<PendingTradesPageDto.PendingTradeItemDto> filtered = all.stream()

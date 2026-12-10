@@ -1,4 +1,26 @@
 -------------------------------------------------------------------------------
 Test set: com.atirath.trading.PortfolioScreenIntegrationTest
 -------------------------------------------------------------------------------
-Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 12.53 s -- in com.atirath.trading.PortfolioScreenIntegrationTest
+Tests run: 3, Failures: 1, Errors: 1, Skipped: 0, Time elapsed: 0.162 s <<< FAILURE! -- in com.atirath.trading.PortfolioScreenIntegrationTest
+com.atirath.trading.PortfolioScreenIntegrationTest.shouldAggregateRealPortfolioDashboardOverviewAndCsvExports -- Time elapsed: 0.017 s <<< ERROR!
+java.util.NoSuchElementException: No value present
+	at java.base/java.util.Optional.orElseThrow(Optional.java:377)
+	at com.atirath.trading.PortfolioScreenIntegrationTest.shouldAggregateRealPortfolioDashboardOverviewAndCsvExports(PortfolioScreenIntegrationTest.java:162)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:568)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+com.atirath.trading.PortfolioScreenIntegrationTest.shouldReturnZeroStateForNewUser -- Time elapsed: 0.115 s <<< FAILURE!
+java.lang.AssertionError: 
+JSON path "$.data.totalCompaniesCount"
+Expected: a value greater than <0>
+     but: <0> was equal to <0>
+	at org.hamcrest.MatcherAssert.assertThat(MatcherAssert.java:20)
+	at org.springframework.test.util.JsonPathExpectationsHelper.assertValue(JsonPathExpectationsHelper.java:74)
+	at org.springframework.test.web.servlet.result.JsonPathResultMatchers.lambda$value$0(JsonPathResultMatchers.java:87)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:214)
+	at com.atirath.trading.PortfolioScreenIntegrationTest.shouldReturnZeroStateForNewUser(PortfolioScreenIntegrationTest.java:130)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:568)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+

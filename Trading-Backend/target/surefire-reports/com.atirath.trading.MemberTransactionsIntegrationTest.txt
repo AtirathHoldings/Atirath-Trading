@@ -1,4 +1,12 @@
 -------------------------------------------------------------------------------
 Test set: com.atirath.trading.MemberTransactionsIntegrationTest
 -------------------------------------------------------------------------------
-Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.651 s -- in com.atirath.trading.MemberTransactionsIntegrationTest
+Tests run: 3, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.117 s <<< FAILURE! -- in com.atirath.trading.MemberTransactionsIntegrationTest
+com.atirath.trading.MemberTransactionsIntegrationTest.shouldAggregateFilterPaginateAndExportTransactions -- Time elapsed: 0.016 s <<< ERROR!
+java.util.NoSuchElementException: No value present
+	at java.base/java.util.Optional.orElseThrow(Optional.java:377)
+	at com.atirath.trading.MemberTransactionsIntegrationTest.shouldAggregateFilterPaginateAndExportTransactions(MemberTransactionsIntegrationTest.java:130)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:568)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+

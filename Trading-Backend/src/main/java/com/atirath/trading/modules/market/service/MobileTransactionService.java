@@ -178,7 +178,7 @@ public class MobileTransactionService {
                     : n.getProposedPrice();
             double price = rawPrice != null ? rawPrice.doubleValue() : 0.0;
             BigDecimal val = rawPrice != null
-                    ? rawPrice.multiply(BigDecimal.valueOf(qty)).setScale(2, RoundingMode.HALF_UP)
+                    ? rawPrice.multiply(BigDecimal.valueOf(qty)).setScale(4, RoundingMode.HALF_UP)
                     : BigDecimal.ZERO;
 
             OffsetDateTime ts = maxTimestamp(

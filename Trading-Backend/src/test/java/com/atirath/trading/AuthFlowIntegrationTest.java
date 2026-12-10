@@ -9,8 +9,11 @@ import com.atirath.trading.modules.auth.dto.common.AuthResponse;
 import com.atirath.trading.modules.auth.dto.common.LogoutRequest;
 import com.atirath.trading.modules.auth.dto.common.RefreshTokenRequest;
 import com.atirath.trading.modules.auth.dto.mobile.MobileAuthResponse;
+import com.atirath.trading.modules.market.model.MarketCompany;
+import com.atirath.trading.modules.market.repository.MarketCompanyRepository;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,6 +46,24 @@ class AuthFlowIntegrationTest {
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @Autowired
+    private MarketCompanyRepository marketCompanyRepository;
+
+    @BeforeEach
+    void ensureTestCompany() {
+        if (marketCompanyRepository.findBySymbolIgnoreCase("ATG-H").isEmpty()) {
+            marketCompanyRepository.save(MarketCompany.builder()
+                    .companyCode("ATG")
+                    .companyName("Atirath Holdings India Limited")
+                    .symbol("ATG-H")
+                    .sector("Financial Services")
+                    .status("ACTIVE")
+                    .issuedShares(100000L)
+                    .availableShares(50000L)
+                    .build());
+        }
+    }
 
     @Test
     @DisplayName("Web Portal Flow: Full Web Registration -> Full Web Login -> KYC -> Comprehensive Profile")

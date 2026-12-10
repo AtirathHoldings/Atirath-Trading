@@ -82,14 +82,14 @@ public class MarketBroadcastService {
                     BigDecimal basePrice = getBasePriceForSymbol(sym);
                     BigDecimal prevClose = switch (sym) {
                         case "ATG-H" -> new BigDecimal("210.00");
-                        case "ATG-M" -> basePrice.multiply(new BigDecimal("1.012")).setScale(2, RoundingMode.HALF_UP);
-                        case "ATG-L" -> basePrice.multiply(new BigDecimal("1.007")).setScale(2, RoundingMode.HALF_UP);
-                        default -> basePrice.multiply(new BigDecimal("0.992")).setScale(2, RoundingMode.HALF_UP);
+                        case "ATG-M" -> basePrice.multiply(new BigDecimal("1.012")).setScale(4, RoundingMode.HALF_UP);
+                        case "ATG-L" -> basePrice.multiply(new BigDecimal("1.007")).setScale(4, RoundingMode.HALF_UP);
+                        default -> basePrice.multiply(new BigDecimal("0.992")).setScale(4, RoundingMode.HALF_UP);
                     };
                     BigDecimal diff = basePrice.subtract(prevClose);
-                    BigDecimal pct = diff.divide(prevClose, 4, RoundingMode.HALF_UP).multiply(new BigDecimal("100"));
-                    BigDecimal high = "ATG-H".equals(sym) ? new BigDecimal("250.00") : basePrice.multiply(new BigDecimal("1.015")).setScale(2, RoundingMode.HALF_UP);
-                    BigDecimal low = "ATG-H".equals(sym) ? new BigDecimal("208.00") : basePrice.multiply(new BigDecimal("0.985")).setScale(2, RoundingMode.HALF_UP);
+                    BigDecimal pct = diff.multiply(new BigDecimal("100")).divide(prevClose, 4, RoundingMode.HALF_UP);
+                    BigDecimal high = "ATG-H".equals(sym) ? new BigDecimal("250.00") : basePrice.multiply(new BigDecimal("1.015")).setScale(4, RoundingMode.HALF_UP);
+                    BigDecimal low = "ATG-H".equals(sym) ? new BigDecimal("208.00") : basePrice.multiply(new BigDecimal("0.985")).setScale(4, RoundingMode.HALF_UP);
                     long vol = "ATG-H".equals(sym) ? 250000L : 35000L;
 
                     MarketTickDto tick = MarketTickDto.builder()
@@ -103,7 +103,7 @@ public class MarketBroadcastService {
                             .highPrice(high)
                             .lowPrice(low)
                             .volumeShares(vol)
-                            .turnoverValue(basePrice.multiply(BigDecimal.valueOf(vol)).setScale(2, RoundingMode.HALF_UP))
+                            .turnoverValue(basePrice.multiply(BigDecimal.valueOf(vol)).setScale(4, RoundingMode.HALF_UP))
                             .timestamp(OffsetDateTime.now())
                             .build();
 

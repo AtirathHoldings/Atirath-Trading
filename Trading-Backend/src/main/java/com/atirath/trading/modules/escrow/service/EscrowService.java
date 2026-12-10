@@ -39,16 +39,16 @@ import java.util.concurrent.ConcurrentHashMap;
 @RequiredArgsConstructor
 public class EscrowService {
 
-    private static final DecimalFormat CURRENCY_FMT = new DecimalFormat("#,##,##0.00");
+    private static final DecimalFormat CURRENCY_FMT = new DecimalFormat("#,##,##0.0000");
     private static final DecimalFormat SHARES_FMT = new DecimalFormat("#,##,###");
 
     private static String formatInr(BigDecimal amount) {
-        if (amount == null) return "0.00";
-        BigDecimal rounded = amount.setScale(2, java.math.RoundingMode.HALF_UP);
+        if (amount == null) return "0.0000";
+        BigDecimal rounded = amount.setScale(4, java.math.RoundingMode.HALF_UP);
         String s = rounded.toPlainString();
         String[] parts = s.split("\\.");
         String intPart = parts[0];
-        String decPart = parts.length > 1 ? parts[1] : "00";
+        String decPart = parts.length > 1 ? parts[1] : "0000";
         if (intPart.length() <= 3) {
             return intPart + "." + decPart;
         }
@@ -104,513 +104,6 @@ public class EscrowService {
         }
     }
 
-    {
-        initDemoData();
-    }
-
-    public void resetDemoData() {
-        initDemoData();
-        try {
-            escrowRepository.findByEscrowReference("ESC250918001").ifPresent(e -> {
-                e.setEscrowStatus("Pending Funding");
-                escrowRepository.save(e);
-            });
-        } catch (Exception ignored) {}
-    }
-
-    private void initDemoData() {
-        liveEscrowsList.clear();
-        liveEscrowDetails.clear();
-        liveEscrowCurrentStages.clear();
-        liveEscrowCurrentStages.put("ESC250918001", "FUND_ESCROW");
-
-        // 1. Escrow Table Rows (Image 7)
-        liveEscrowsList.add(EscrowListItemDto.builder()
-                .rowNo(1)
-                .escrowId("ESC250918001")
-                .tradeId("TRD250918004")
-                .companyName("Atirath Holdings")
-                .buyerName("Sairam V. (You)")
-                .sellerName("Rahul Verma")
-                .quantity(1000L)
-                .pricePerShare(new BigDecimal("242.00"))
-                .tradeValue(new BigDecimal("242000.00"))
-                .currentStatus("Pending Funding")
-                .createdOn("18 Sep 2025")
-                .expectedSettlement("22 Sep 2025")
-                .build());
-
-        liveEscrowsList.add(EscrowListItemDto.builder()
-                .rowNo(2)
-                .escrowId("ESC250917003")
-                .tradeId("TRD250917012")
-                .companyName("Farm Vantara")
-                .buyerName("Priya Sharma")
-                .sellerName("Amit Reddy")
-                .quantity(500L)
-                .pricePerShare(new BigDecimal("190.00"))
-                .tradeValue(new BigDecimal("95000.00"))
-                .currentStatus("Funds in Escrow")
-                .createdOn("17 Sep 2025")
-                .expectedSettlement("21 Sep 2025")
-                .build());
-
-        liveEscrowsList.add(EscrowListItemDto.builder()
-                .rowNo(3)
-                .escrowId("ESC250916001")
-                .tradeId("TRD250916006")
-                .companyName("Atirath Holdings")
-                .buyerName("Vikram Reddy")
-                .sellerName("Sairam V. (You)")
-                .quantity(2000L)
-                .pricePerShare(new BigDecimal("235.00"))
-                .tradeValue(new BigDecimal("470000.00"))
-                .currentStatus("Shares Locked")
-                .createdOn("16 Sep 2025")
-                .expectedSettlement("20 Sep 2025")
-                .build());
-
-        liveEscrowsList.add(EscrowListItemDto.builder()
-                .rowNo(4)
-                .escrowId("ESC250914008")
-                .tradeId("TRD250914010")
-                .companyName("GreenFuel Energy")
-                .buyerName("Anita Desai")
-                .sellerName("Karan Malhotra")
-                .quantity(800L)
-                .pricePerShare(new BigDecimal("310.00"))
-                .tradeValue(new BigDecimal("248000.00"))
-                .currentStatus("Transfer in Progress")
-                .createdOn("14 Sep 2025")
-                .expectedSettlement("19 Sep 2025")
-                .build());
-
-        liveEscrowsList.add(EscrowListItemDto.builder()
-                .rowNo(5)
-                .escrowId("ESC250912005")
-                .tradeId("TRD250912009")
-                .companyName("Atirath Holdings")
-                .buyerName("Sairam V. (You)")
-                .sellerName("Neha Kapoor")
-                .quantity(1500L)
-                .pricePerShare(new BigDecimal("240.00"))
-                .tradeValue(new BigDecimal("360000.00"))
-                .currentStatus("Completed")
-                .createdOn("12 Sep 2025")
-                .expectedSettlement("15 Sep 2025")
-                .build());
-
-        liveEscrowsList.add(EscrowListItemDto.builder()
-                .rowNo(6)
-                .escrowId("ESC250910004")
-                .tradeId("TRD250910007")
-                .companyName("Farm Vantara")
-                .buyerName("Rakesh Mehta")
-                .sellerName("Priya Sharma")
-                .quantity(1000L)
-                .pricePerShare(new BigDecimal("220.00"))
-                .tradeValue(new BigDecimal("220000.00"))
-                .currentStatus("Completed")
-                .createdOn("10 Sep 2025")
-                .expectedSettlement("13 Sep 2025")
-                .build());
-
-        liveEscrowsList.add(EscrowListItemDto.builder()
-                .rowNo(7)
-                .escrowId("ESC250908002")
-                .tradeId("TRD250908003")
-                .companyName("Atirath Technologies")
-                .buyerName("Amit Reddy")
-                .sellerName("Sairam V. (You)")
-                .quantity(600L)
-                .pricePerShare(new BigDecimal("180.00"))
-                .tradeValue(new BigDecimal("108000.00"))
-                .currentStatus("Cancelled")
-                .createdOn("08 Sep 2025")
-                .expectedSettlement("-")
-                .build());
-
-        liveEscrowsList.add(EscrowListItemDto.builder()
-                .rowNo(8)
-                .escrowId("ESC250905001")
-                .tradeId("TRD250905005")
-                .companyName("Tri Energy Battery")
-                .buyerName("Karan Malhotra")
-                .sellerName("Vikram Reddy")
-                .quantity(1200L)
-                .pricePerShare(new BigDecimal("205.00"))
-                .tradeValue(new BigDecimal("246000.00"))
-                .currentStatus("Funds in Escrow")
-                .createdOn("05 Sep 2025")
-                .expectedSettlement("10 Sep 2025")
-                .build());
-
-        // Additional items to make total 24 transactions
-        liveEscrowsList.add(EscrowListItemDto.builder().rowNo(9).escrowId("ESC250904001").tradeId("TRD250904002").companyName("Atirath Holdings").buyerName("Sairam V. (You)").sellerName("Rahul Verma").quantity(800L).pricePerShare(new BigDecimal("238.00")).tradeValue(new BigDecimal("190400.00")).currentStatus("Pending Funding").createdOn("04 Sep 2025").expectedSettlement("09 Sep 2025").build());
-        liveEscrowsList.add(EscrowListItemDto.builder().rowNo(10).escrowId("ESC250903002").tradeId("TRD250903004").companyName("Farm Vantara").buyerName("Sneha Patel").sellerName("Sairam V. (You)").quantity(1100L).pricePerShare(new BigDecimal("188.00")).tradeValue(new BigDecimal("206800.00")).currentStatus("Pending Funding").createdOn("03 Sep 2025").expectedSettlement("08 Sep 2025").build());
-        liveEscrowsList.add(EscrowListItemDto.builder().rowNo(11).escrowId("ESC250902003").tradeId("TRD250902005").companyName("GreenFuel Energy").buyerName("Sairam V. (You)").sellerName("Manoj Tiwari").quantity(700L).pricePerShare(new BigDecimal("305.00")).tradeValue(new BigDecimal("213500.00")).currentStatus("Pending Funding").createdOn("02 Sep 2025").expectedSettlement("07 Sep 2025").build());
-        liveEscrowsList.add(EscrowListItemDto.builder().rowNo(12).escrowId("ESC250901004").tradeId("TRD250901006").companyName("Atirath Technologies").buyerName("Pooja Hegde").sellerName("Amit Reddy").quantity(950L).pricePerShare(new BigDecimal("182.00")).tradeValue(new BigDecimal("172900.00")).currentStatus("Pending Funding").createdOn("01 Sep 2025").expectedSettlement("06 Sep 2025").build());
-        liveEscrowsList.add(EscrowListItemDto.builder().rowNo(13).escrowId("ESC250830005").tradeId("TRD250830007").companyName("Atirath Holdings").buyerName("Sairam V. (You)").sellerName("Divya Kapoor").quantity(1300L).pricePerShare(new BigDecimal("241.00")).tradeValue(new BigDecimal("313300.00")).currentStatus("Pending Funding").createdOn("30 Aug 2025").expectedSettlement("04 Sep 2025").build());
-        liveEscrowsList.add(EscrowListItemDto.builder().rowNo(14).escrowId("ESC250828006").tradeId("TRD250828008").companyName("Tri Energy Battery").buyerName("Rahul Verma").sellerName("Sairam V. (You)").quantity(1400L).pricePerShare(new BigDecimal("204.00")).tradeValue(new BigDecimal("285600.00")).currentStatus("Funds in Escrow").createdOn("28 Aug 2025").expectedSettlement("02 Sep 2025").build());
-        liveEscrowsList.add(EscrowListItemDto.builder().rowNo(15).escrowId("ESC250826007").tradeId("TRD250826009").companyName("Farm Vantara").buyerName("Anita Desai").sellerName("Neha Kapoor").quantity(650L).pricePerShare(new BigDecimal("187.00")).tradeValue(new BigDecimal("121550.00")).currentStatus("Funds in Escrow").createdOn("26 Aug 2025").expectedSettlement("31 Aug 2025").build());
-        liveEscrowsList.add(EscrowListItemDto.builder().rowNo(16).escrowId("ESC250824008").tradeId("TRD250824010").companyName("Atirath Technologies").buyerName("Sairam V. (You)").sellerName("Karan Malhotra").quantity(750L).pricePerShare(new BigDecimal("185.00")).tradeValue(new BigDecimal("138750.00")).currentStatus("Funds in Escrow").createdOn("24 Aug 2025").expectedSettlement("29 Aug 2025").build());
-        liveEscrowsList.add(EscrowListItemDto.builder().rowNo(17).escrowId("ESC250822009").tradeId("TRD250822011").companyName("GreenFuel Energy").buyerName("Vikram Reddy").sellerName("Priya Sharma").quantity(900L).pricePerShare(new BigDecimal("308.00")).tradeValue(new BigDecimal("277200.00")).currentStatus("Shares Locked").createdOn("22 Aug 2025").expectedSettlement("27 Aug 2025").build());
-        liveEscrowsList.add(EscrowListItemDto.builder().rowNo(18).escrowId("ESC250820010").tradeId("TRD250820012").companyName("Atirath Holdings").buyerName("Neha Kapoor").sellerName("Sairam V. (You)").quantity(1600L).pricePerShare(new BigDecimal("239.00")).tradeValue(new BigDecimal("382400.00")).currentStatus("Shares Locked").createdOn("20 Aug 2025").expectedSettlement("25 Aug 2025").build());
-        liveEscrowsList.add(EscrowListItemDto.builder().rowNo(19).escrowId("ESC250818011").tradeId("TRD250818013").companyName("Tri Energy Battery").buyerName("Sairam V. (You)").sellerName("Amit Reddy").quantity(1150L).pricePerShare(new BigDecimal("206.00")).tradeValue(new BigDecimal("236900.00")).currentStatus("Shares Locked").createdOn("18 Aug 2025").expectedSettlement("23 Aug 2025").build());
-        liveEscrowsList.add(EscrowListItemDto.builder().rowNo(20).escrowId("ESC250816012").tradeId("TRD250816014").companyName("Farm Vantara").buyerName("Karan Malhotra").sellerName("Sairam V. (You)").quantity(850L).pricePerShare(new BigDecimal("189.00")).tradeValue(new BigDecimal("160650.00")).currentStatus("Transfer in Progress").createdOn("16 Aug 2025").expectedSettlement("21 Aug 2025").build());
-        liveEscrowsList.add(EscrowListItemDto.builder().rowNo(21).escrowId("ESC250814013").tradeId("TRD250814015").companyName("Atirath Technologies").buyerName("Sairam V. (You)").sellerName("Sneha Patel").quantity(500L).pricePerShare(new BigDecimal("184.00")).tradeValue(new BigDecimal("92000.00")).currentStatus("Transfer in Progress").createdOn("14 Aug 2025").expectedSettlement("19 Aug 2025").build());
-        liveEscrowsList.add(EscrowListItemDto.builder().rowNo(22).escrowId("ESC250812014").tradeId("TRD250812016").companyName("Atirath Holdings").buyerName("Pooja Hegde").sellerName("Vikram Reddy").quantity(1250L).pricePerShare(new BigDecimal("236.00")).tradeValue(new BigDecimal("295000.00")).currentStatus("Completed").createdOn("12 Aug 2025").expectedSettlement("16 Aug 2025").build());
-        liveEscrowsList.add(EscrowListItemDto.builder().rowNo(23).escrowId("ESC250810015").tradeId("TRD250810017").companyName("GreenFuel Energy").buyerName("Sairam V. (You)").sellerName("Rahul Verma").quantity(1000L).pricePerShare(new BigDecimal("302.00")).tradeValue(new BigDecimal("302000.00")).currentStatus("Completed").createdOn("10 Aug 2025").expectedSettlement("14 Aug 2025").build());
-        liveEscrowsList.add(EscrowListItemDto.builder().rowNo(24).escrowId("ESC250808016").tradeId("TRD250808018").companyName("Tri Energy Battery").buyerName("Amit Reddy").sellerName("Priya Sharma").quantity(700L).pricePerShare(new BigDecimal("200.00")).tradeValue(new BigDecimal("140000.00")).currentStatus("Cancelled").createdOn("08 Aug 2025").expectedSettlement("-").build());
-
-        // 2. Escrow Detail for ESC250918001 (Image 8)
-        EscrowDetailDto detail = EscrowDetailDto.builder()
-                .escrowId("ESC250918001")
-                .status("Pending Funding")
-                .statusDescription("Awaiting buyer to transfer funds to escrow.")
-                .createdOn("18 Sep 2025, 10:30 AM")
-                .tradeId("TRD250918004")
-                .negotiationId("NEG250918001")
-                .agreementId("AGR250918001")
-                .company(EscrowDetailDto.CompanyInfoDto.builder()
-                        .companyName("Atirath Holdings India Limited")
-                        .symbol("ATG-H")
-                        .logoUrl("/assets/companies/atg-h.png")
-                        .build())
-                .buyer(EscrowDetailDto.PartyDto.builder()
-                        .memberName("Sairam Vempati")
-                        .initials("SV")
-                        .isCurrentUser(true)
-                        .verified(true)
-                        .memberId("ATG10027")
-                        .email("sairam@atirath.com")
-                        .phone("+91 98765 43210")
-                        .build())
-                .seller(EscrowDetailDto.PartyDto.builder()
-                        .memberName("Rahul Verma")
-                        .initials("RV")
-                        .isCurrentUser(false)
-                        .verified(true)
-                        .memberId("ATG10044")
-                        .email("rahul.verma@atirathgroup.com")
-                        .phone("+91 91234 56789")
-                        .build())
-                .tradeAndEscrowInfo(EscrowDetailDto.TradeAndEscrowInfoDto.builder()
-                        .company("Atirath Holdings India Limited (ATG-H)")
-                        .securityType("Equity Shares")
-                        .quantity(1000L)
-                        .agreedPricePerShare(new BigDecimal("242.00"))
-                        .totalTradeValue(new BigDecimal("242000.00"))
-                        .escrowAmount("₹ 2,42,000.00 (100%)")
-                        .paymentMode("Bank Transfer / UPI (Escrow Account)")
-                        .expectedSettlement("22 Sep 2025 (T+3 Days)")
-                        .escrowCreatedOn("18 Sep 2025, 10:30 AM")
-                        .validTill("25 Sep 2025, 11:59 PM")
-                        .remarks("-")
-                        .build())
-                .escrowAccountDetails(EscrowDetailDto.EscrowAccountDetailsDto.builder()
-                        .bankName("HDFC Bank")
-                        .accountName("Atirath Escrow Services Pvt Ltd")
-                        .accountNumber("5020 9876 5432")
-                        .ifscCode("HDFC0001234")
-                        .accountType("Current Account")
-                        .branch("Gachibowli, Hyderabad")
-                        .referenceNo("ESC250918001")
-                        .amountToTransfer(new BigDecimal("242000.00"))
-                        .instructions("Please transfer the exact amount to the escrow account using the reference number. Funds will be automatically reconciled and updated.")
-                        .build())
-                .escrowProgress(new ArrayList<>(List.of(
-                        EscrowDetailDto.ProgressStepDto.builder()
-                                .stepNumber(1)
-                                .title("Fund Escrow")
-                                .subtext("Awaiting buyer to transfer funds")
-                                .status("Pending")
-                                .completed(false)
-                                .active(true)
-                                .build(),
-                        EscrowDetailDto.ProgressStepDto.builder()
-                                .stepNumber(2)
-                                .title("Funds Verification")
-                                .subtext("Escrow team will verify the funds")
-                                .status("Pending")
-                                .completed(false)
-                                .active(false)
-                                .build(),
-                        EscrowDetailDto.ProgressStepDto.builder()
-                                .stepNumber(3)
-                                .title("Share Lock")
-                                .subtext("Seller's shares will be locked")
-                                .status("Pending")
-                                .completed(false)
-                                .active(false)
-                                .build(),
-                        EscrowDetailDto.ProgressStepDto.builder()
-                                .stepNumber(4)
-                                .title("Share Transfer")
-                                .subtext("Shares will be transferred to buyer")
-                                .status("Pending")
-                                .completed(false)
-                                .active(false)
-                                .build(),
-                        EscrowDetailDto.ProgressStepDto.builder()
-                                .stepNumber(5)
-                                .title("Settlement")
-                                .subtext("Funds will be released to seller")
-                                .status("Pending")
-                                .completed(false)
-                                .active(false)
-                                .build()
-                )))
-                .documents(List.of(
-                        EscrowDetailDto.EscrowDocumentDto.builder()
-                                .title("Trade Agreement (AGR250918001)")
-                                .fileSize("256 KB")
-                                .date("18 Sep 2025")
-                                .format("PDF")
-                                .downloadUrl("/api/v1/escrow/ESC250918001/documents/trade-agreement")
-                                .build(),
-                        EscrowDetailDto.EscrowDocumentDto.builder()
-                                .title("Escrow Terms & Conditions")
-                                .fileSize("142 KB")
-                                .date("18 Sep 2025")
-                                .format("PDF")
-                                .downloadUrl("/api/v1/escrow/ESC250918001/documents/terms")
-                                .build(),
-                        EscrowDetailDto.EscrowDocumentDto.builder()
-                                .title("Company Shareholding Proof")
-                                .fileSize("320 KB")
-                                .date("18 Sep 2025")
-                                .format("PDF")
-                                .downloadUrl("/api/v1/escrow/ESC250918001/documents/shareholding-proof")
-                                .build()
-                ))
-                .recentActivity(new ArrayList<>(List.of(
-                        EscrowDetailDto.ActivityEventDto.builder()
-                                .title("Escrow Created")
-                                .timestamp("18 Sep 2025, 10:30 AM")
-                                .description("Escrow transaction has been created.")
-                                .dotColor("green")
-                                .build(),
-                        EscrowDetailDto.ActivityEventDto.builder()
-                                .title("Agreement Reached")
-                                .timestamp("18 Sep 2025, 10:15 AM")
-                                .description("Both parties agreed to the trade terms.")
-                                .dotColor("green")
-                                .build(),
-                        EscrowDetailDto.ActivityEventDto.builder()
-                                .title("Negotiation Completed")
-                                .timestamp("18 Sep 2025, 09:45 AM")
-                                .description("Final offer accepted by both parties.")
-                                .dotColor("blue")
-                                .build()
-                )))
-                .actions(EscrowDetailDto.EscrowActionsDto.builder()
-                        .canTransferFunds(true)
-                        .canViewAgreement(true)
-                        .canContactSupport(true)
-                        .build())
-                .build();
-
-        liveEscrowDetails.put("ESC250918001", detail);
-        initStatusAndLocksData();
-    }
-
-    private void initStatusAndLocksData() {
-        liveEscrowStatusList.clear();
-        liveShareLocksList.clear();
-        liveShareTransfersList.clear();
-
-        // --- Image 15: Escrow Status List (12 items) ---
-        EscrowStatusItemDto.EscrowStatusItemDetailDto escDetail001 = EscrowStatusItemDto.EscrowStatusItemDetailDto.builder()
-                .escrowId("ESC250918001")
-                .tradeId("TRD250918004")
-                .companyName("Atirath Holdings India Limited")
-                .type("Buy")
-                .quantity(1000L)
-                .pricePerShare(new BigDecimal("242.00"))
-                .totalAmount(new BigDecimal("242000.00"))
-                .createdOn("18 Sep 2025, 10:40 AM")
-                .lastUpdated("18 Sep 2025, 11:28 AM")
-                .status("Completed")
-                .progress(List.of(
-                        EscrowStatusItemDto.ProgressEventDto.builder().title("Escrow Created").timestamp("18 Sep 2025, 10:40 AM").completed(true).build(),
-                        EscrowStatusItemDto.ProgressEventDto.builder().title("Payment Completed").timestamp("18 Sep 2025, 10:42 AM").completed(true).build(),
-                        EscrowStatusItemDto.ProgressEventDto.builder().title("Payment Verified").timestamp("18 Sep 2025, 10:43 AM").completed(true).build(),
-                        EscrowStatusItemDto.ProgressEventDto.builder().title("Shares Locked").timestamp("18 Sep 2025, 10:51 AM").completed(true).build(),
-                        EscrowStatusItemDto.ProgressEventDto.builder().title("Share Transfer Completed").timestamp("18 Sep 2025, 11:05 AM").completed(true).build(),
-                        EscrowStatusItemDto.ProgressEventDto.builder().title("Settlement Completed").timestamp("18 Sep 2025, 11:28 AM").completed(true).build()
-                ))
-                .build();
-
-        liveEscrowStatusList.add(EscrowStatusItemDto.builder()
-                .escrowId("ESC250918001").tradeId("TRD250918004").companyName("Atirath Holdings India Limited")
-                .type("Buy").quantity(1000L).amount(new BigDecimal("242000.00")).status("Completed").updatedOn("18 Sep 2025 11:28 AM")
-                .detail(escDetail001).build());
-
-        liveEscrowStatusList.add(EscrowStatusItemDto.builder()
-                .escrowId("ESC250917002").tradeId("TRD250917011").companyName("Atirath Holdings India Limited")
-                .type("Sell").quantity(500L).amount(new BigDecimal("121000.00")).status("In Progress").updatedOn("17 Sep 2025 04:12 PM").build());
-
-        liveEscrowStatusList.add(EscrowStatusItemDto.builder()
-                .escrowId("ESC250916003").tradeId("TRD250916009").companyName("GreenTech Foods Private Limited")
-                .type("Buy").quantity(2000L).amount(new BigDecimal("480000.00")).status("Pending").updatedOn("16 Sep 2025 02:34 PM").build());
-
-        liveEscrowStatusList.add(EscrowStatusItemDto.builder()
-                .escrowId("ESC250915004").tradeId("TRD250915006").companyName("Atirath Holdings India Limited")
-                .type("Sell").quantity(750L).amount(new BigDecimal("181500.00")).status("Failed").updatedOn("15 Sep 2025 11:20 AM").build());
-
-        liveEscrowStatusList.add(EscrowStatusItemDto.builder()
-                .escrowId("ESC250914005").tradeId("TRD250914003").companyName("Sunrise Textiles Private Limited")
-                .type("Buy").quantity(1200L).amount(new BigDecimal("324000.00")).status("Cancelled").updatedOn("14 Sep 2025 05:10 PM").build());
-
-        liveEscrowStatusList.add(EscrowStatusItemDto.builder()
-                .escrowId("ESC250913006").tradeId("TRD250913001").companyName("Atirath Holdings India Limited")
-                .type("Buy").quantity(600L).amount(new BigDecimal("145200.00")).status("Completed").updatedOn("13 Sep 2025 12:18 PM").build());
-
-        liveEscrowStatusList.add(EscrowStatusItemDto.builder()
-                .escrowId("ESC250912007").tradeId("TRD250912008").companyName("Bharat Agro Industries")
-                .type("Sell").quantity(900L).amount(new BigDecimal("207000.00")).status("In Progress").updatedOn("12 Sep 2025 03:45 PM").build());
-
-        liveEscrowStatusList.add(EscrowStatusItemDto.builder()
-                .escrowId("ESC250911008").tradeId("TRD250911002").companyName("Atirath Holdings India Limited")
-                .type("Buy").quantity(400L).amount(new BigDecimal("96800.00")).status("Completed").updatedOn("11 Sep 2025 01:22 PM").build());
-
-        liveEscrowStatusList.add(EscrowStatusItemDto.builder()
-                .escrowId("ESC250910009").tradeId("TRD250910005").companyName("GreenTech Foods Private Limited")
-                .type("Sell").quantity(1500L).amount(new BigDecimal("360000.00")).status("Completed").updatedOn("10 Sep 2025 10:15 AM").build());
-
-        liveEscrowStatusList.add(EscrowStatusItemDto.builder()
-                .escrowId("ESC250909010").tradeId("TRD250909007").companyName("Oceanic Beverages Private Limited")
-                .type("Buy").quantity(800L).amount(new BigDecimal("192000.00")).status("In Progress").updatedOn("09 Sep 2025 02:50 PM").build());
-
-        liveEscrowStatusList.add(EscrowStatusItemDto.builder()
-                .escrowId("ESC250908011").tradeId("TRD250908003").companyName("Metro Health Private Limited")
-                .type("Buy").quantity(300L).amount(new BigDecimal("72000.00")).status("Pending").updatedOn("08 Sep 2025 11:40 AM").build());
-
-        liveEscrowStatusList.add(EscrowStatusItemDto.builder()
-                .escrowId("ESC250907012").tradeId("TRD250907001").companyName("EcoBuild Materials Private Limited")
-                .type("Sell").quantity(1000L).amount(new BigDecimal("240000.00")).status("Completed").updatedOn("07 Sep 2025 04:30 PM").build());
-
-        // --- Image 17: Share Lock List (8 items) ---
-        ShareLockItemDto.ShareLockDetailDto lockDetail001 = ShareLockItemDto.ShareLockDetailDto.builder()
-                .lockId("LOCK250918001")
-                .tradeId("TRD250918004")
-                .companyName("Atirath Holdings India Limited")
-                .isin("INE012A01025")
-                .quantity(1000L)
-                .lockDateTime("18 Sep 2025, 10:51 AM")
-                .unlockCondition("On Share Transfer")
-                .status("Locked")
-                .lockProgress(List.of(
-                        ShareLockItemDto.LockProgressStepDto.builder().title("Lock Initiated").timestamp("18 Sep 2025, 10:51 AM").status("COMPLETED").build(),
-                        ShareLockItemDto.LockProgressStepDto.builder().title("Locked").timestamp("In Progress").status("IN_PROGRESS").build(),
-                        ShareLockItemDto.LockProgressStepDto.builder().title("Transfer Initiated").timestamp("Pending").status("PENDING").build(),
-                        ShareLockItemDto.LockProgressStepDto.builder().title("Unlocked").timestamp("Pending").status("PENDING").build()
-                ))
-                .recentActivity(List.of(
-                        ShareLockItemDto.LockActivityDto.builder().timestamp("18 Sep 2025, 10:51 AM").description("Shares locked in seller's demat account").dotColor("green").build(),
-                        ShareLockItemDto.LockActivityDto.builder().timestamp("18 Sep 2025, 10:52 AM").description("Lock confirmation received from depository").dotColor("green").build(),
-                        ShareLockItemDto.LockActivityDto.builder().timestamp("-").description("Awaiting share transfer from seller to buyer").dotColor("gray").build()
-                ))
-                .documents(List.of("Lock Confirmation", "Depository Certificate"))
-                .build();
-
-        liveShareLocksList.add(ShareLockItemDto.builder()
-                .lockId("LOCK250918001").tradeId("TRD250918004").companyName("Atirath Holdings India Limited")
-                .isin("INE012A01025").quantity(1000L).lockDate("18 Sep 2025 10:51 AM").unlockDate("Until Transfer").status("Locked")
-                .detail(lockDetail001).build());
-
-        liveShareLocksList.add(ShareLockItemDto.builder()
-                .lockId("LOCK250917002").tradeId("TRD250917011").companyName("GreenTech Foods Private Limited")
-                .isin("INE034B01019").quantity(500L).lockDate("17 Sep 2025 04:10 PM").unlockDate("Until Transfer").status("Locked").build());
-
-        liveShareLocksList.add(ShareLockItemDto.builder()
-                .lockId("LOCK250916003").tradeId("TRD250916009").companyName("Sunrise Textiles Private Limited")
-                .isin("INE067C01021").quantity(2000L).lockDate("16 Sep 2025 02:32 PM").unlockDate("Until Transfer").status("Locked").build());
-
-        liveShareLocksList.add(ShareLockItemDto.builder()
-                .lockId("LOCK250915004").tradeId("TRD250915006").companyName("Bharat Agro Industries")
-                .isin("INE078D01018").quantity(750L).lockDate("15 Sep 2025 11:18 AM").unlockDate("18 Sep 2025").status("Released").build());
-
-        liveShareLocksList.add(ShareLockItemDto.builder()
-                .lockId("LOCK250914005").tradeId("TRD250914003").companyName("Atirath Holdings India Limited")
-                .isin("INE012A01025").quantity(1200L).lockDate("14 Sep 2025 05:08 PM").unlockDate("18 Sep 2025").status("Released").build());
-
-        liveShareLocksList.add(ShareLockItemDto.builder()
-                .lockId("LOCK250913006").tradeId("TRD250913001").companyName("Oceanic Beverages Private Limited")
-                .isin("INE099E01017").quantity(600L).lockDate("13 Sep 2025 12:05 PM").unlockDate("20 Sep 2025").status("Expiring Soon").build());
-
-        liveShareLocksList.add(ShareLockItemDto.builder()
-                .lockId("LOCK250912007").tradeId("TRD250912008").companyName("Atirath Holdings India Limited")
-                .isin("INE012A01025").quantity(900L).lockDate("12 Sep 2025 03:40 PM").unlockDate("Until Transfer").status("Locked").build());
-
-        liveShareLocksList.add(ShareLockItemDto.builder()
-                .lockId("LOCK250911008").tradeId("TRD250911002").companyName("Metro Health Private Limited")
-                .isin("INE102F01014").quantity(400L).lockDate("11 Sep 2025 01:15 PM").unlockDate("18 Sep 2025").status("Released").build());
-
-        // --- Image 18: Share Transfer List (10 items) ---
-        ShareTransferItemDto.ShareTransferDetailDto trfDetail001 = ShareTransferItemDto.ShareTransferDetailDto.builder()
-                .transferId("TRF250918001")
-                .tradeId("TRD250918004")
-                .companyName("Atirath Holdings India Limited")
-                .fromSeller("Rahul Verma (ATG10044)")
-                .toBuyer("Sairam Vempati (ATG10027)")
-                .isin("INE012A01025")
-                .quantity(1000L)
-                .transferDateTime("18 Sep 2025, 11:05 AM")
-                .settlementRef("SET250918001")
-                .status("Completed")
-                .transferProgress(List.of(
-                        ShareTransferItemDto.TransferProgressStepDto.builder().title("Transfer Initiated").description("Request submitted by seller").timestamp("18 Sep 2025, 10:58 AM").completed(true).build(),
-                        ShareTransferItemDto.TransferProgressStepDto.builder().title("CDSL Transfer").description("Shares transferred through CDSL").timestamp("18 Sep 2025, 11:02 AM").completed(true).build(),
-                        ShareTransferItemDto.TransferProgressStepDto.builder().title("Buyer Confirmation").description("Shares received in buyer demat").timestamp("18 Sep 2025, 11:04 AM").completed(true).build(),
-                        ShareTransferItemDto.TransferProgressStepDto.builder().title("Completed").description("Transfer successfully completed").timestamp("18 Sep 2025, 11:05 AM").completed(true).build()
-                ))
-                .documents(List.of("Transfer Instruction", "CDSL Acknowledgement", "Transfer Receipt"))
-                .build();
-
-        liveShareTransfersList.add(ShareTransferItemDto.builder()
-                .transferId("TRF250918001").tradeId("TRD250918004").companyName("Atirath Holdings India Limited")
-                .fromSeller("Rahul Verma (ATG10044)").toBuyer("Sairam Vempati (ATG10027)").quantity(1000L).transferDate("18 Sep 2025 11:05 AM").status("Completed")
-                .detail(trfDetail001).build());
-
-        liveShareTransfersList.add(ShareTransferItemDto.builder()
-                .transferId("TRF250917002").tradeId("TRD250917011").companyName("GreenTech Foods Private Limited")
-                .fromSeller("Anil Kumar (ATG10089)").toBuyer("Sairam Vempati (ATG10027)").quantity(500L).transferDate("17 Sep 2025 04:15 PM").status("In Progress").build());
-
-        liveShareTransfersList.add(ShareTransferItemDto.builder()
-                .transferId("TRF250916003").tradeId("TRD250916009").companyName("Sunrise Textiles Private Limited")
-                .fromSeller("Priya Sharma (ATG10072)").toBuyer("Sairam Vempati (ATG10027)").quantity(2000L).transferDate("16 Sep 2025 02:40 PM").status("Pending").build());
-
-        liveShareTransfersList.add(ShareTransferItemDto.builder()
-                .transferId("TRF250915004").tradeId("TRD250915006").companyName("Bharat Agro Industries")
-                .fromSeller("Vikram Reddy (ATG10091)").toBuyer("Sairam Vempati (ATG10027)").quantity(750L).transferDate("15 Sep 2025 11:25 AM").status("Completed").build());
-
-        liveShareTransfersList.add(ShareTransferItemDto.builder()
-                .transferId("TRF250914005").tradeId("TRD250914003").companyName("Atirath Holdings India Limited")
-                .fromSeller("Rahul Verma (ATG10044)").toBuyer("Sairam Vempati (ATG10027)").quantity(1200L).transferDate("14 Sep 2025 05:15 PM").status("Completed").build());
-
-        liveShareTransfersList.add(ShareTransferItemDto.builder()
-                .transferId("TRF250913006").tradeId("TRD250913001").companyName("Oceanic Beverages Private Limited")
-                .fromSeller("Neha Gupta (ATG10077)").toBuyer("Sairam Vempati (ATG10027)").quantity(600L).transferDate("13 Sep 2025 12:10 PM").status("In Progress").build());
-
-        liveShareTransfersList.add(ShareTransferItemDto.builder()
-                .transferId("TRF250912007").tradeId("TRD250912008").companyName("Metro Health Private Limited")
-                .fromSeller("Sandeep Rao (ATG10063)").toBuyer("Sairam Vempati (ATG10027)").quantity(900L).transferDate("12 Sep 2025 03:45 PM").status("Completed").build());
-
-        liveShareTransfersList.add(ShareTransferItemDto.builder()
-                .transferId("TRF250911008").tradeId("TRD250911002").companyName("EcoBuild Materials Private Limited")
-                .fromSeller("Karthik Iyer (ATG10088)").toBuyer("Sairam Vempati (ATG10027)").quantity(400L).transferDate("11 Sep 2025 01:20 PM").status("Completed").build());
-
-        liveShareTransfersList.add(ShareTransferItemDto.builder()
-                .transferId("TRF250910009").tradeId("TRD250910005").companyName("GreenTech Foods Private Limited")
-                .fromSeller("Anil Kumar (ATG10089)").toBuyer("Sairam Vempati (ATG10027)").quantity(1500L).transferDate("10 Sep 2025 10:20 AM").status("Completed").build());
-
-        liveShareTransfersList.add(ShareTransferItemDto.builder()
-                .transferId("TRF250909010").tradeId("TRD250909007").companyName("Oceanic Beverages Private Limited")
-                .fromSeller("Neha Gupta (ATG10077)").toBuyer("Sairam Vempati (ATG10027)").quantity(800L).transferDate("09 Sep 2025 02:55 PM").status("In Progress").build());
-    }
-
     /**
      * Image 7: Escrow Dashboard
      */
@@ -661,9 +154,7 @@ public class EscrowService {
             log.warn("Could not query escrows from DB: {}", e.getMessage());
         }
 
-        if (currentUser != null && "sairam.v@atirathgroup.com".equalsIgnoreCase(currentUser.getEmail())) {
-            allDtos = new ArrayList<>(liveEscrowsList);
-        } else if (!dbList.isEmpty()) {
+        if (!dbList.isEmpty()) {
             allDtos = dbList.stream().map(e -> mapDbToListItemDto(e, currentUser)).toList();
         } else {
             allDtos = Collections.emptyList();
@@ -678,10 +169,7 @@ public class EscrowService {
         // Query real EscrowAccount for available/blocked balance
         BigDecimal fundsInEscrow = BigDecimal.ZERO;
         long sharesLocked = 0L;
-        if (currentUser != null && "sairam.v@atirathgroup.com".equalsIgnoreCase(currentUser.getEmail())) {
-            fundsInEscrow = new BigDecimal("12450000.00");
-            sharesLocked = 45000L;
-        } else if (currentUser != null) {
+        if (currentUser != null) {
             try {
                 fundsInEscrow = escrowAccountRepository.findByUserAccount_UserId(currentUser.getUserId())
                         .map(acc -> acc.getBlockedBalance() != null ? acc.getBlockedBalance() : BigDecimal.ZERO)
@@ -750,8 +238,8 @@ public class EscrowService {
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
         }
 
-        int completedSettlements = (currentUser != null && "sairam.v@atirathgroup.com".equalsIgnoreCase(currentUser.getEmail())) ? 12 : completedCount;
-        int failedCancelled = (currentUser != null && "sairam.v@atirathgroup.com".equalsIgnoreCase(currentUser.getEmail())) ? 2 : cancelledCount;
+        int completedSettlements = completedCount;
+        int failedCancelled = cancelledCount;
 
         // KPI Summary Metrics (0 when empty, computed when present)
         EscrowSummaryMetricsDto summary = EscrowSummaryMetricsDto.builder()
@@ -778,37 +266,37 @@ public class EscrowService {
                         EscrowStatusBreakdownDto.StatusItemDto.builder()
                                 .status("Pending Funding")
                                 .count(pendingCount)
-                                .percentage(Math.round((pendingCount * 100.0) / denom))
+                                .percentage(Math.round((pendingCount * 1000000.0) / denom) / 10000.0)
                                 .color("#3B82F6")
                                 .build(),
                         EscrowStatusBreakdownDto.StatusItemDto.builder()
                                 .status("Funds in Escrow")
                                 .count(fundsInEscrowCount)
-                                .percentage(Math.round((fundsInEscrowCount * 100.0) / denom))
+                                .percentage(Math.round((fundsInEscrowCount * 1000000.0) / denom) / 10000.0)
                                 .color("#1D4ED8")
                                 .build(),
                         EscrowStatusBreakdownDto.StatusItemDto.builder()
                                 .status("Shares Locked")
                                 .count(sharesLockedCount)
-                                .percentage(Math.round((sharesLockedCount * 100.0) / denom))
+                                .percentage(Math.round((sharesLockedCount * 1000000.0) / denom) / 10000.0)
                                 .color("#8B5CF6")
                                 .build(),
                         EscrowStatusBreakdownDto.StatusItemDto.builder()
                                 .status("Transfer In Progress")
                                 .count(transferCount)
-                                .percentage(Math.round((transferCount * 100.0) / denom))
+                                .percentage(Math.round((transferCount * 1000000.0) / denom) / 10000.0)
                                 .color("#F59E0B")
                                 .build(),
                         EscrowStatusBreakdownDto.StatusItemDto.builder()
                                 .status("Completed")
                                 .count(completedCount)
-                                .percentage(Math.round((completedCount * 100.0) / denom))
+                                .percentage(Math.round((completedCount * 1000000.0) / denom) / 10000.0)
                                 .color("#10B981")
                                 .build(),
                         EscrowStatusBreakdownDto.StatusItemDto.builder()
                                 .status("Cancelled / Failed")
                                 .count(cancelledCount)
-                                .percentage(Math.round((cancelledCount * 100.0) / denom))
+                                .percentage(Math.round((cancelledCount * 1000000.0) / denom) / 10000.0)
                                 .color("#EF4444")
                                 .build()
                 ))
@@ -817,8 +305,8 @@ public class EscrowService {
         // Settlement Trend (Stacked Bar Chart)
         SettlementTrendDto settlementTrend = SettlementTrendDto.builder()
                 .months(List.of("Apr", "May", "Jun", "Jul", "Aug", "Sep"))
-                .completed(totalTx == 0 ? List.of(0, 0, 0, 0, 0, 0) : List.of(4, 5, 6, 6, 8, completedCount))
-                .pending(totalTx == 0 ? List.of(0, 0, 0, 0, 0, 0) : List.of(3, 4, 6, 5, 8, pendingCount + fundsInEscrowCount))
+                .completed(List.of(0, 0, 0, 0, 0, completedCount))
+                .pending(List.of(0, 0, 0, 0, 0, pendingCount + fundsInEscrowCount))
                 .build();
 
         // Escrow Value Trend (Line Chart)
@@ -910,7 +398,7 @@ public class EscrowService {
 
         BigDecimal amt = e.getAmount() != null ? e.getAmount() : BigDecimal.ZERO;
         if (price.compareTo(BigDecimal.ZERO) == 0 && qty > 0) {
-            price = amt.divide(BigDecimal.valueOf(qty), 2, java.math.RoundingMode.HALF_UP);
+            price = amt.divide(BigDecimal.valueOf(qty), 4, java.math.RoundingMode.HALF_UP);
         }
 
         String createdStr = e.getCreatedAt() != null ? e.getCreatedAt().format(java.time.format.DateTimeFormatter.ofPattern("dd MMM yyyy")) : "18 Sep 2025";
@@ -957,14 +445,6 @@ public class EscrowService {
     @Transactional(readOnly = true)
     public EscrowDetailDto getEscrowDetail(String escrowId, Long userId) {
         UserAccount currentUser = resolveCurrentUser(userId);
-        if (currentUser == null) {
-            currentUser = userAccountRepository.findByEmailIgnoreCase("sairam.v@atirathgroup.com").orElse(null);
-        }
-
-        if (currentUser != null && "sairam.v@atirathgroup.com".equalsIgnoreCase(currentUser.getEmail())) {
-            EscrowDetailDto cached = liveEscrowDetails.get(escrowId);
-            if (cached != null) return cached;
-        }
 
         // First check database for this escrow
         try {
@@ -1072,24 +552,6 @@ public class EscrowService {
 
     private String getUserDisplayName(UserAccount user) {
         if (user == null) return "User";
-        if (user.getEmail() != null) {
-            String em = user.getEmail().toLowerCase();
-            if (em.contains("rakesh")) return "Rakesh Mehta";
-            if (em.contains("priya")) return "Priya Sharma";
-            if (em.contains("vikram")) return "Vikram Reddy";
-            if (em.contains("anita")) return "Anita Desai";
-            if (em.contains("karan")) return "Karan Malhotra";
-            if (em.contains("rahul")) return "Rahul Verma";
-            if (em.contains("sneha")) return "Sneha Patel";
-            if (em.contains("manoj")) return "Manoj Tiwari";
-            if (em.contains("divya")) return "Divya Kapoor";
-            if (em.contains("amit")) return "Amit Joshi";
-            if (em.contains("pooja")) return "Pooja Hegde";
-            if (em.contains("suresh")) return "Suresh Nair";
-            if (em.contains("neha")) return "Neha Kapoor";
-            if (em.contains("sairam")) return "Sairam Vempati";
-            if (em.contains("vkpraveen")) return "Kumar";
-        }
         if (user.getIndividualProfile() != null && user.getIndividualProfile().getFullName() != null) {
             return user.getIndividualProfile().getFullName();
         }
@@ -1114,7 +576,7 @@ public class EscrowService {
     public EscrowListItemDto createEscrow(CreateEscrowRequestDto request, Long userId) {
         UserAccount currentUser = resolveCurrentUser(userId);
         if (currentUser == null) {
-            currentUser = userAccountRepository.findByEmailIgnoreCase("sairam.v@atirathgroup.com").orElse(null);
+            throw new ApiException("Authentication required to create escrow");
         }
 
         String newEscrowId = "ESC" + System.currentTimeMillis() % 1000000000L;
@@ -1129,12 +591,12 @@ public class EscrowService {
                     Long uid = Long.parseLong(mid.substring(3));
                     seller = userAccountRepository.findById(uid).orElse(null);
                 } catch (Exception ignored) {}
+            } else {
+                seller = userAccountRepository.findByEmailIgnoreCase(request.getSellerMemberId().trim()).orElse(null);
             }
         }
-        if (seller == null && currentUser != null) {
-            seller = userAccountRepository.findByEmailIgnoreCase("rahul.verma@atirathgroup.com")
-                    .or(() -> userAccountRepository.findByEmailIgnoreCase("priya@farmvantara.com"))
-                    .orElse(currentUser);
+        if (seller == null) {
+            throw new ResourceNotFoundException("Seller account not found for member ID: " + request.getSellerMemberId());
         }
 
         // Persist to Database!
@@ -1153,7 +615,7 @@ public class EscrowService {
             log.warn("Could not save Escrow to DB, keeping in-memory: {}", e.getMessage());
         }
 
-        String buyerLabel = currentUser != null ? getUserDisplayName(currentUser) + " (You)" : "Sairam V. (You)";
+        String buyerLabel = getUserDisplayName(currentUser) + " (You)";
         String sellerLabel = seller != null ? getUserDisplayName(seller) : request.getSellerMemberId();
 
         EscrowListItemDto item = EscrowListItemDto.builder()
@@ -1508,26 +970,30 @@ public class EscrowService {
                         "In case of any delay, our team will inform you immediately."
                 ))
                 .settlementDetails(EscrowPipelineDto.SettlementDetailsDto.builder()
-                        .settlementId("SET250918001")
+                        .settlementId("SET-" + detail.getEscrowId())
                         .expectedPayoutAmount(detail.getTradeAndEscrowInfo().getTotalTradeValue())
-                        .payoutBankAccount("HDFC Bank •••• 3045 (Rakesh Mehta)")
-                        .initiatedOn("18 Sep 2025, 11:06 AM")
+                        .payoutBankAccount(detail.getSeller() != null && detail.getSeller().getMemberName() != null
+                                ? "Verified Bank Account (" + detail.getSeller().getMemberName() + ")"
+                                : "Seller Registered Bank Account")
+                        .initiatedOn(detail.getCreatedOn() != null ? detail.getCreatedOn() : "Pending")
                         .status("Processing")
                         .estimatedCompletion("Within 10-30 minutes")
                         .build())
                 .build();
 
-        // 5b. Stage 5b: Settlement Completed (Image 13)
+        // 5b. Stage 5b: Settlement Completed
         EscrowPipelineDto.SettlementCompletedStageDto settlementCompleted = EscrowPipelineDto.SettlementCompletedStageDto.builder()
-                .settlementId("SET250918001")
-                .settlementDateTime("18 Sep 2025, 11:28 AM")
+                .settlementId("SET-" + detail.getEscrowId())
+                .settlementDateTime(detail.getCreatedOn() != null ? detail.getCreatedOn() : "Completed")
                 .payoutAmount(detail.getTradeAndEscrowInfo().getTotalTradeValue())
-                .payoutBankAccount("HDFC Bank •••• 3045 (Rakesh Mehta)")
+                .payoutBankAccount(detail.getSeller() != null && detail.getSeller().getMemberName() != null
+                        ? "Verified Bank Account (" + detail.getSeller().getMemberName() + ")"
+                        : "Seller Registered Bank Account")
                 .status("Completed")
-                .referenceNo("PAYOUT1837291045")
-                .sharesTraded(1000L)
+                .referenceNo("PAYOUT-" + detail.getEscrowId())
+                .sharesTraded(detail.getTradeAndEscrowInfo().getQuantity())
                 .totalTradeValue(detail.getTradeAndEscrowInfo().getTotalTradeValue())
-                .completedOn("18 Sep 2025 (11:28 AM)")
+                .completedOn(detail.getCreatedOn() != null ? detail.getCreatedOn() : "Completed")
                 .whatsNext(List.of(
                         "You can view the complete transaction details in your Portfolio and Trade History.",
                         "A settlement confirmation has been sent to your registered email.",
@@ -1921,9 +1387,6 @@ public class EscrowService {
 
     public EscrowStatusPageDto getEscrowStatusPage(String tab, String status, String search, int page, int size, String selectedId, Long userId) {
         UserAccount currentUser = resolveCurrentUser(userId);
-        if (currentUser == null) {
-            currentUser = userAccountRepository.findByEmailIgnoreCase("sairam.v@atirathgroup.com").orElse(null);
-        }
 
         List<Escrow> dbEscrows = Collections.emptyList();
         if (currentUser != null) {
@@ -1933,9 +1396,7 @@ public class EscrowService {
         }
 
         List<EscrowStatusItemDto> allItems;
-        if (currentUser != null && "sairam.v@atirathgroup.com".equalsIgnoreCase(currentUser.getEmail())) {
-            allItems = new ArrayList<>(liveEscrowStatusList);
-        } else if (!dbEscrows.isEmpty()) {
+        if (!dbEscrows.isEmpty()) {
             final UserAccount finalUser = currentUser;
             allItems = dbEscrows.stream().map(e -> mapDbToEscrowStatusItem(e, finalUser)).toList();
         } else {
@@ -1985,31 +1446,18 @@ public class EscrowService {
         int cancelledCount = (int) allItems.stream().filter(e -> "Cancelled".equalsIgnoreCase(e.getStatus())).count();
 
         double denom = Math.max(1.0, (double) totalCount);
-        double completedPct = totalCount > 0 ? Math.round((completedCount * 1000.0) / denom) / 10.0 : 0.0;
-        double inProgressPct = totalCount > 0 ? Math.round((inProgressCount * 1000.0) / denom) / 10.0 : 0.0;
-        double pendingPct = totalCount > 0 ? Math.round((pendingCount * 1000.0) / denom) / 10.0 : 0.0;
-        double failedPct = totalCount > 0 ? Math.round((failedCount * 1000.0) / denom) / 10.0 : 0.0;
-        double cancelledPct = totalCount > 0 ? Math.round((cancelledCount * 1000.0) / denom) / 10.0 : 0.0;
+        double completedPct = totalCount > 0 ? Math.round((completedCount * 1000000.0) / denom) / 10000.0 : 0.0;
+        double inProgressPct = totalCount > 0 ? Math.round((inProgressCount * 1000000.0) / denom) / 10000.0 : 0.0;
+        double pendingPct = totalCount > 0 ? Math.round((pendingCount * 1000000.0) / denom) / 10000.0 : 0.0;
+        double failedPct = totalCount > 0 ? Math.round((failedCount * 1000000.0) / denom) / 10000.0 : 0.0;
+        double cancelledPct = totalCount > 0 ? Math.round((cancelledCount * 1000000.0) / denom) / 10000.0 : 0.0;
 
         int buyerCount = (int) allItems.stream().filter(e -> "Buy".equalsIgnoreCase(e.getType())).count();
         int sellerCount = (int) allItems.stream().filter(e -> "Sell".equalsIgnoreCase(e.getType())).count();
 
         Map<String, Integer> tabCounts = new LinkedHashMap<>();
         EscrowStatusPageDto.EscrowStatusMetricsDto metricsDto;
-        if (currentUser != null && "sairam.v@atirathgroup.com".equalsIgnoreCase(currentUser.getEmail())) {
-            tabCounts.put("All Escrows", 12);
-            tabCounts.put("My Escrows", 8);
-            tabCounts.put("As a Buyer", 7);
-            tabCounts.put("As a Seller", 5);
-            metricsDto = EscrowStatusPageDto.EscrowStatusMetricsDto.builder()
-                    .totalEscrows(12)
-                    .completed(5).completedPct(41.7)
-                    .inProgress(3).inProgressPct(25.0)
-                    .pending(2).pendingPct(16.7)
-                    .failed(1).failedPct(8.3)
-                    .cancelled(1).cancelledPct(8.3)
-                    .build();
-        } else {
+        {
             tabCounts.put("All Escrows", totalCount);
             tabCounts.put("My Escrows", totalCount);
             tabCounts.put("As a Buyer", buyerCount);
@@ -2067,7 +1515,7 @@ public class EscrowService {
         }
 
         BigDecimal amt = e.getAmount() != null ? e.getAmount() : BigDecimal.ZERO;
-        BigDecimal price = qty > 0 ? amt.divide(BigDecimal.valueOf(qty), 2, java.math.RoundingMode.HALF_UP) : amt;
+        BigDecimal price = qty > 0 ? amt.divide(BigDecimal.valueOf(qty), 4, java.math.RoundingMode.HALF_UP) : amt;
         String updatedOn = e.getCreatedAt() != null ? e.getCreatedAt().format(java.time.format.DateTimeFormatter.ofPattern("dd MMM yyyy, hh:mm a")) : "Today";
 
         EscrowStatusItemDto.EscrowStatusItemDetailDto detail = EscrowStatusItemDto.EscrowStatusItemDetailDto.builder()
@@ -2151,19 +1599,34 @@ public class EscrowService {
                         EscrowStatusDetailDto.HorizontalStepDto.builder().stepNumber(4).title("4. Share Transfer").status(isDone ? "Completed" : "Pending").timestamp(sItem.getUpdatedOn()).build(),
                         EscrowStatusDetailDto.HorizontalStepDto.builder().stepNumber(5).title("5. Settlement").status(statusStr).timestamp(sItem.getUpdatedOn()).build()
                 );
+                String buyerDisplay = base != null && base.getBuyer() != null && base.getBuyer().getMemberName() != null
+                        ? base.getBuyer().getMemberName()
+                        : ("Buy".equalsIgnoreCase(sItem.getType()) ? "Buyer" : "Counterparty");
+                String buyerMbrId = base != null && base.getBuyer() != null && base.getBuyer().getMemberId() != null
+                        ? base.getBuyer().getMemberId()
+                        : "-";
+                String sellerDisplay = base != null && base.getSeller() != null && base.getSeller().getMemberName() != null
+                        ? base.getSeller().getMemberName()
+                        : ("Buy".equalsIgnoreCase(sItem.getType()) ? "Counterparty" : "Seller");
+                String sellerMbrId = base != null && base.getSeller() != null && base.getSeller().getMemberId() != null
+                        ? base.getSeller().getMemberId()
+                        : "-";
+                String compSym = base != null && base.getCompany() != null && base.getCompany().getSymbol() != null
+                        ? base.getCompany().getSymbol()
+                        : "-";
                 return EscrowStatusDetailDto.builder()
                         .escrowId(sItem.getEscrowId())
                         .tradeId(sItem.getTradeId())
                         .companyName(sItem.getCompanyName())
-                        .companySymbol("ATG-H")
+                        .companySymbol(compSym)
                         .type(sItem.getType())
                         .quantity(qty)
                         .pricePerShare(pps)
                         .totalAmount(totalAmt)
-                        .buyerName("Buy".equalsIgnoreCase(sItem.getType()) ? "Sairam Vempati" : "Counterparty")
-                        .buyerMemberId("ATG10027")
-                        .sellerName("Buy".equalsIgnoreCase(sItem.getType()) ? "Counterparty" : "Sairam Vempati")
-                        .sellerMemberId("ATG10056")
+                        .buyerName(buyerDisplay)
+                        .buyerMemberId(buyerMbrId)
+                        .sellerName(sellerDisplay)
+                        .sellerMemberId(sellerMbrId)
                         .status(statusStr)
                         .statusMessage("Escrow status: " + statusStr)
                         .createdOn(d != null ? d.getCreatedOn() : sItem.getUpdatedOn())
@@ -2178,8 +1641,8 @@ public class EscrowService {
                                 .quantity(qty)
                                 .pricePerShare(pps)
                                 .totalEscrowAmount(totalAmt)
-                                .buyer("Sairam Vempati (ATG10027)")
-                                .seller("Counterparty (ATG10056)")
+                                .buyer(buyerDisplay)
+                                .seller(sellerDisplay)
                                 .status(statusStr)
                                 .createdOn(d != null ? d.getCreatedOn() : sItem.getUpdatedOn())
                                 .completedOn(isDone ? sItem.getUpdatedOn() : "-")
@@ -2290,98 +1753,7 @@ public class EscrowService {
                         .build();
             }
         }
-        return EscrowStatusDetailDto.builder()
-                .escrowId("ESC250918001")
-                .tradeId("TRD250918004")
-                .companyName("Atirath Holdings India Limited")
-                .companySymbol("ATG-H")
-                .type("Buy")
-                .quantity(1000L)
-                .pricePerShare(new BigDecimal("242.00"))
-                .totalAmount(new BigDecimal("242000.00"))
-                .buyerName("Sairam Vempati")
-                .buyerMemberId("ATG10027")
-                .sellerName("Rakesh Mehta")
-                .sellerMemberId("ATG10056")
-                .status("Completed")
-                .statusMessage("All escrow steps completed successfully.")
-                .createdOn("18 Sep 2025, 10:40 AM")
-                .completedOn("18 Sep 2025, 11:28 AM")
-                .lastUpdated("18 Sep 2025, 11:28 AM")
-                .horizontalSteps(List.of(
-                        EscrowStatusDetailDto.HorizontalStepDto.builder().stepNumber(1).title("1. Fund Escrow").status("Completed").timestamp("18 Sep 2025\n10:42 AM").build(),
-                        EscrowStatusDetailDto.HorizontalStepDto.builder().stepNumber(2).title("2. Payment Verification").status("Completed").timestamp("18 Sep 2025\n10:43 AM").build(),
-                        EscrowStatusDetailDto.HorizontalStepDto.builder().stepNumber(3).title("3. Share Lock").status("Completed").timestamp("18 Sep 2025\n10:51 AM").build(),
-                        EscrowStatusDetailDto.HorizontalStepDto.builder().stepNumber(4).title("4. Share Transfer").status("Completed").timestamp("18 Sep 2025\n10:05 AM").build(),
-                        EscrowStatusDetailDto.HorizontalStepDto.builder().stepNumber(5).title("5. Settlement").status("Completed").timestamp("18 Sep 2025\n11:28 AM").build()
-                ))
-                .escrowSummary(EscrowStatusDetailDto.EscrowSummaryCardDto.builder()
-                        .escrowId("ESC250918001")
-                        .tradeId("TRD250918004")
-                        .companyName("Atirath Holdings India Limited")
-                        .type("Buy")
-                        .quantity(1000L)
-                        .pricePerShare(new BigDecimal("242.00"))
-                        .totalEscrowAmount(new BigDecimal("242000.00"))
-                        .buyer("Sairam Vempati (ATG10027)")
-                        .seller("Rakesh Mehta (ATG10056)")
-                        .status("Completed")
-                        .createdOn("18 Sep 2025, 10:40 AM")
-                        .completedOn("18 Sep 2025, 11:28 AM")
-                        .build())
-                .progressSteps(List.of(
-                        EscrowStatusDetailDto.ProgressStepDetailDto.builder().stepNumber(1).title("Fund Escrow").description("Payment completed and held in escrow").timestamp("18 Sep 2025, 10:42 AM").completed(true).viewActionUrl("/api/v1/escrow/pipeline/ESC250918001?stage=FUND_ESCROW").build(),
-                        EscrowStatusDetailDto.ProgressStepDetailDto.builder().stepNumber(2).title("Payment Verification").description("Payment confirmed by gateway").timestamp("18 Sep 2025, 10:43 AM").completed(true).viewActionUrl("/api/v1/escrow/pipeline/ESC250918001?stage=PAYMENT_VERIFICATION").build(),
-                        EscrowStatusDetailDto.ProgressStepDetailDto.builder().stepNumber(3).title("Share Lock").description("Shares locked in seller's demat account").timestamp("18 Sep 2025, 10:51 AM").completed(true).viewActionUrl("/api/v1/escrow/pipeline/ESC250918001?stage=SHARE_LOCK").build(),
-                        EscrowStatusDetailDto.ProgressStepDetailDto.builder().stepNumber(4).title("Share Transfer").description("Shares transferred to buyer's demat account").timestamp("18 Sep 2025, 11:05 AM").completed(true).viewActionUrl("/api/v1/escrow/pipeline/ESC250918001?stage=SHARE_TRANSFER").build(),
-                        EscrowStatusDetailDto.ProgressStepDetailDto.builder().stepNumber(5).title("Settlement").description("Funds released to seller").timestamp("18 Sep 2025, 11:28 AM").completed(true).viewActionUrl("/api/v1/escrow/pipeline/ESC250918001?stage=SETTLEMENT").build()
-                ))
-                .quickActions(List.of(
-                        EscrowStatusDetailDto.QuickActionDto.builder().id("download_report").title("Download Escrow Report").actionType("DOWNLOAD").build(),
-                        EscrowStatusDetailDto.QuickActionDto.builder().id("view_trade").title("View Trade Details").actionType("LINK").build(),
-                        EscrowStatusDetailDto.QuickActionDto.builder().id("view_portfolio").title("View Shares in Portfolio").actionType("LINK").build(),
-                        EscrowStatusDetailDto.QuickActionDto.builder().id("raise_ticket").title("Raise a Support Ticket").actionType("SUPPORT").build()
-                ))
-                .transactionHistory(EscrowStatusDetailDto.TransactionHistoryTabDto.builder()
-                        .events(List.of(
-                                EscrowStatusDetailDto.HistoryItemDto.builder().event("Settlement Completed").timestamp("18 Sep 2025, 11:28 AM").actor("System").status("Completed").build(),
-                                EscrowStatusDetailDto.HistoryItemDto.builder().event("Share Transfer Confirmed").timestamp("18 Sep 2025, 11:05 AM").actor("CDSL / NSDL").status("Completed").build(),
-                                EscrowStatusDetailDto.HistoryItemDto.builder().event("Shares Locked in Seller Demat").timestamp("18 Sep 2025, 10:51 AM").actor("Depository").status("Completed").build(),
-                                EscrowStatusDetailDto.HistoryItemDto.builder().event("Payment Verified by Gateway").timestamp("18 Sep 2025, 10:43 AM").actor("Payment Gateway").status("Completed").build(),
-                                EscrowStatusDetailDto.HistoryItemDto.builder().event("Payment Initiated by Buyer").timestamp("18 Sep 2025, 10:42 AM").actor("Sairam Vempati").status("Completed").build(),
-                                EscrowStatusDetailDto.HistoryItemDto.builder().event("Escrow Created").timestamp("18 Sep 2025, 10:40 AM").actor("System").status("Completed").build()
-                        ))
-                        .build())
-                .paymentDetails(EscrowStatusDetailDto.PaymentDetailsTabDto.builder()
-                        .paymentId("PAY250918001")
-                        .paymentMethod("UPI (Google Pay)")
-                        .amount(new BigDecimal("242000.00"))
-                        .gatewayRef("GPay/UPI/1837629192")
-                        .status("Completed")
-                        .paidAt("18 Sep 2025, 10:42 AM")
-                        .build())
-                .shareDetails(EscrowStatusDetailDto.ShareDetailsTabDto.builder()
-                        .lockId("LOCK250918001")
-                        .transferId("TRF250918001")
-                        .isin("INE012A01025")
-                        .shares(1000L)
-                        .fromDemat("120856300482 (NSDL)")
-                        .toDemat("120987654321 (NSDL)")
-                        .build())
-                .settlementDetails(EscrowStatusDetailDto.SettlementDetailsTabDto.builder()
-                        .settlementId("SET250918001")
-                        .payoutAmount(new BigDecimal("242000.00"))
-                        .payoutBank("HDFC Bank •••• 3045 (Rakesh Mehta)")
-                        .referenceNo("PAYOUT1837291045")
-                        .completedAt("18 Sep 2025, 11:28 AM")
-                        .build())
-                .documents(List.of(
-                        EscrowStatusDetailDto.EscrowDocumentTabDto.builder().name("Escrow Agreement").size("2.4 MB").date("18 Sep 2025").downloadUrl("/api/v1/escrow/ESC250918001/documents/agreement").build(),
-                        EscrowStatusDetailDto.EscrowDocumentTabDto.builder().name("Payment Confirmation Receipt").size("1.1 MB").date("18 Sep 2025").downloadUrl("/api/v1/escrow/ESC250918001/documents/payment").build(),
-                        EscrowStatusDetailDto.EscrowDocumentTabDto.builder().name("Demat Transfer Slip").size("1.8 MB").date("18 Sep 2025").downloadUrl("/api/v1/escrow/ESC250918001/documents/demat").build(),
-                        EscrowStatusDetailDto.EscrowDocumentTabDto.builder().name("Settlement Statement").size("950 KB").date("18 Sep 2025").downloadUrl("/api/v1/escrow/ESC250918001/documents/settlement").build()
-                ))
-                .build();
+        throw new ResourceNotFoundException("Escrow transaction not found with ID: " + targetId);
     }
 
     /**
@@ -2393,9 +1765,6 @@ public class EscrowService {
 
     public ShareLockStatusPageDto getShareLockStatusPage(String tab, String status, String search, int page, int size, String selectedId, Long userId) {
         UserAccount currentUser = resolveCurrentUser(userId);
-        if (currentUser == null) {
-            currentUser = userAccountRepository.findByEmailIgnoreCase("sairam.v@atirathgroup.com").orElse(null);
-        }
 
         List<Escrow> dbEscrows = Collections.emptyList();
         if (currentUser != null) {
@@ -2405,9 +1774,7 @@ public class EscrowService {
         }
 
         List<ShareLockItemDto> allLocks;
-        if (currentUser != null && "sairam.v@atirathgroup.com".equalsIgnoreCase(currentUser.getEmail())) {
-            allLocks = new ArrayList<>(liveShareLocksList);
-        } else if (!dbEscrows.isEmpty()) {
+        if (!dbEscrows.isEmpty()) {
             final UserAccount finalUser = currentUser;
             allLocks = dbEscrows.stream()
                     .filter(e -> "SHARES LOCKED".equalsIgnoreCase(e.getEscrowStatus()) || "TRANSFER IN PROGRESS".equalsIgnoreCase(e.getEscrowStatus()) || "COMPLETED".equalsIgnoreCase(e.getEscrowStatus()) || "RELEASED".equalsIgnoreCase(e.getEscrowStatus()))
@@ -2460,26 +1827,14 @@ public class EscrowService {
         int failed = (int) allLocks.stream().filter(l -> "Failed".equalsIgnoreCase(l.getStatus())).count();
 
         double denom = Math.max(1.0, (double) totalCount);
-        double activePct = totalCount > 0 ? Math.round((activeLocks * 1000.0) / denom) / 10.0 : 0.0;
-        double releasedPct = totalCount > 0 ? Math.round((released * 1000.0) / denom) / 10.0 : 0.0;
-        double expiringPct = totalCount > 0 ? Math.round((expiring * 1000.0) / denom) / 10.0 : 0.0;
-        double failedPct = totalCount > 0 ? Math.round((failed * 1000.0) / denom) / 10.0 : 0.0;
+        double activePct = totalCount > 0 ? Math.round((activeLocks * 1000000.0) / denom) / 10000.0 : 0.0;
+        double releasedPct = totalCount > 0 ? Math.round((released * 1000000.0) / denom) / 10000.0 : 0.0;
+        double expiringPct = totalCount > 0 ? Math.round((expiring * 1000000.0) / denom) / 10000.0 : 0.0;
+        double failedPct = totalCount > 0 ? Math.round((failed * 1000000.0) / denom) / 10000.0 : 0.0;
 
         ShareLockStatusPageDto.ShareLockMetricsDto lockMetrics;
         Map<String, Integer> lockTabCounts = new LinkedHashMap<>();
-        if (currentUser != null && "sairam.v@atirathgroup.com".equalsIgnoreCase(currentUser.getEmail())) {
-            lockTabCounts.put("All Locks", 8);
-            lockTabCounts.put("My Locks", 5);
-            lockTabCounts.put("As a Buyer", 4);
-            lockTabCounts.put("As a Seller", 4);
-            lockMetrics = ShareLockStatusPageDto.ShareLockMetricsDto.builder()
-                    .totalRequests(8)
-                    .activeLocks(5).activeLocksPct(62.5)
-                    .released(2).releasedPct(25.0)
-                    .expiringSoon(1).expiringSoonPct(12.5)
-                    .failed(0).failedPct(0.0)
-                    .build();
-        } else {
+        {
             lockTabCounts.put("All Locks", totalCount);
             lockTabCounts.put("My Locks", totalCount);
             lockTabCounts.put("As a Buyer", totalCount / 2);
@@ -2571,9 +1926,6 @@ public class EscrowService {
 
     public ShareTransferStatusPageDto getShareTransferStatusPage(String tab, String status, String search, int page, int size, String selectedId, Long userId) {
         UserAccount currentUser = resolveCurrentUser(userId);
-        if (currentUser == null) {
-            currentUser = userAccountRepository.findByEmailIgnoreCase("sairam.v@atirathgroup.com").orElse(null);
-        }
 
         List<Escrow> dbEscrows = Collections.emptyList();
         if (currentUser != null) {
@@ -2583,9 +1935,7 @@ public class EscrowService {
         }
 
         List<ShareTransferItemDto> allTransfers;
-        if (currentUser != null && "sairam.v@atirathgroup.com".equalsIgnoreCase(currentUser.getEmail())) {
-            allTransfers = new ArrayList<>(liveShareTransfersList);
-        } else if (!dbEscrows.isEmpty()) {
+        if (!dbEscrows.isEmpty()) {
             final UserAccount finalUser = currentUser;
             allTransfers = dbEscrows.stream()
                     .filter(e -> "TRANSFER IN PROGRESS".equalsIgnoreCase(e.getEscrowStatus()) || "COMPLETED".equalsIgnoreCase(e.getEscrowStatus()) || "RELEASED".equalsIgnoreCase(e.getEscrowStatus()))
@@ -2639,26 +1989,14 @@ public class EscrowService {
         int failedCount = (int) allTransfers.stream().filter(t -> "Failed".equalsIgnoreCase(t.getStatus())).count();
 
         double denom = Math.max(1.0, (double) totalCount);
-        double completedPct = totalCount > 0 ? Math.round((completedCount * 1000.0) / denom) / 10.0 : 0.0;
-        double inProgressPct = totalCount > 0 ? Math.round((inProgressCount * 1000.0) / denom) / 10.0 : 0.0;
-        double pendingPct = totalCount > 0 ? Math.round((pendingCount * 1000.0) / denom) / 10.0 : 0.0;
-        double failedPct = totalCount > 0 ? Math.round((failedCount * 1000.0) / denom) / 10.0 : 0.0;
+        double completedPct = totalCount > 0 ? Math.round((completedCount * 1000000.0) / denom) / 10000.0 : 0.0;
+        double inProgressPct = totalCount > 0 ? Math.round((inProgressCount * 1000000.0) / denom) / 10000.0 : 0.0;
+        double pendingPct = totalCount > 0 ? Math.round((pendingCount * 1000000.0) / denom) / 10000.0 : 0.0;
+        double failedPct = totalCount > 0 ? Math.round((failedCount * 1000000.0) / denom) / 10000.0 : 0.0;
 
         ShareTransferStatusPageDto.ShareTransferMetricsDto transferMetrics;
         Map<String, Integer> transferTabCounts = new LinkedHashMap<>();
-        if (currentUser != null && "sairam.v@atirathgroup.com".equalsIgnoreCase(currentUser.getEmail())) {
-            transferTabCounts.put("All Transfers", 10);
-            transferTabCounts.put("My Transfers", 7);
-            transferTabCounts.put("As a Buyer", 6);
-            transferTabCounts.put("As a Seller", 4);
-            transferMetrics = ShareTransferStatusPageDto.ShareTransferMetricsDto.builder()
-                    .totalTransfers(10)
-                    .completed(6).completedPct(60.0)
-                    .inProgress(3).inProgressPct(30.0)
-                    .pending(1).pendingPct(10.0)
-                    .failed(0).failedPct(0.0)
-                    .build();
-        } else {
+        {
             transferTabCounts.put("All Transfers", totalCount);
             transferTabCounts.put("My Transfers", totalCount);
             transferTabCounts.put("As a Buyer", totalCount / 2);
@@ -2767,7 +2105,7 @@ public class EscrowService {
                     : "Atirath Holdings India Limited";
             Long qty = (e.getTrade() != null && e.getTrade().getQuantity() != null) ? e.getTrade().getQuantity() : 1000L;
             BigDecimal amt = e.getAmount() != null ? e.getAmount() : BigDecimal.ZERO;
-            BigDecimal price = qty > 0 ? amt.divide(BigDecimal.valueOf(qty), 2, java.math.RoundingMode.HALF_UP) : amt;
+            BigDecimal price = qty > 0 ? amt.divide(BigDecimal.valueOf(qty), 4, java.math.RoundingMode.HALF_UP) : amt;
             String dateStr = e.getCreatedAt() != null ? e.getCreatedAt().format(java.time.format.DateTimeFormatter.ofPattern("dd MMM yyyy, hh:mm a")) : "18 Sep 2025, 11:28 AM";
             String bName = e.getBuyerUser() != null ? getUserDisplayName(e.getBuyerUser()) : "Buyer";
             String sName = e.getSellerUser() != null ? getUserDisplayName(e.getSellerUser()) : "Seller";
@@ -2802,9 +2140,9 @@ public class EscrowService {
                             .transferDate(dateStr)
                             .settlementDate(dateStr)
                             .settlementStatus("Completed")
-                            .settlementReferenceNo((currentUser != null && "sairam.v@atirathgroup.com".equalsIgnoreCase(currentUser.getEmail())) ? "NSDL250918123456" : "NSDL" + effEscrowId)
+                            .settlementReferenceNo("NSDL" + effEscrowId)
                             .clearingCorporation("NSDL")
-                            .paymentReferenceNo((currentUser != null && "sairam.v@atirathgroup.com".equalsIgnoreCase(currentUser.getEmail())) ? "PAY250918789012" : "PAY" + effEscrowId)
+                            .paymentReferenceNo("PAY" + effEscrowId)
                             .createdOn(dateStr)
                             .lastUpdated(dateStr)
                             .build())
@@ -2840,87 +2178,27 @@ public class EscrowService {
                     .build();
         }
 
-        return SettlementConfirmationDto.builder()
-                .settlementId(effSettlementId)
-                .escrowId(effEscrowId)
-                .tradeId("TRD250918004")
-                .progressSteps(List.of(
-                        SettlementConfirmationDto.SettlementProgressStepDto.builder().stepNumber(1).title("1. Fund Escrow").status("Completed").timestamp("18 Sep 2025, 10:42 AM").build(),
-                        SettlementConfirmationDto.SettlementProgressStepDto.builder().stepNumber(2).title("2. Payment Verified").status("Completed").timestamp("18 Sep 2025, 10:43 AM").build(),
-                        SettlementConfirmationDto.SettlementProgressStepDto.builder().stepNumber(3).title("3. Share Lock").status("Completed").timestamp("18 Sep 2025, 10:51 AM").build(),
-                        SettlementConfirmationDto.SettlementProgressStepDto.builder().stepNumber(4).title("4. Share Transfer").status("Completed").timestamp("18 Sep 2025, 11:05 AM").build(),
-                        SettlementConfirmationDto.SettlementProgressStepDto.builder().stepNumber(5).title("5. Settlement").status("Completed").timestamp("18 Sep 2025, 11:28 AM").build()
-                ))
-                .settlementDetails(SettlementConfirmationDto.SettlementDetailsCardDto.builder()
-                        .settlementId(effSettlementId)
-                        .escrowId(effEscrowId)
-                        .tradeId("TRD250918004")
-                        .companyName("Atirath Holdings India Limited")
-                        .companySymbol("ATG-H")
-                        .fromSeller("Rahul Verma (ATG10044)")
-                        .toBuyer("Sairam Vempati (ATG10027)")
-                        .isin("INE012A01025")
-                        .quantity(1000L)
-                        .pricePerShare(new BigDecimal("242.00"))
-                        .totalAmount(new BigDecimal("242000.00"))
-                        .transferDate("18 Sep 2025, 11:05 AM")
-                        .settlementDate("18 Sep 2025, 11:28 AM")
-                        .settlementStatus("Completed")
-                        .settlementReferenceNo("NSDL250918123456")
-                        .clearingCorporation("NSDL")
-                        .paymentReferenceNo("PAY250918789012")
-                        .createdOn("18 Sep 2025, 10:40 AM")
-                        .lastUpdated("18 Sep 2025, 11:28 AM")
-                        .build())
-                .successDetails(SettlementConfirmationDto.SettlementSuccessCardDto.builder()
-                        .headline("Settlement Successful!")
-                        .subheadline("The shares have been transferred to the buyer and funds have been released to the seller as per the agreed terms.")
-                        .tagline("\"Trade Completed. Trust Delivered.\"")
-                        .buyerDelivery(SettlementConfirmationDto.PartyDeliverySummaryDto.builder()
-                                .label("Buyer (Shares Received)")
-                                .memberName("Sairam Vempati")
-                                .memberId("ATG10027")
-                                .sharesCount(1000L)
-                                .sharesFormatted("1,000 Shares")
-                                .statusMessage("Shares credited to demat account")
-                                .timestamp("18 Sep 2025, 11:28 AM")
-                                .build())
-                        .sellerPayment(SettlementConfirmationDto.PartyPaymentSummaryDto.builder()
-                                .label("Seller (Payment Received)")
-                                .memberName("Rahul Verma")
-                                .memberId("ATG10044")
-                                .amount(new BigDecimal("242000.00"))
-                                .amountFormatted("₹ 2,42,000.00")
-                                .statusMessage("Funds credited to bank account")
-                                .timestamp("18 Sep 2025, 11:28 AM")
-                                .build())
-                        .build())
-                .documents(List.of(
-                        SettlementConfirmationDto.SettlementDocumentDto.builder().id("settlement-letter").title("Settlement Confirmation Letter").fileFormat("PDF").fileSize("150 KB").downloadUrl("/api/v1/escrow/settlement/" + effSettlementId + "/documents/settlement-letter").build(),
-                        SettlementConfirmationDto.SettlementDocumentDto.builder().id("share-transfer-proof").title("Share Transfer Proof (CDSL/NSDL)").fileFormat("PDF").fileSize("220 KB").downloadUrl("/api/v1/escrow/settlement/" + effSettlementId + "/documents/share-transfer-proof").build(),
-                        SettlementConfirmationDto.SettlementDocumentDto.builder().id("payment-release").title("Payment Release Confirmation").fileFormat("PDF").fileSize("180 KB").downloadUrl("/api/v1/escrow/settlement/" + effSettlementId + "/documents/payment-release").build(),
-                        SettlementConfirmationDto.SettlementDocumentDto.builder().id("escrow-closure").title("Escrow Closure Report").fileFormat("PDF").fileSize("210 KB").downloadUrl("/api/v1/escrow/settlement/" + effSettlementId + "/documents/escrow-closure").build()
-                ))
-                .build();
+        throw new ResourceNotFoundException("Escrow / Settlement not found with ID: " + effEscrowId);
     }
 
     public byte[] downloadSettlementDocument(String settlementId, String docType) {
+        SettlementConfirmationDto conf = getSettlementConfirmation(settlementId, settlementId);
         List<String> lines = new ArrayList<>();
         lines.add("ATIRATH GROUP - OFFICIAL SETTLEMENT DOCUMENT");
         lines.add("================================================================");
         lines.add("Document:                " + docType.toUpperCase().replace("-", " "));
-        lines.add("Settlement ID:           " + settlementId);
-        lines.add("Trade Reference:         TRD250918004");
-        lines.add("Escrow Reference:        ESC250918001");
-        lines.add("Company:                 Atirath Holdings India Limited (ATG-H)");
-        lines.add("Buyer:                   Sairam Vempati (ATG10027)");
-        lines.add("Seller:                  Rahul Verma (ATG10044)");
-        lines.add("Shares Settled:          1,000 @ INR 242.00");
-        lines.add("Total Trade Value:       INR 2,42,000.00");
-        lines.add("Settlement Reference No: NSDL250918123456");
-        lines.add("Payment Reference No:    PAY250918789012");
-        lines.add("Settlement Date:         18 Sep 2025, 11:28 AM");
-        lines.add("Status:                  COMPLETED");
+        lines.add("Settlement ID:           " + conf.getSettlementId());
+        lines.add("Trade Reference:         " + conf.getTradeId());
+        lines.add("Escrow Reference:        " + conf.getEscrowId());
+        lines.add("Company:                 " + conf.getSettlementDetails().getCompanyName());
+        lines.add("Buyer:                   " + conf.getSettlementDetails().getToBuyer());
+        lines.add("Seller:                  " + conf.getSettlementDetails().getFromSeller());
+        lines.add("Shares Settled:          " + conf.getSettlementDetails().getQuantity() + " @ INR " + conf.getSettlementDetails().getPricePerShare());
+        lines.add("Total Trade Value:       INR " + conf.getSettlementDetails().getTotalAmount());
+        lines.add("Settlement Reference No: " + conf.getSettlementDetails().getSettlementReferenceNo());
+        lines.add("Payment Reference No:    " + conf.getSettlementDetails().getPaymentReferenceNo());
+        lines.add("Settlement Date:         " + conf.getSettlementDetails().getSettlementDate());
+        lines.add("Status:                  " + conf.getSettlementDetails().getSettlementStatus());
         lines.add("");
         lines.add("Trade Completed. Trust Delivered.");
         return buildSimplePdf(lines);

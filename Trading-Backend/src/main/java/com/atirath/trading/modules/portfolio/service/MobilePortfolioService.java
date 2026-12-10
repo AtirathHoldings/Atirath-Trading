@@ -99,7 +99,7 @@ public class MobilePortfolioService {
         BigDecimal dayChange = totalPortfolioValue.subtract(prevTotalValue);
         BigDecimal dayChangePct = (prevTotalValue.compareTo(BigDecimal.ZERO) > 0)
                 ? dataHelper.computePercent(dayChange, prevTotalValue)
-                : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+                : BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP);
         boolean dayChangePositive = dayChange.compareTo(BigDecimal.ZERO) >= 0;
 
         BigDecimal unrealizedPL = totalPortfolioValue.subtract(investedCapital);
@@ -107,11 +107,11 @@ public class MobilePortfolioService {
 
         BigDecimal totalGainLossPct = (investedCapital.compareTo(BigDecimal.ZERO) > 0)
                 ? dataHelper.computePercent(unrealizedPL, investedCapital)
-                : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+                : BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP);
         boolean totalGainLossPositive = totalGainLossPct.compareTo(BigDecimal.ZERO) >= 0;
 
         // Calculate Real Realized PnL
-        BigDecimal realizedPL = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+        BigDecimal realizedPL = BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP);
         if (user != null) {
             List<MarketTrade> userTrades = tradeRepository.findUserTrades(user.getUserId());
             Map<Long, BigDecimal> avgCostByCompany = new HashMap<>();
@@ -140,8 +140,8 @@ public class MobilePortfolioService {
         String formattedUnrealizedPL = (unrealizedPLPositive ? "+" : "-") + dataHelper.formatInr(unrealizedPL.abs());
         String formattedRealizedPL = (realizedPLPositive ? "+" : "-") + dataHelper.formatInr(realizedPL.abs());
         String formattedTodayChange = (dayChangePositive ? "+" : "") + dataHelper.formatInr(dayChange.abs());
-        String formattedTodayChangePct = (dayChangePositive ? "+" : "") + dayChangePct.setScale(2, RoundingMode.HALF_UP).toPlainString() + "%";
-        String formattedTotalGainLossPct = (totalGainLossPositive ? "+" : "") + totalGainLossPct.setScale(2, RoundingMode.HALF_UP).toPlainString() + "%";
+        String formattedTodayChangePct = (dayChangePositive ? "+" : "") + dayChangePct.setScale(4, RoundingMode.HALF_UP).toPlainString() + "%";
+        String formattedTotalGainLossPct = (totalGainLossPositive ? "+" : "") + totalGainLossPct.setScale(4, RoundingMode.HALF_UP).toPlainString() + "%";
 
         // Allocations
         List<MobileAllocationDto> allocations = buildAllocations(summary.holdings(), totalPortfolioValue);
@@ -191,7 +191,7 @@ public class MobilePortfolioService {
         for (int i = 0; i < computedHoldings.size(); i++) {
             ComputedHolding ch = computedHoldings.get(i);
             BigDecimal val = ch.currentValue();
-            BigDecimal pct = val.multiply(ONE_HUNDRED).divide(totalPortfolioValue, 1, RoundingMode.HALF_UP);
+            BigDecimal pct = val.multiply(ONE_HUNDRED).divide(totalPortfolioValue, 4, RoundingMode.HALF_UP);
             String color = colors.get(i % colors.size());
 
             list.add(MobileAllocationDto.builder()
